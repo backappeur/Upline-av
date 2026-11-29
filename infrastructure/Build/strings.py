@@ -9,7 +9,7 @@ S = {
 "Nav_Scan": ("Analyse antivirus", "Antivirus Scan"),
 "Nav_Threats": ("Centre des menaces", "Threat Center"),
 "Nav_Quarantine": ("Quarantaine", "Quarantine"),
-"Nav_Ransomware": ("Anti-ransomware", "Ransomware Protection"),
+"Nav_Ransomware": ("Anti-ransomware", "Anti-ransomware"),
 "Nav_History": ("Historique d'activité", "Activity History"),
 "Nav_Reports": ("Rapports", "Reports"),
 "Nav_Updates": ("Mises à jour", "Updates"),

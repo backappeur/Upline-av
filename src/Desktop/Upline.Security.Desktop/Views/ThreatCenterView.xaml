@@ -19,10 +19,10 @@
             <ContentControl Content="{Binding ErrorMessage}" ContentTemplate="{StaticResource ErrorBannerTemplate}"
                             Visibility="{Binding ErrorMessage, Converter={StaticResource NullToCollapsed}}" Margin="0,0,0,16" />
             <Border Style="{StaticResource InfoBanner}" Margin="0,0,0,16">
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="&#xE946;" Style="{StaticResource Icon}" Foreground="{StaticResource PrimaryBrush}" Margin="0,0,12,0" />
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Text="&#xE946;" Style="{StaticResource Icon}" Foreground="{StaticResource PrimaryBrush}" VerticalAlignment="Top" Margin="0,2,12,0" />
                     <TextBlock Text="{infra:Tr Threats_EngineNotice}" Foreground="#075985" FontSize="12.5" TextWrapping="Wrap" />
-                </StackPanel>
+                </DockPanel>
             </Border>
             <Border Style="{StaticResource Card}" infra:Animations.RiseIn="80">
                 <StackPanel>

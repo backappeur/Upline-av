@@ -137,7 +137,7 @@
   <data name="Nav_License" xml:space="preserve"><value>License</value></data>
   <data name="Nav_Protection" xml:space="preserve"><value>Protection</value></data>
   <data name="Nav_Quarantine" xml:space="preserve"><value>Quarantine</value></data>
-  <data name="Nav_Ransomware" xml:space="preserve"><value>Ransomware Protection</value></data>
+  <data name="Nav_Ransomware" xml:space="preserve"><value>Anti-ransomware</value></data>
   <data name="Nav_Reports" xml:space="preserve"><value>Reports</value></data>
   <data name="Nav_Scan" xml:space="preserve"><value>Antivirus Scan</value></data>
   <data name="Nav_Settings" xml:space="preserve"><value>Settings</value></data>

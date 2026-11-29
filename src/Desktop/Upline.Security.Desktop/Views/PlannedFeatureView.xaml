@@ -14,10 +14,10 @@
                 </Border>
             </Grid>
             <Border Style="{StaticResource InfoBanner}" Margin="0,0,0,18" infra:Animations.RiseIn="0">
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="&#xE946;" Style="{StaticResource Icon}" Foreground="{StaticResource PrimaryBrush}" Margin="0,0,12,0" />
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Text="&#xE946;" Style="{StaticResource Icon}" Foreground="{StaticResource PrimaryBrush}" VerticalAlignment="Top" Margin="0,2,12,0" />
                     <TextBlock Text="{Binding PlannedNotice}" Foreground="#075985" FontSize="12.5" TextWrapping="Wrap" />
-                </StackPanel>
+                </DockPanel>
             </Border>
             <ItemsControl ItemsSource="{Binding Features}" Margin="-8,0">
                 <ItemsControl.ItemsPanel>
