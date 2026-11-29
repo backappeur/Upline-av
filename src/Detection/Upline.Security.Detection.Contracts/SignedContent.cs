@@ -28,13 +28,15 @@ public static class SignedContentLoader
         string fileName,
         byte[] bundledContent,
         byte[] bundledSignature,
-        Func<byte[], string> readVersion)
+        Func<byte[], string> readVersion,
+        TrustedKeyRing? keys = null)
     {
+        keys ??= TrustedPublisherKeys.Ring;
         ArgumentNullException.ThrowIfNull(bundledContent);
         ArgumentNullException.ThrowIfNull(bundledSignature);
         ArgumentNullException.ThrowIfNull(readVersion);
 
-        if (SignedPackageVerifier.Verify(bundledContent, bundledSignature, out var bundledKey) != PackageVerificationStatus.Valid)
+        if (SignedPackageVerifier.Verify(bundledContent, bundledSignature, keys, out var bundledKey) != PackageVerificationStatus.Valid)
         {
             throw new InvalidDataException($"La copie intégrée de {fileName} n'a pas une signature valide : installation corrompue.");
         }
@@ -48,7 +50,7 @@ public static class SignedContentLoader
         {
             var installed = File.ReadAllBytes(contentPath);
             var installedSignature = File.ReadAllBytes(signaturePath);
-            var status = SignedPackageVerifier.Verify(installed, installedSignature, out var installedKey);
+            var status = SignedPackageVerifier.Verify(installed, installedSignature, keys, out var installedKey);
             if (status == PackageVerificationStatus.Valid)
             {
                 var installedVersion = readVersion(installed);
@@ -74,6 +76,50 @@ public static class SignedContentLoader
         Version.TryParse(left, out var l) && Version.TryParse(right, out var r)
             ? l.CompareTo(r)
             : string.CompareOrdinal(left, right);
+
+    /// <summary>
+    /// Installe un contenu déjà vérifié (mise à jour) : la copie précédente et sa signature sont
+    /// d'abord sauvegardées dans <paramref name="backupDirectory"/>, puis les nouveaux fichiers sont
+    /// écrits de façon atomique. Retourne vrai si une copie précédente a été sauvegardée.
+    /// </summary>
+    public static bool Install(string directory, string fileName, byte[] content, byte[] signature, string backupDirectory)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        ArgumentNullException.ThrowIfNull(signature);
+        Directory.CreateDirectory(directory);
+        Directory.CreateDirectory(backupDirectory);
+        var contentPath = Path.Combine(directory, fileName);
+        var signaturePath = contentPath + SignatureExtension;
+        var hadPrevious = File.Exists(contentPath) && File.Exists(signaturePath);
+        if (hadPrevious)
+        {
+            File.Copy(contentPath, Path.Combine(backupDirectory, fileName), overwrite: true);
+            File.Copy(signaturePath, Path.Combine(backupDirectory, fileName + SignatureExtension), overwrite: true);
+        }
+
+        // Signature écrite en dernier : un arrêt brutal entre les deux écritures laisse une paire
+        // incohérente, refusée au prochain démarrage (la copie intégrée est alors réinstallée).
+        WriteAtomically(contentPath, content);
+        WriteAtomically(signaturePath, signature);
+        return hadPrevious;
+    }
+
+    /// <summary>Restaure la copie sauvegardée par <see cref="Install"/> (ou supprime le contenu s'il n'y en avait pas).</summary>
+    public static void RestoreBackup(string directory, string fileName, string backupDirectory, bool hadPrevious)
+    {
+        var contentPath = Path.Combine(directory, fileName);
+        var signaturePath = contentPath + SignatureExtension;
+        if (hadPrevious)
+        {
+            WriteAtomically(contentPath, File.ReadAllBytes(Path.Combine(backupDirectory, fileName)));
+            WriteAtomically(signaturePath, File.ReadAllBytes(Path.Combine(backupDirectory, fileName + SignatureExtension)));
+        }
+        else
+        {
+            File.Delete(signaturePath);
+            File.Delete(contentPath);
+        }
+    }
 
     private static void WriteAtomically(string path, byte[] content)
     {

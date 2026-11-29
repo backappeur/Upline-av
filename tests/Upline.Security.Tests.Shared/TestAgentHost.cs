@@ -42,7 +42,7 @@ public sealed class TestAgentHost : IAsyncDisposable
 
     public FixedIdentityResolver? Identity { get; }
 
-    public static async Task<TestAgentHost> StartAsync(string? dataRoot = null, ClientIdentity? identity = null, string? pipeName = null)
+    public static async Task<TestAgentHost> StartAsync(string? dataRoot = null, ClientIdentity? identity = null, string? pipeName = null, Action<IServiceCollection>? configure = null)
     {
         dataRoot ??= Path.Combine(Path.GetTempPath(), "upline-tests", Guid.NewGuid().ToString("N"));
         pipeName ??= "upline-test-" + Guid.NewGuid().ToString("N")[..12];
@@ -61,6 +61,7 @@ public sealed class TestAgentHost : IAsyncDisposable
 
         builder.Services.AddUplineAgentCore(options);
         builder.Services.AddUplineModules();
+        configure?.Invoke(builder.Services);
         var host = builder.Build();
         await host.StartAsync();
         return new TestAgentHost(host, dataRoot, pipeName, resolver);

@@ -157,8 +157,41 @@ public sealed class UpdatesApplyHandler(IEnumerable<IUpdateService> updates) : I
         ArgumentNullException.ThrowIfNull(context);
         var request = context.GetPayload<UpdateApplyRequest>();
         var service = updates.FirstOrDefault();
+        if (request.UpdateId == Guid.Empty)
+        {
+            return HandlerResult.Fail(ErrorCodes.InvalidPayload, "Identifiant de mise à jour manquant.");
+        }
+
         return service is null
             ? HandlerResult.NotAvailable("Installation de mises à jour", "V2.1")
             : HandlerResult.Ok(await service.ApplyAsync(request.UpdateId, context.Client.UserName, cancellationToken).ConfigureAwait(false));
+    }
+}
+
+public sealed class UpdatesGetHandler(IEnumerable<IUpdateService> updates) : IRequestHandler
+{
+    public string Operation => Operations.UpdatesGet;
+
+    public async Task<HandlerResult> HandleAsync(RequestContext context, CancellationToken cancellationToken)
+    {
+        var service = updates.FirstOrDefault();
+        return service is null
+            ? HandlerResult.NotAvailable("Mises à jour", "V2.1")
+            : HandlerResult.Ok(await service.GetOverviewAsync(cancellationToken).ConfigureAwait(false));
+    }
+}
+
+public sealed class UpdatesConfigureHandler(IEnumerable<IUpdateService> updates) : IRequestHandler
+{
+    public string Operation => Operations.UpdatesConfigure;
+
+    public async Task<HandlerResult> HandleAsync(RequestContext context, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        var request = context.GetPayload<UpdateSettingsDto>();
+        var service = updates.FirstOrDefault();
+        return service is null
+            ? HandlerResult.NotAvailable("Configuration des mises à jour", "V2.1")
+            : HandlerResult.Ok(await service.ConfigureAsync(request, context.Client.UserName, cancellationToken).ConfigureAwait(false));
     }
 }

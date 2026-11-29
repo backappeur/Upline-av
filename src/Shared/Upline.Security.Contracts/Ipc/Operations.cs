@@ -23,6 +23,8 @@ public static class Operations
     public const string ScansReport = "scans.report";
     public const string ScheduleGet = "schedule.get";
     public const string ScheduleUpdate = "schedule.update";
+    public const string UpdatesGet = "updates.get";
+    public const string UpdatesConfigure = "updates.configure";
 }
 
 /// <summary>Niveau de privilège requis pour une opération.</summary>
@@ -62,6 +64,8 @@ public static class OperationCatalog
             new(Operations.ScansReport, OperationAccessLevel.Read),
             new(Operations.ScheduleGet, OperationAccessLevel.Read),
             new(Operations.ScheduleUpdate, OperationAccessLevel.Administer),
+            new(Operations.UpdatesGet, OperationAccessLevel.Read),
+            new(Operations.UpdatesConfigure, OperationAccessLevel.Administer),
         }.ToDictionary(d => d.Name, StringComparer.Ordinal);
 
     public static bool TryGet(string? operation, out OperationDescriptor descriptor)

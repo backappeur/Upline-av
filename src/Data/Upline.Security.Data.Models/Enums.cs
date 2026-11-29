@@ -18,4 +18,4 @@ public enum QuarantineActionType { Isolate = 0, Restore = 1, Delete = 2, VerifyI
 
 public enum OperationResult { Succeeded = 0, Failed = 1 }
 
-public enum VerificationStep { Manifest = 0, Signature = 1, Hash = 2, Compatibility = 3, Installation = 4, Health = 5, Rollback = 6 }
+public enum VerificationStep { Manifest = 0, Signature = 1, Hash = 2, Compatibility = 3, Installation = 4, Health = 5, Rollback = 6, Availability = 7, Download = 8, Validation = 9 }

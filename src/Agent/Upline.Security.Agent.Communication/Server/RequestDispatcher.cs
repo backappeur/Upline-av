@@ -84,6 +84,10 @@ public sealed partial class RequestDispatcher
         {
             result = HandlerResult.Fail(ErrorCodes.InvalidPayload, ex.Message);
         }
+        catch (UplineBusyException ex)
+        {
+            result = HandlerResult.Fail(ErrorCodes.Busy, ex.Message);
+        }
         catch (FeatureNotAvailableException ex)
         {
             result = HandlerResult.Fail(ErrorCodes.FeatureNotAvailable, ex.Message);

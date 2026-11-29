@@ -20,6 +20,9 @@ public static class TrustedPublisherKeys
 
     public static IReadOnlyCollection<string> KeyIds => Keys.Keys;
 
+    /// <summary>Trousseau contenant uniquement les clés intégrées au produit.</summary>
+    public static TrustedKeyRing Ring { get; } = new(Keys.ToDictionary(k => k.Key, k => Convert.FromBase64String(k.Value), StringComparer.Ordinal));
+
     public static bool TryGet(string keyId, out byte[] subjectPublicKeyInfo)
     {
         if (Keys.TryGetValue(keyId, out var base64))
@@ -30,6 +33,43 @@ public static class TrustedPublisherKeys
 
         subjectPublicKeyInfo = [];
         return false;
+    }
+}
+
+/// <summary>
+/// Ensemble des clés publiques de confiance utilisé pour vérifier un contenu. En production, il
+/// contient uniquement les clés intégrées (<see cref="TrustedPublisherKeys.Ring"/>) ; les tests
+/// peuvent en construire un avec une clé éphémère.
+/// </summary>
+public sealed class TrustedKeyRing
+{
+    private readonly Dictionary<string, byte[]> _keys;
+
+    public TrustedKeyRing(IReadOnlyDictionary<string, byte[]> keys)
+    {
+        ArgumentNullException.ThrowIfNull(keys);
+        _keys = keys.ToDictionary(k => k.Key, k => k.Value.ToArray(), StringComparer.Ordinal);
+    }
+
+    public IReadOnlyCollection<string> KeyIds => _keys.Keys;
+
+    public bool TryGet(string keyId, out byte[] subjectPublicKeyInfo)
+    {
+        if (_keys.TryGetValue(keyId, out var key))
+        {
+            subjectPublicKeyInfo = key;
+            return true;
+        }
+
+        subjectPublicKeyInfo = [];
+        return false;
+    }
+
+    /// <summary>Copie du trousseau augmentée d'une clé (tests et outils d'édition uniquement).</summary>
+    public TrustedKeyRing With(string keyId, byte[] subjectPublicKeyInfo)
+    {
+        var copy = new Dictionary<string, byte[]>(_keys, StringComparer.Ordinal) { [keyId] = subjectPublicKeyInfo };
+        return new TrustedKeyRing(copy);
     }
 }
 
@@ -70,8 +110,12 @@ public enum PackageVerificationStatus
 /// </summary>
 public static class SignedPackageVerifier
 {
-    public static PackageVerificationStatus Verify(ReadOnlySpan<byte> content, ReadOnlySpan<byte> signatureFile, out string? keyId)
+    public static PackageVerificationStatus Verify(ReadOnlySpan<byte> content, ReadOnlySpan<byte> signatureFile, out string? keyId) =>
+        Verify(content, signatureFile, TrustedPublisherKeys.Ring, out keyId);
+
+    public static PackageVerificationStatus Verify(ReadOnlySpan<byte> content, ReadOnlySpan<byte> signatureFile, TrustedKeyRing keys, out string? keyId)
     {
+        ArgumentNullException.ThrowIfNull(keys);
         keyId = null;
         PackageSignature signature;
         byte[] raw;
@@ -91,7 +135,7 @@ public static class SignedPackageVerifier
             return PackageVerificationStatus.UnsupportedAlgorithm;
         }
 
-        if (!TrustedPublisherKeys.TryGet(signature.KeyId, out var publicKey))
+        if (!keys.TryGet(signature.KeyId, out var publicKey))
         {
             return PackageVerificationStatus.UnknownKey;
         }

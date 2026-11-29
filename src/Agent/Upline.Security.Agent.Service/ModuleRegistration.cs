@@ -1,4 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Upline.Security.Cryptography;
 using Upline.Security.Agent.Core.Runtime;
 using Upline.Security.Common;
 using Upline.Security.Contracts.Modules;
@@ -16,6 +18,9 @@ using Upline.Security.Protection.Quarantine;
 using Upline.Security.Scanner.Core;
 using Upline.Security.Scanner.FileSystem;
 using Upline.Security.Scanner.Scheduler;
+using Upline.Security.Contracts.Updates;
+using Upline.Security.Updates.Core;
+using Upline.Security.Updates.Verification;
 
 namespace Upline.Security.Agent.Service;
 
@@ -38,8 +43,6 @@ public static class ModuleRegistration
         services.AddSingleton<ISecurityModule, Platform.Events.PlatformEventsModule>();
         services.AddSingleton<ISecurityModule, Platform.AMSI.AmsiModule>();
         services.AddSingleton<ISecurityModule, Platform.SecurityCenter.SecurityCenterModule>();
-        services.AddSingleton<ISecurityModule, Updates.Core.UpdateManagerModule>();
-        services.AddSingleton<ISecurityModule, Updates.Verification.UpdateVerificationModule>();
         return services;
     }
 
@@ -51,6 +54,7 @@ public static class ModuleRegistration
     public static IServiceCollection AddUplineAntivirusEngine(this IServiceCollection services)
     {
         services.AddSingleton(sp => sp.GetRequiredService<Configuration.AgentOptions>().ResolvePaths());
+        services.TryAddSingleton(TrustedPublisherKeys.Ring);
         services.AddSingleton(sp => new DetectionPaths(sp.GetRequiredService<UplinePaths>().Signatures));
         services.AddSingleton(sp =>
         {
@@ -91,6 +95,29 @@ public static class ModuleRegistration
 
         services.AddSingleton<ScanScheduler>();
         services.AddSingleton<ISecurityModule>(sp => sp.GetRequiredService<ScanScheduler>());
+
+        services.AddUplineUpdates();
+        return services;
+    }
+
+    /// <summary>
+    /// Mises à jour V2.1 : pipeline vérifié (manifeste signé, signature, SHA-256, compatibilité,
+    /// installation contrôlée, autocontrôle, retour arrière) pour la base de signatures et les règles YARA.
+    /// </summary>
+    public static IServiceCollection AddUplineUpdates(this IServiceCollection services)
+    {
+        services.AddSingleton(sp =>
+        {
+            var paths = sp.GetRequiredService<UplinePaths>();
+            return new UpdateEnvironment(Path.Combine(paths.Updates, "staging"), Path.Combine(paths.Updates, "backup"), ProductInfo.Version);
+        });
+        services.AddSingleton<IUpdateFeedFactory, UpdateFeedFactory>();
+        services.AddSingleton<IUpdatableContent, SignatureContentUpdater>();
+        services.AddSingleton<IUpdatableContent, YaraContentUpdater>();
+        services.AddSingleton<UpdateService>();
+        services.AddSingleton<IUpdateService>(sp => sp.GetRequiredService<UpdateService>());
+        services.AddSingleton<ISecurityModule>(sp => sp.GetRequiredService<UpdateService>());
+        services.AddSingleton<ISecurityModule, UpdateVerificationModule>();
         return services;
     }
 

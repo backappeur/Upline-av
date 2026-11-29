@@ -12,6 +12,7 @@ public class ArchitectureTests
         "Upline.Security.Detection.Yara", "Upline.Security.Detection.Heuristics", "Upline.Security.Detection.Scoring",
         "Upline.Security.Scanner.Core", "Upline.Security.Scanner.FileSystem", "Upline.Security.Scanner.Scheduler",
         "Upline.Security.Protection.Realtime", "Upline.Security.Protection.Ransomware", "Upline.Security.Protection.Quarantine",
+        "Upline.Security.Updates.Core", "Upline.Security.Updates.Verification",
     ];
 
     [Fact]
@@ -22,6 +23,7 @@ public class ArchitectureTests
             "health.get", "scan.start", "scan.cancel", "scan.progress", "threats.list", "quarantine.list",
             "quarantine.restore", "quarantine.delete", "protection.get", "protection.update", "updates.check",
             "updates.apply", "logs.query", "scans.list", "scans.report", "schedule.get", "schedule.update",
+            "updates.get", "updates.configure",
         ];
         Assert.Equal(expected.Order(), OperationCatalog.All.Keys.Order());
     }
