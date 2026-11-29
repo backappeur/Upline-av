@@ -78,6 +78,19 @@ jobs:
           $logs = Join-Path $env:ProgramData 'UPLINE DIGITAL\UPLINE SECURITY\Logs'
           if (Test-Path $logs) { Copy-Item "$logs\*" artifacts/logs -ErrorAction SilentlyContinue }
 
+      - name: Print screenshots as base64 (for environments without artifact access)
+        if: always()
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'captures.zip'
+          $items = @('artifacts/screenshots', 'artifacts/logs') | Where-Object { Test-Path $_ }
+          if (-not $items) { 'Nothing to export'; exit 0 }
+          Compress-Archive -Path $items -DestinationPath $zip -Force
+          $b64 = [Convert]::ToBase64String([IO.File]::ReadAllBytes($zip))
+          '----- BEGIN UPLINE CAPTURES -----'
+          for ($i = 0; $i -lt $b64.Length; $i += 4000) { $b64.Substring($i, [Math]::Min(4000, $b64.Length - $i)) }
+          '----- END UPLINE CAPTURES -----'
+
       - name: Uninstall service
         if: always()
         shell: pwsh
