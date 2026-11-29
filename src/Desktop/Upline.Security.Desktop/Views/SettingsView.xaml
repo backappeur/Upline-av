@@ -21,7 +21,13 @@
                         <TextBlock Text="{infra:Tr Settings_LanguageDesc}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
                     </StackPanel>
                     <ComboBox Grid.Column="1" Style="{StaticResource FilterBox}" ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}"
-                              DisplayMemberPath="Label" VerticalAlignment="Center" />
+                              VerticalAlignment="Center">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Label}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
                 </Grid>
             </Border>
             <Border Style="{StaticResource Card}" Margin="0,16,0,0" infra:Animations.RiseIn="80">

@@ -22,7 +22,13 @@
                     </TextBox.InputBindings>
                 </TextBox>
                 <ComboBox Grid.Column="1" Style="{StaticResource FilterBox}" Margin="12,0,0,0" ItemsSource="{Binding Categories}"
-                          SelectedItem="{Binding SelectedCategory}" DisplayMemberPath="Label" />
+                          SelectedItem="{Binding SelectedCategory}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Label}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
                 <Button Grid.Column="2" Style="{StaticResource PrimaryButton}" Margin="12,0,0,0" Command="{Binding SearchCommand}">
                     <TextBlock Text="{infra:Tr History_Search}" />
                 </Button>
