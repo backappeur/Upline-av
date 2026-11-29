@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Upline.Security.Tests.Compatibility</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Platform/Upline.Security.Platform.Windows/Upline.Security.Platform.Windows.csproj" />
+  </ItemGroup>
+</Project>

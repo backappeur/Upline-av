@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="About_AgentVersion" xml:space="preserve"><value>Version de l'agent</value></data>
+  <data name="About_DesktopVersion" xml:space="preserve"><value>Version de l'interface</value></data>
+  <data name="About_Edition" xml:space="preserve"><value>Édition</value></data>
+  <data name="About_Legal" xml:space="preserve"><value>© 2026 UPLINE DIGITAL. Tous droits réservés. Les compatibilités annoncées seront confirmées par des tests réels avant toute commercialisation.</value></data>
+  <data name="About_Platforms" xml:space="preserve"><value>Plateformes ciblées</value></data>
+  <data name="About_Product" xml:space="preserve"><value>Produit</value></data>
+  <data name="About_Publisher" xml:space="preserve"><value>Édité par UPLINE DIGITAL</value></data>
+  <data name="About_Release" xml:space="preserve"><value>Version du produit</value></data>
+  <data name="About_Slogan" xml:space="preserve"><value>Plus clair, plus rapide, plus sûr.</value></data>
+  <data name="About_Subtitle" xml:space="preserve"><value>Informations sur le produit.</value></data>
+  <data name="Category_Communication" xml:space="preserve"><value>Communication</value></data>
+  <data name="Category_Core" xml:space="preserve"><value>Cœur</value></data>
+  <data name="Category_Data" xml:space="preserve"><value>Données</value></data>
+  <data name="Category_Detection" xml:space="preserve"><value>Détection</value></data>
+  <data name="Category_Platform" xml:space="preserve"><value>Plateforme</value></data>
+  <data name="Category_Protection" xml:space="preserve"><value>Protection</value></data>
+  <data name="Category_Scanning" xml:space="preserve"><value>Analyse</value></data>
+  <data name="Category_Updates" xml:space="preserve"><value>Mises à jour</value></data>
+  <data name="Common_Never" xml:space="preserve"><value>Jamais</value></data>
+  <data name="Common_None" xml:space="preserve"><value>Aucune</value></data>
+  <data name="Common_Refresh" xml:space="preserve"><value>Actualiser</value></data>
+  <data name="ComponentDesc_Amsi" xml:space="preserve"><value>Inspection des scripts PowerShell, VBScript et macros via l'interface AMSI de Windows.</value></data>
+  <data name="ComponentDesc_RansomwareShield" xml:space="preserve"><value>Détection de modifications massives et de comportements anormaux sur vos documents.</value></data>
+  <data name="ComponentDesc_RealtimeFileMonitoring" xml:space="preserve"><value>Analyse des fichiers créés ou modifiés, via les mécanismes Windows supportés.</value></data>
+  <data name="ComponentDesc_RemovableDrives" xml:space="preserve"><value>Analyse des clés USB et disques externes à leur connexion.</value></data>
+  <data name="Component_Amsi" xml:space="preserve"><value>Analyse des scripts (AMSI)</value></data>
+  <data name="Component_RansomwareShield" xml:space="preserve"><value>Bouclier anti-ransomware</value></data>
+  <data name="Component_RealtimeFileMonitoring" xml:space="preserve"><value>Protection temps réel</value></data>
+  <data name="Component_RemovableDrives" xml:space="preserve"><value>Supports amovibles</value></data>
+  <data name="Connection_Connected" xml:space="preserve"><value>Service connecté</value></data>
+  <data name="Connection_ConnectedDetail" xml:space="preserve"><value>Canal local sécurisé actif</value></data>
+  <data name="Connection_Connecting" xml:space="preserve"><value>Connexion au service…</value></data>
+  <data name="Connection_ConnectingDetail" xml:space="preserve"><value>Named Pipe local</value></data>
+  <data name="Connection_Disconnected" xml:space="preserve"><value>Service non joignable</value></data>
+  <data name="Connection_DisconnectedDetail" xml:space="preserve"><value>Nouvelle tentative automatique</value></data>
+  <data name="Dashboard_CheckedAt" xml:space="preserve"><value>Vérifié à {0}</value></data>
+  <data name="Dashboard_ComponentsTitle" xml:space="preserve"><value>Santé des composants</value></data>
+  <data name="Dashboard_Engines" xml:space="preserve"><value>Moteurs de détection</value></data>
+  <data name="Dashboard_EnginesDetail" xml:space="preserve"><value>opérationnels · moteur prévu en V2.0</value></data>
+  <data name="Dashboard_LastScan" xml:space="preserve"><value>Dernière analyse</value></data>
+  <data name="Dashboard_ModulesSummary" xml:space="preserve"><value>{0} sur {1} opérationnels · {2} prévus dans une version ultérieure</value></data>
+  <data name="Dashboard_NoScanEngine" xml:space="preserve"><value>Scanner prévu en V2.0</value></data>
+  <data name="Dashboard_ProtectionActive" xml:space="preserve"><value>Votre appareil est protégé</value></data>
+  <data name="Dashboard_ProtectionActiveDesc" xml:space="preserve"><value>Tous les composants de protection sont opérationnels.</value></data>
+  <data name="Dashboard_ProtectionLabel" xml:space="preserve"><value>ÉTAT DE LA PROTECTION</value></data>
+  <data name="Dashboard_ProtectionNotAvailable" xml:space="preserve"><value>Protection antivirus pas encore active</value></data>
+  <data name="Dashboard_ProtectionNotAvailableDesc" xml:space="preserve"><value>Cette version Foundation installe le service, la base de données et l'interface. Le moteur de détection (V2.0) et la protection temps réel (V3.0) ne sont pas encore disponibles : aucun fichier n'est analysé. Gardez Microsoft Defender activé.</value></data>
+  <data name="Dashboard_ProtectionPartial" xml:space="preserve"><value>Protection partielle</value></data>
+  <data name="Dashboard_ProtectionPartialDesc" xml:space="preserve"><value>Certains composants de protection sont opérationnels, d'autres non. Consultez la page Protection.</value></data>
+  <data name="Dashboard_QuickScanPlanned" xml:space="preserve"><value>Analyse rapide · V2.0</value></data>
+  <data name="Dashboard_QuickScanTooltip" xml:space="preserve"><value>L'analyse antivirus sera disponible avec le moteur de détection (V2.0).</value></data>
+  <data name="Dashboard_RecentActivity" xml:space="preserve"><value>Activité récente</value></data>
+  <data name="Dashboard_ServiceLabel" xml:space="preserve"><value>SERVICE WINDOWS</value></data>
+  <data name="Dashboard_ServiceRunning" xml:space="preserve"><value>En cours d'exécution</value></data>
+  <data name="Dashboard_SessionAdmin" xml:space="preserve"><value>Session : {0} (administrateur)</value></data>
+  <data name="Dashboard_SessionStandard" xml:space="preserve"><value>Session : {0} (standard)</value></data>
+  <data name="Dashboard_Signatures" xml:space="preserve"><value>Signatures</value></data>
+  <data name="Dashboard_SignaturesDetail" xml:space="preserve"><value>Aucune base installée</value></data>
+  <data name="Dashboard_Subtitle" xml:space="preserve"><value>État réel du poste et des composants UPLINE SECURITY, fourni par le service Windows.</value></data>
+  <data name="Dashboard_SystemTitle" xml:space="preserve"><value>Système</value></data>
+  <data name="Dashboard_Threats" xml:space="preserve"><value>Menaces détectées</value></data>
+  <data name="Dashboard_ThreatsDetail" xml:space="preserve"><value>Historique enregistré</value></data>
+  <data name="Dashboard_Title" xml:space="preserve"><value>Tableau de bord</value></data>
+  <data name="Dashboard_Uptime" xml:space="preserve"><value>Démarré depuis {0}</value></data>
+  <data name="Dashboard_ViewHistory" xml:space="preserve"><value>Tout l'historique</value></data>
+  <data name="Dashboard_ViewProtection" xml:space="preserve"><value>Voir la protection</value></data>
+  <data name="Duration_DaysHours" xml:space="preserve"><value>{0} j {1} h</value></data>
+  <data name="Duration_HoursMinutes" xml:space="preserve"><value>{0} h {1} min</value></data>
+  <data name="Duration_Minutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="Error_AccessDenied" xml:space="preserve"><value>Action refusée : elle nécessite un compte administrateur (interface lancée en mode élevé).</value></data>
+  <data name="Error_NotConnected" xml:space="preserve"><value>Le service UPLINE SECURITY n'est pas joignable. Vérifiez que le service « UPLINE SECURITY Agent » est démarré.</value></data>
+  <data name="Event_AgentStarted" xml:space="preserve"><value>Service démarré</value></data>
+  <data name="Event_AgentStopped" xml:space="preserve"><value>Service arrêté</value></data>
+  <data name="Event_EngineHealthChanged" xml:space="preserve"><value>Changement d'état d'un module</value></data>
+  <data name="Event_ProtectionStateChanged" xml:space="preserve"><value>État de protection modifié</value></data>
+  <data name="Event_ServiceError" xml:space="preserve"><value>Erreur du service</value></data>
+  <data name="History_AllCategories" xml:space="preserve"><value>Toutes les catégories</value></data>
+  <data name="History_Empty" xml:space="preserve"><value>Aucun événement ne correspond à ces critères.</value></data>
+  <data name="History_PageOf" xml:space="preserve"><value>Page {0} sur {1} · {2} événement(s)</value></data>
+  <data name="History_Search" xml:space="preserve"><value>Rechercher</value></data>
+  <data name="History_Subtitle" xml:space="preserve"><value>Journal réel des événements de l'agent, conservé dans la base SQLite locale.</value></data>
+  <data name="License_Activation" xml:space="preserve"><value>Activation</value></data>
+  <data name="License_Activation_Desc" xml:space="preserve"><value>Activation du produit et version d'essai.</value></data>
+  <data name="License_Description" xml:space="preserve"><value>Gestion des licences et des éditions HOME, BUSINESS, SERVER et ENTERPRISE.</value></data>
+  <data name="License_Editions" xml:space="preserve"><value>Éditions</value></data>
+  <data name="License_Editions_Desc" xml:space="preserve"><value>HOME, BUSINESS, SERVER, ENTERPRISE.</value></data>
+  <data name="License_Subscription" xml:space="preserve"><value>Abonnements</value></data>
+  <data name="License_Subscription_Desc" xml:space="preserve"><value>Suivi de l'abonnement et des échéances.</value></data>
+  <data name="LogCategory_Application" xml:space="preserve"><value>Application</value></data>
+  <data name="LogCategory_Audit" xml:space="preserve"><value>Audit</value></data>
+  <data name="LogCategory_Communication" xml:space="preserve"><value>Communication</value></data>
+  <data name="LogCategory_Configuration" xml:space="preserve"><value>Configuration</value></data>
+  <data name="LogCategory_Detection" xml:space="preserve"><value>Détection</value></data>
+  <data name="LogCategory_Error" xml:space="preserve"><value>Erreurs</value></data>
+  <data name="LogCategory_Quarantine" xml:space="preserve"><value>Quarantaine</value></data>
+  <data name="LogCategory_Scan" xml:space="preserve"><value>Analyses</value></data>
+  <data name="LogCategory_Security" xml:space="preserve"><value>Sécurité</value></data>
+  <data name="LogCategory_Service" xml:space="preserve"><value>Service</value></data>
+  <data name="LogCategory_Update" xml:space="preserve"><value>Mises à jour</value></data>
+  <data name="ModuleStatus_Degraded" xml:space="preserve"><value>Dégradé</value></data>
+  <data name="ModuleStatus_Faulted" xml:space="preserve"><value>En erreur</value></data>
+  <data name="ModuleStatus_Healthy" xml:space="preserve"><value>Opérationnel</value></data>
+  <data name="ModuleStatus_Starting" xml:space="preserve"><value>Démarrage</value></data>
+  <data name="ModuleStatus_Unavailable" xml:space="preserve"><value>Non disponible</value></data>
+  <data name="ModuleStatus_Unknown" xml:space="preserve"><value>Inconnu</value></data>
+  <data name="Module_PlannedFor" xml:space="preserve"><value>Non disponible dans cette version · prévu pour {0}</value></data>
+  <data name="Module_agent.communication" xml:space="preserve"><value>Canal Named Pipe</value></data>
+  <data name="Module_agent.core" xml:space="preserve"><value>Agent UPLINE</value></data>
+  <data name="Module_data.sqlite" xml:space="preserve"><value>Base de données SQLite</value></data>
+  <data name="Module_detection.core" xml:space="preserve"><value>Moteur central de détection</value></data>
+  <data name="Module_detection.heuristics" xml:space="preserve"><value>Moteur heuristique</value></data>
+  <data name="Module_detection.scoring" xml:space="preserve"><value>Score de détection</value></data>
+  <data name="Module_detection.signatures" xml:space="preserve"><value>Moteur de signatures</value></data>
+  <data name="Module_detection.yara" xml:space="preserve"><value>Moteur YARA</value></data>
+  <data name="Module_platform.amsi" xml:space="preserve"><value>Intégration AMSI</value></data>
+  <data name="Module_platform.events" xml:space="preserve"><value>Événements Windows (ETW)</value></data>
+  <data name="Module_platform.securitycenter" xml:space="preserve"><value>Windows Security Center</value></data>
+  <data name="Module_platform.windows" xml:space="preserve"><value>Plateforme Windows</value></data>
+  <data name="Module_protection.quarantine" xml:space="preserve"><value>Quarantaine</value></data>
+  <data name="Module_protection.ransomware" xml:space="preserve"><value>Bouclier anti-ransomware</value></data>
+  <data name="Module_protection.realtime" xml:space="preserve"><value>Protection temps réel</value></data>
+  <data name="Module_scanner.core" xml:space="preserve"><value>Scanner antivirus</value></data>
+  <data name="Module_scanner.filesystem" xml:space="preserve"><value>Exploration des fichiers</value></data>
+  <data name="Module_scanner.scheduler" xml:space="preserve"><value>Planification des analyses</value></data>
+  <data name="Module_updates.core" xml:space="preserve"><value>Gestionnaire de mises à jour</value></data>
+  <data name="Module_updates.verification" xml:space="preserve"><value>Vérification des mises à jour</value></data>
+  <data name="Nav_About" xml:space="preserve"><value>À propos</value></data>
+  <data name="Nav_Dashboard" xml:space="preserve"><value>Tableau de bord</value></data>
+  <data name="Nav_History" xml:space="preserve"><value>Historique d'activité</value></data>
+  <data name="Nav_License" xml:space="preserve"><value>Licence</value></data>
+  <data name="Nav_Protection" xml:space="preserve"><value>Protection</value></data>
+  <data name="Nav_Quarantine" xml:space="preserve"><value>Quarantaine</value></data>
+  <data name="Nav_Ransomware" xml:space="preserve"><value>Anti-ransomware</value></data>
+  <data name="Nav_Reports" xml:space="preserve"><value>Rapports</value></data>
+  <data name="Nav_Scan" xml:space="preserve"><value>Analyse antivirus</value></data>
+  <data name="Nav_Settings" xml:space="preserve"><value>Paramètres</value></data>
+  <data name="Nav_Threats" xml:space="preserve"><value>Centre des menaces</value></data>
+  <data name="Nav_Updates" xml:space="preserve"><value>Mises à jour</value></data>
+  <data name="Planned_Badge" xml:space="preserve"><value>Prévu pour {0}</value></data>
+  <data name="Planned_Notice" xml:space="preserve"><value>Cette fonctionnalité n'est pas disponible dans la version Foundation. Elle sera livrée avec {0} ; rien n'est simulé ici.</value></data>
+  <data name="Planned_Unavailable" xml:space="preserve"><value>Indisponible</value></data>
+  <data name="ProductType_Client" xml:space="preserve"><value>Windows client</value></data>
+  <data name="ProductType_NonWindows" xml:space="preserve"><value>Hors Windows (développement)</value></data>
+  <data name="ProductType_Server" xml:space="preserve"><value>Windows Server</value></data>
+  <data name="ProductType_Unknown" xml:space="preserve"><value>Non identifié</value></data>
+  <data name="ProtectionLevel_Active" xml:space="preserve"><value>Protection active</value></data>
+  <data name="ProtectionLevel_NotAvailable" xml:space="preserve"><value>Protection non active</value></data>
+  <data name="ProtectionLevel_Partial" xml:space="preserve"><value>Protection partielle</value></data>
+  <data name="Protection_NoticeBody" xml:space="preserve"><value>Un composant n'est affiché comme activé que si son module et les moteurs de détection sont réellement opérationnels. La future protection temps réel en mode utilisateur n'offrira pas les garanties d'un pilote minifiltre noyau ; sa couverture sera mesurée et documentée. Microsoft Defender doit rester activé.</value></data>
+  <data name="Protection_NoticeTitle" xml:space="preserve"><value>Aucune protection n'est active dans la version Foundation</value></data>
+  <data name="Protection_StatusOff" xml:space="preserve"><value>Non disponible</value></data>
+  <data name="Protection_StatusOn" xml:space="preserve"><value>Activé</value></data>
+  <data name="Protection_Subtitle" xml:space="preserve"><value>État réel de chaque mécanisme de protection, calculé par le service.</value></data>
+  <data name="QuarantineStatus_Deleted" xml:space="preserve"><value>Supprimé</value></data>
+  <data name="QuarantineStatus_Failed" xml:space="preserve"><value>Échec</value></data>
+  <data name="QuarantineStatus_Isolated" xml:space="preserve"><value>Isolé</value></data>
+  <data name="QuarantineStatus_Restored" xml:space="preserve"><value>Restauré</value></data>
+  <data name="Quarantine_EmptyCaption" xml:space="preserve"><value>Aucun fichier n'a été isolé sur ce poste.</value></data>
+  <data name="Quarantine_EmptyTitle" xml:space="preserve"><value>La quarantaine est vide</value></data>
+  <data name="Quarantine_ListTitle" xml:space="preserve"><value>Éléments en quarantaine</value></data>
+  <data name="Quarantine_Notice" xml:space="preserve"><value>L'isolement, la restauration contrôlée et la suppression arrivent en V2.0 avec le moteur de détection.</value></data>
+  <data name="Quarantine_Subtitle" xml:space="preserve"><value>Fichiers isolés par le service. L'interface n'accède jamais directement aux fichiers en quarantaine.</value></data>
+  <data name="Ransomware_Alerts" xml:space="preserve"><value>Alertes immédiates</value></data>
+  <data name="Ransomware_Alerts_Desc" xml:space="preserve"><value>Notification et historique des événements.</value></data>
+  <data name="Ransomware_Behavior" xml:space="preserve"><value>Surveillance comportementale</value></data>
+  <data name="Ransomware_Behavior_Desc" xml:space="preserve"><value>Corrélation des événements de fichiers par processus.</value></data>
+  <data name="Ransomware_Description" xml:space="preserve"><value>Surveillance comportementale des documents pour repérer les activités typiques des rançongiciels, sans bloquer les applications légitimes sur un seul indicateur.</value></data>
+  <data name="Ransomware_MassChanges" xml:space="preserve"><value>Modifications massives</value></data>
+  <data name="Ransomware_MassChanges_Desc" xml:space="preserve"><value>Détection de chiffrements ou renommages en série.</value></data>
+  <data name="Ransomware_Policies" xml:space="preserve"><value>Politiques configurables</value></data>
+  <data name="Ransomware_Policies_Desc" xml:space="preserve"><value>Dossiers protégés et applications de confiance.</value></data>
+  <data name="Reports_Description" xml:space="preserve"><value>Rapports d'analyse et historiques exportables, construits uniquement à partir de données vérifiables.</value></data>
+  <data name="Reports_Export" xml:space="preserve"><value>Export CSV et PDF</value></data>
+  <data name="Reports_Export_Desc" xml:space="preserve"><value>Pour l'archivage ou l'audit.</value></data>
+  <data name="Reports_Scans" xml:space="preserve"><value>Rapports d'analyse</value></data>
+  <data name="Reports_Scans_Desc" xml:space="preserve"><value>Détail de chaque analyse : fichiers, erreurs, durée.</value></data>
+  <data name="Reports_Threats" xml:space="preserve"><value>Historique des menaces</value></data>
+  <data name="Reports_Threats_Desc" xml:space="preserve"><value>Détections, actions et verdicts des moteurs.</value></data>
+  <data name="ScanType_Custom" xml:space="preserve"><value>Analyse personnalisée</value></data>
+  <data name="ScanType_Full" xml:space="preserve"><value>Analyse complète</value></data>
+  <data name="ScanType_Quick" xml:space="preserve"><value>Analyse rapide</value></data>
+  <data name="ScanType_RemovableDrive" xml:space="preserve"><value>Support amovible</value></data>
+  <data name="ScanType_SingleFile" xml:space="preserve"><value>Analyse d'un fichier</value></data>
+  <data name="Scan_Custom" xml:space="preserve"><value>Analyse personnalisée</value></data>
+  <data name="Scan_Custom_Desc" xml:space="preserve"><value>Dossiers et fichiers choisis, en respectant les exclusions.</value></data>
+  <data name="Scan_Description" xml:space="preserve"><value>Analyses à la demande exécutées par le service, avec progression en temps réel, annulation et rapports.</value></data>
+  <data name="Scan_Full" xml:space="preserve"><value>Analyse complète</value></data>
+  <data name="Scan_Full_Desc" xml:space="preserve"><value>Tous les disques locaux, avec limitation de l'usage CPU et mémoire.</value></data>
+  <data name="Scan_Quick" xml:space="preserve"><value>Analyse rapide</value></data>
+  <data name="Scan_Quick_Desc" xml:space="preserve"><value>Emplacements les plus exposés : démarrage, mémoire, dossiers système et utilisateur.</value></data>
+  <data name="Scan_Removable" xml:space="preserve"><value>Supports amovibles</value></data>
+  <data name="Scan_Removable_Desc" xml:space="preserve"><value>Clés USB et disques externes.</value></data>
+  <data name="Scan_SingleFile" xml:space="preserve"><value>Analyse d'un fichier</value></data>
+  <data name="Scan_SingleFile_Desc" xml:space="preserve"><value>Vérification ciblée d'un fichier avec le détail du verdict de chaque moteur.</value></data>
+  <data name="Settings_ConnectionState" xml:space="preserve"><value>État</value></data>
+  <data name="Settings_ConnectionTitle" xml:space="preserve"><value>Connexion au service</value></data>
+  <data name="Settings_Language" xml:space="preserve"><value>Langue de l'interface</value></data>
+  <data name="Settings_LanguageDesc" xml:space="preserve"><value>Appliquée immédiatement et mémorisée pour votre session Windows.</value></data>
+  <data name="Settings_Pipe" xml:space="preserve"><value>Named Pipe</value></data>
+  <data name="Settings_Privileges" xml:space="preserve"><value>Privilèges</value></data>
+  <data name="Settings_PrivilegesAdmin" xml:space="preserve"><value>Administrateur (actions sensibles autorisées)</value></data>
+  <data name="Settings_PrivilegesStandard" xml:space="preserve"><value>Standard (lecture et actions non sensibles)</value></data>
+  <data name="Settings_Protocol" xml:space="preserve"><value>Version du protocole</value></data>
+  <data name="Settings_SecurityBody" xml:space="preserve"><value>L'interface fonctionne avec vos droits utilisateur. Toutes les opérations passent par le service via un canal local authentifié par Windows ; les actions sensibles (restauration, suppression, mises à jour) exigent un compte administrateur et sont auditées.</value></data>
+  <data name="Settings_SecurityTitle" xml:space="preserve"><value>Séparation interface / service</value></data>
+  <data name="Settings_Subtitle" xml:space="preserve"><value>Préférences de l'interface et informations de connexion au service.</value></data>
+  <data name="Settings_User" xml:space="preserve"><value>Utilisateur vérifié</value></data>
+  <data name="System_Agent" xml:space="preserve"><value>Agent</value></data>
+  <data name="System_Database" xml:space="preserve"><value>Base de données</value></data>
+  <data name="System_DatabaseOk" xml:space="preserve"><value>SQLite opérationnelle · schéma {0}</value></data>
+  <data name="System_Machine" xml:space="preserve"><value>Poste</value></data>
+  <data name="System_Os" xml:space="preserve"><value>Système</value></data>
+  <data name="System_Runtime" xml:space="preserve"><value>Runtime</value></data>
+  <data name="System_Type" xml:space="preserve"><value>Type</value></data>
+  <data name="System_Version" xml:space="preserve"><value>Version</value></data>
+  <data name="Threats_EmptyCaption" xml:space="preserve"><value>Aucune détection n'a été enregistrée par le service sur ce poste.</value></data>
+  <data name="Threats_EmptyTitle" xml:space="preserve"><value>Aucune menace enregistrée</value></data>
+  <data name="Threats_EngineNotice" xml:space="preserve"><value>Le moteur de détection arrive en V2.0. Cette liste affiche les données réelles de la base : elle restera vide tant qu'aucun moteur n'analyse de fichiers.</value></data>
+  <data name="Threats_HistoryTitle" xml:space="preserve"><value>Menaces enregistrées</value></data>
+  <data name="Threats_Subtitle" xml:space="preserve"><value>Historique des menaces enregistrées par le service.</value></data>
+  <data name="Updates_Description" xml:space="preserve"><value>Mises à jour authentifiées de l'agent, des moteurs, des signatures et des règles YARA, avec retour arrière en cas d'échec.</value></data>
+  <data name="Updates_Engines" xml:space="preserve"><value>Moteurs et agent</value></data>
+  <data name="Updates_Engines_Desc" xml:space="preserve"><value>Installation contrôlée et vérification de santé.</value></data>
+  <data name="Updates_Signatures" xml:space="preserve"><value>Bases de signatures</value></data>
+  <data name="Updates_Signatures_Desc" xml:space="preserve"><value>Versionnées, vérifiées par SHA-256 et signature numérique.</value></data>
+  <data name="Updates_Verification" xml:space="preserve"><value>Chaîne de confiance</value></data>
+  <data name="Updates_Verification_Desc" xml:space="preserve"><value>Manifeste signé ECDSA, compatibilité, rollback.</value></data>
+  <data name="Updates_Yara" xml:space="preserve"><value>Règles YARA</value></data>
+  <data name="Updates_Yara_Desc" xml:space="preserve"><value>Validation syntaxique avant activation.</value></data>
+  <data name="Window_Close" xml:space="preserve"><value>Fermer</value></data>
+  <data name="Window_Maximize" xml:space="preserve"><value>Agrandir</value></data>
+  <data name="Window_Minimize" xml:space="preserve"><value>Réduire</value></data>
+</root>

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Upline.Security.Detection.Signatures</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Upline.Security.Detection.Contracts/Upline.Security.Detection.Contracts.csproj" />
+    <ProjectReference Include="../../Shared/Upline.Security.Contracts/Upline.Security.Contracts.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Upline.Security.Tests.Integration</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Agent/Upline.Security.Agent.Service/Upline.Security.Agent.Service.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../Upline.Security.Tests.Shared/*.cs" Link="Shared/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>
