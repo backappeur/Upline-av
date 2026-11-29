@@ -241,7 +241,8 @@ public sealed partial class UpdatesViewModel(AgentConnection connection, IFileDi
 
         try
         {
-            Apply(await Connection.SendAsync<UpdateOverviewDto>(Operations.UpdatesGet));
+            // Rechargement complet : versions, nombre de signatures et de règles actives, offres, historique.
+            await LoadAsync(CancellationToken.None);
         }
         catch (Exception ex) when (ex is AgentRequestException or IOException or TimeoutException)
         {
