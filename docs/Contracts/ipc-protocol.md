@@ -17,21 +17,25 @@
 
 ## Opérations (liste blanche fermée)
 
-| Opération | Niveau | Charge utile | Réponse | V1.0 |
+| Opération | Niveau | Charge utile | Réponse | Statut (V2.0) |
 |---|---|---|---|---|
-| `health.get` | Lecture | — | `HealthReport` | ✅ |
+| `health.get` | Lecture | — | `HealthReport` (+ `DetectionContent`, `ActiveScan`) | ✅ |
 | `protection.get` | Lecture | — | `ProtectionState` | ✅ |
 | `logs.query` | Lecture | `LogsQueryRequest` | `PagedResult<ActivityLogEntryDto>` | ✅ |
-| `threats.list` | Lecture | `PageRequest` | `PagedResult<ThreatSummaryDto>` | ✅ (données réelles, vides) |
-| `quarantine.list` | Lecture | — | `QuarantineItem[]` | ✅ (données réelles, vides) |
-| `scan.progress` | Lecture | `ScanIdRequest` | `ScanProgress` | ✅ (historique en base) |
-| `scan.start` | Opération | `ScanRequest` | `ScanProgress` | ⏳ `FEATURE_NOT_AVAILABLE` après validation |
-| `scan.cancel` | Opération | `ScanIdRequest` | — | ⏳ |
-| `updates.check` | Opération | — | `UpdateInfo[]` | ⏳ |
-| `quarantine.restore` | Administration | `QuarantineItemRequest` | `QuarantineOperationResult` | ⏳ |
-| `quarantine.delete` | Administration | `QuarantineItemRequest` | `QuarantineOperationResult` | ⏳ |
-| `protection.update` | Administration | `ProtectionUpdateRequest` | — | ⏳ |
-| `updates.apply` | Administration | `UpdateApplyRequest` | `UpdateResult` | ⏳ |
+| `threats.list` | Lecture | `PageRequest` | `PagedResult<ThreatSummaryDto>` (+ `ActionTaken`) | ✅ |
+| `quarantine.list` | Lecture | — | `QuarantineItem[]` | ✅ |
+| `scan.progress` | Lecture | `ScanIdRequest` | `ScanProgress` | ✅ |
+| `scans.list` | Lecture | `PageRequest` | `PagedResult<ScanHistoryItemDto>` | ✅ V2.0 |
+| `scans.report` | Lecture | `ScanIdRequest` | `ScanReportDto` (500 fichiers notables max) | ✅ V2.0 |
+| `schedule.get` | Lecture | — | `ScheduledScanDto[]` | ✅ V2.0 |
+| `scan.start` | Opération | `ScanRequest` | `ScanProgress` (une analyse à la fois) | ✅ V2.0 |
+| `scan.cancel` | Opération | `ScanIdRequest` | — | ✅ V2.0 |
+| `updates.check` | Opération | — | `UpdateInfo[]` | ⏳ V2.1 (`FEATURE_NOT_AVAILABLE`) |
+| `quarantine.restore` | Administration | `QuarantineItemRequest(ItemId, Force)` | `QuarantineOperationResult` (`RequiresConfirmation` si toujours détecté) | ✅ V2.0 |
+| `quarantine.delete` | Administration | `QuarantineItemRequest` | `QuarantineOperationResult` | ✅ V2.0 |
+| `schedule.update` | Administration | `ScheduledScanUpdateRequest` | `ScheduledScanDto` | ✅ V2.0 |
+| `protection.update` | Administration | `ProtectionUpdateRequest` | — | ⏳ V3.0/V4.0 |
+| `updates.apply` | Administration | `UpdateApplyRequest` | `UpdateResult` | ⏳ V2.1 |
 
 Il n'existe **aucune** opération d'exécution de commande, de script ou de PowerShell. Le dispatcher refuse au démarrage tout gestionnaire dont le nom n'est pas dans `OperationCatalog`.
 
@@ -42,7 +46,7 @@ Il n'existe **aucune** opération d'exécution de commande, de script ou de Powe
 ## Notifications
 
 `AgentStarted`, `AgentStopped`, `ProtectionStateChanged`, `ScanStarted`, `ScanProgressChanged`, `ScanCompleted`, `ThreatDetected`, `ThreatQuarantined`, `QuarantineRestored`, `UpdateAvailable`, `UpdateCompleted`, `EngineHealthChanged`, `ServiceError`.
-En V1.0 sont émises : `AgentStopped`, `EngineHealthChanged`, `ServiceError` (`AgentStarted` est journalisé, aucun client n'étant connecté au démarrage).
+En V2.0 sont émises : `AgentStopped`, `EngineHealthChanged`, `ServiceError`, `ScanStarted`, `ScanProgressChanged` (toutes les 500 ms), `ScanCompleted` (`ScanCompletedNotification`), `ThreatDetected` et `ThreatQuarantined` (`ThreatEventNotification`), `QuarantineRestored` (`QuarantineOperationResult`). `AgentStarted` est journalisé, aucun client n'étant connecté au démarrage.
 
 ## Contrats C# principaux
 
