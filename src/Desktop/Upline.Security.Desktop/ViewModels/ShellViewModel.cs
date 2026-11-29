@@ -12,16 +12,28 @@ public sealed partial class ShellViewModel : ObservableObject
 {
     private readonly AgentConnection _connection;
     private readonly UserPreferences _preferences;
+    private readonly IFileDialogs _dialogs;
+    private ScanViewModel? _scanPage;
 
-    public ShellViewModel(AgentConnection connection, UserPreferences preferences)
+    public ShellViewModel(AgentConnection connection, UserPreferences preferences, IFileDialogs? dialogs = null)
     {
         _connection = connection;
         _preferences = preferences;
+        _dialogs = dialogs ?? new WindowsFileDialogs();
         NavItems = BuildNavigation();
 
         _connection.PropertyChanged += OnConnectionChanged;
         _connection.Connected += (_, _) => _ = CurrentPage?.RefreshAsync();
-        _connection.NotificationReceived += (_, n) => CurrentPage?.OnNotification(n);
+        _connection.NotificationReceived += (_, n) =>
+        {
+            CurrentPage?.OnNotification(n);
+
+            // La page d'analyse est conservée : elle suit la progression même lorsqu'elle n'est pas affichée.
+            if (_scanPage is not null && !ReferenceEquals(CurrentPage, _scanPage))
+            {
+                _scanPage.OnNotification(n);
+            }
+        };
         LocalizationManager.Instance.CultureChanged += (_, _) => OnCultureChanged();
 
         SelectedItem = NavItems[0];
@@ -51,6 +63,15 @@ public sealed partial class ShellViewModel : ObservableObject
 
     [ObservableProperty]
     public partial bool IsConnecting { get; set; } = true;
+
+    /// <summary>Page d'analyse unique (suivi de l'analyse en cours entre les navigations).</summary>
+    public ScanViewModel ScanPage => _scanPage ??= new ScanViewModel(_connection, Navigate, _dialogs);
+
+    public async Task StartQuickScanAsync()
+    {
+        Navigate("scan");
+        await ScanPage.StartAsync(Contracts.Scanning.ScanType.Quick);
+    }
 
     public void Navigate(string key)
     {
@@ -107,6 +128,7 @@ public sealed partial class ShellViewModel : ObservableObject
     private void OnCultureChanged()
     {
         var key = SelectedItem?.Key;
+        _scanPage = null;
         NavItems = BuildNavigation();
         OnPropertyChanged(nameof(NavItems));
         UpdateConnectionTexts();
@@ -120,13 +142,9 @@ public sealed partial class ShellViewModel : ObservableObject
 
         return
         [
-            new("dashboard", "Nav_Dashboard", "", null, () => new DashboardViewModel(_connection, Navigate)),
+            new("dashboard", "Nav_Dashboard", "", null, () => new DashboardViewModel(_connection, Navigate, StartQuickScanAsync)),
             new("protection", "Nav_Protection", "", null, () => new ProtectionViewModel(_connection)),
-            new("scan", "Nav_Scan", "", "V2.0", () => new PlannedFeatureViewModel(_connection, "Nav_Scan", "Scan_Description", "V2.0",
-            [
-                F("", "Scan_Quick"), F("", "Scan_Full"), F("", "Scan_Custom"),
-                F("", "Scan_SingleFile"), F("", "Scan_Removable"),
-            ])),
+            new("scan", "Nav_Scan", "", null, () => _scanPage ??= new ScanViewModel(_connection, Navigate, _dialogs)),
             new("threats", "Nav_Threats", "", null, () => new ThreatCenterViewModel(_connection)),
             new("quarantine", "Nav_Quarantine", "", null, () => new QuarantineViewModel(_connection)),
             new("ransomware", "Nav_Ransomware", "", "V4.0", () => new PlannedFeatureViewModel(_connection, "Nav_Ransomware", "Ransomware_Description", "V4.0",
@@ -134,11 +152,8 @@ public sealed partial class ShellViewModel : ObservableObject
                 F("", "Ransomware_Behavior"), F("", "Ransomware_MassChanges"), F("", "Ransomware_Alerts"), F("", "Ransomware_Policies"),
             ])),
             new("history", "Nav_History", "", null, () => new ActivityHistoryViewModel(_connection)),
-            new("reports", "Nav_Reports", "", "V2.0", () => new PlannedFeatureViewModel(_connection, "Nav_Reports", "Reports_Description", "V2.0",
-            [
-                F("", "Reports_Scans"), F("", "Reports_Threats"), F("", "Reports_Export"),
-            ])),
-            new("updates", "Nav_Updates", "", "V2.0", () => new PlannedFeatureViewModel(_connection, "Nav_Updates", "Updates_Description", "V2.0",
+            new("reports", "Nav_Reports", "", null, () => new ReportsViewModel(_connection, _dialogs)),
+            new("updates", "Nav_Updates", "", "V2.1", () => new PlannedFeatureViewModel(_connection, "Nav_Updates", "Updates_Description", "V2.1",
             [
                 F("", "Updates_Signatures"), F("", "Updates_Yara"), F("", "Updates_Engines"), F("", "Updates_Verification"),
             ])),

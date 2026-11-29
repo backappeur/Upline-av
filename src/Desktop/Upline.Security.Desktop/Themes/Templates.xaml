@@ -13,6 +13,32 @@
     <DataTemplate DataType="{x:Type vm:SettingsViewModel}"><views:SettingsView /></DataTemplate>
     <DataTemplate DataType="{x:Type vm:AboutViewModel}"><views:AboutView /></DataTemplate>
     <DataTemplate DataType="{x:Type vm:PlannedFeatureViewModel}"><views:PlannedFeatureView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ScanViewModel}"><views:ScanView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ReportsViewModel}"><views:ReportsView /></DataTemplate>
+
+    <!-- Pastille colorée par teinte (verdict, statut, action) -->
+    <DataTemplate x:Key="ConfirmationTemplate" DataType="{x:Type vm:ConfirmationRequest}">
+        <Grid Background="#990F172A">
+            <Border Background="{StaticResource SurfaceBrush}" CornerRadius="18" Padding="28,24" MaxWidth="520" HorizontalAlignment="Center" VerticalAlignment="Center" infra:Animations.RiseIn="0">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="40" ShadowDepth="8" Direction="270" Opacity="0.25" Color="#0F172A" />
+                </Border.Effect>
+                <StackPanel>
+                    <Border Width="52" Height="52" CornerRadius="26" HorizontalAlignment="Left" Background="{Binding Tone, Converter={StaticResource ToneToBrush}, ConverterParameter=soft}">
+                        <TextBlock Text="&#xE7BA;" Style="{StaticResource Icon}" FontSize="22" Foreground="{Binding Tone, Converter={StaticResource ToneToBrush}}" />
+                    </Border>
+                    <TextBlock Text="{Binding Title}" Style="{StaticResource CardTitle}" FontSize="18" Margin="0,16,0,0" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Message}" Style="{StaticResource Body}" Margin="0,8,0,0" TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
+                        <Button Style="{StaticResource SecondaryButton}" Content="{infra:Tr Common_Cancel}"
+                                Command="{Binding DataContext.CancelConfirmationCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" Margin="0,0,10,0" />
+                        <Button Style="{StaticResource DangerButton}" Content="{Binding ConfirmText}"
+                                Command="{Binding DataContext.ConfirmCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </DataTemplate>
 
     <!-- Ligne clé / valeur -->
     <DataTemplate x:Key="InfoLineTemplate" DataType="{x:Type vm:InfoLine}">

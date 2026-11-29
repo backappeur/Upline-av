@@ -10,7 +10,7 @@ using Upline.Security.Desktop.Infrastructure;
 namespace Upline.Security.Desktop.ViewModels;
 
 /// <summary>Tableau de bord : toutes les valeurs proviennent de health.get (données réelles du service).</summary>
-public sealed partial class DashboardViewModel(AgentConnection connection, Action<string> navigate) : PageViewModel(connection)
+public sealed partial class DashboardViewModel(AgentConnection connection, Action<string> navigate, Func<Task> startQuickScan) : PageViewModel(connection)
 {
     public ObservableCollection<ModuleItem> Modules { get; } = [];
 
@@ -43,6 +43,9 @@ public sealed partial class DashboardViewModel(AgentConnection connection, Actio
     public partial string SignaturesText { get; set; } = "—";
 
     [ObservableProperty]
+    public partial string SignaturesDetail { get; set; } = string.Empty;
+
+    [ObservableProperty]
     public partial string LastScanText { get; set; } = "—";
 
     [ObservableProperty]
@@ -60,6 +63,18 @@ public sealed partial class DashboardViewModel(AgentConnection connection, Actio
     [ObservableProperty]
     public partial string SessionText { get; set; } = string.Empty;
 
+    [ObservableProperty]
+    public partial string? ActiveScanText { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsScanRunning { get; set; }
+
+    [RelayCommand]
+    private Task QuickScanAsync() => startQuickScan();
+
+    [RelayCommand]
+    private void OpenScan() => navigate("scan");
+
     [RelayCommand]
     private void OpenHistory() => navigate("history");
 
@@ -68,7 +83,7 @@ public sealed partial class DashboardViewModel(AgentConnection connection, Actio
 
     public override void OnNotification(LocalNotification notification)
     {
-        if (notification.EventType is NotificationTypes.EngineHealthChanged or NotificationTypes.ProtectionStateChanged)
+        if (notification.EventType is NotificationTypes.EngineHealthChanged or NotificationTypes.ProtectionStateChanged or NotificationTypes.ScanStarted or NotificationTypes.ScanCompleted)
         {
             _ = RefreshAsync();
         }
@@ -97,19 +112,28 @@ public sealed partial class DashboardViewModel(AgentConnection connection, Actio
 
         var engines = r.Modules.Where(m => m.Category == ModuleCategory.Detection).ToList();
         EnginesText = $"{engines.Count(m => m.Status == ModuleStatus.Healthy)} / {engines.Count}";
-        EnginesDetail = L["Dashboard_EnginesDetail"];
+        EnginesDetail = engines.Any(m => m.Status != ModuleStatus.Healthy)
+            ? L.Format("Dashboard_EnginesDetailPartial", string.Join(", ", engines.Where(m => m.Status != ModuleStatus.Healthy).Select(m => ModuleItem.From(m).Name)))
+            : L["Dashboard_EnginesDetail"];
         SignaturesText = r.SignaturesVersion ?? L["Common_None"];
+        SignaturesDetail = r.DetectionContent is { } content
+            ? L.Format("Dashboard_SignaturesCount", content.SignatureCount, content.YaraRuleCount)
+            : L["Dashboard_SignaturesDetail"];
+        IsScanRunning = r.ActiveScan is { IsFinished: false };
+        ActiveScanText = r.ActiveScan is { IsFinished: false } active
+            ? L.Format("Dashboard_ActiveScan", L["ScanType_" + active.ScanType], active.FilesScanned)
+            : null;
         ThreatsText = r.ThreatsDetectedTotal.ToString(culture);
 
         if (r.LastScan is { } scan)
         {
             LastScanText = (scan.CompletedAt ?? scan.CreatedAt).ToLocalTime().ToString("g", culture);
-            LastScanDetail = L["ScanType_" + scan.ScanType];
+            LastScanDetail = L.Format("Dashboard_LastScanDetail", L["ScanType_" + scan.ScanType], scan.FilesScanned, scan.ThreatsFound);
         }
         else
         {
             LastScanText = L["Common_Never"];
-            LastScanDetail = L["Dashboard_NoScanEngine"];
+            LastScanDetail = L["Dashboard_NoScanYet"];
         }
 
         Modules.Clear();

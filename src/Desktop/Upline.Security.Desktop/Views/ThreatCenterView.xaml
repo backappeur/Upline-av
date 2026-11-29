@@ -21,7 +21,7 @@
             <Border Style="{StaticResource InfoBanner}" Margin="0,0,0,16">
                 <DockPanel>
                     <TextBlock DockPanel.Dock="Left" Text="&#xE946;" Style="{StaticResource Icon}" Foreground="{StaticResource PrimaryBrush}" VerticalAlignment="Top" Margin="0,2,12,0" />
-                    <TextBlock Text="{infra:Tr Threats_EngineNotice}" Foreground="#075985" FontSize="12.5" TextWrapping="Wrap" />
+                    <TextBlock Text="{infra:Tr Threats_Notice}" Foreground="#075985" FontSize="12.5" TextWrapping="Wrap" />
                 </DockPanel>
             </Border>
             <Border Style="{StaticResource Card}" infra:Animations.RiseIn="80">
@@ -34,22 +34,38 @@
                         <TextBlock Text="{infra:Tr Threats_EmptyTitle}" Style="{StaticResource CardTitle}" HorizontalAlignment="Center" Margin="0,16,0,0" />
                         <TextBlock Text="{infra:Tr Threats_EmptyCaption}" Style="{StaticResource Caption}" HorizontalAlignment="Center" TextAlignment="Center" MaxWidth="440" Margin="0,6,0,0" />
                     </StackPanel>
+                    <TextBlock Text="{Binding SummaryText}" Style="{StaticResource Caption}" Margin="0,4,0,0" Visibility="{Binding TotalCount, Converter={StaticResource NonZeroToVisible}}" />
                     <ItemsControl ItemsSource="{Binding Threats}" Margin="0,10,0,0">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Grid Margin="0,8">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="140" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Text="{Binding Time}" Style="{StaticResource Caption}" />
-                                    <StackPanel Grid.Column="1">
-                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{StaticResource Gray900Brush}" />
-                                        <TextBlock Text="{Binding Path}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
-                                    </StackPanel>
-                                    <TextBlock Grid.Column="2" Text="{Binding Severity}" Style="{StaticResource Caption}" />
-                                </Grid>
+                                <Border BorderBrush="{StaticResource Gray200Brush}" BorderThickness="0,1,0,0" Padding="0,12">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Width="40" Height="40" CornerRadius="12" VerticalAlignment="Top" Margin="0,0,14,0"
+                                                Background="{Binding VerdictTone, Converter={StaticResource ToneToBrush}, ConverterParameter=soft}">
+                                            <TextBlock Text="&#xEBE8;" Style="{StaticResource Icon}" FontSize="17" Foreground="{Binding VerdictTone, Converter={StaticResource ToneToBrush}}" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{StaticResource Gray900Brush}" VerticalAlignment="Center" />
+                                                <Border Style="{StaticResource Badge}" Margin="10,0,0,0" Background="{Binding VerdictTone, Converter={StaticResource ToneToBrush}, ConverterParameter=soft}">
+                                                    <TextBlock Text="{Binding VerdictText}" FontSize="11" FontWeight="SemiBold" Foreground="{Binding VerdictTone, Converter={StaticResource ToneToBrush}}" />
+                                                </Border>
+                                            </StackPanel>
+                                            <TextBlock Text="{Binding Path}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" Margin="0,3,0,0" />
+                                            <TextBlock Style="{StaticResource Caption}" Margin="0,3,0,0">
+                                                <Run Text="{Binding Time, Mode=OneWay}" /><Run Text=" · " /><Run Text="{infra:Tr Threats_Severity}" /><Run Text=" " /><Run Text="{Binding Severity, Mode=OneWay}" /><Run Text=" · " /><Run Text="{infra:Tr Threats_Confidence}" /><Run Text=" " /><Run Text="{Binding Confidence, Mode=OneWay}" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                        <Border Grid.Column="2" Style="{StaticResource Badge}" VerticalAlignment="Top" Background="{Binding ActionTone, Converter={StaticResource ToneToBrush}, ConverterParameter=soft}">
+                                            <TextBlock Text="{Binding ActionText}" FontSize="11.5" FontWeight="SemiBold" Foreground="{Binding ActionTone, Converter={StaticResource ToneToBrush}}" />
+                                        </Border>
+                                    </Grid>
+                                </Border>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
