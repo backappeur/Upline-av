@@ -195,6 +195,7 @@ S = {
 "About_Slogan": ("Plus clair, plus rapide, plus sûr.", "Clearer, faster, safer."),
 "About_Publisher": ("Édité par UPLINE DIGITAL", "Published by UPLINE DIGITAL"),
 "About_Product": ("Produit", "Product"),
+"About_PublisherLabel": ("Éditeur", "Publisher"),
 "About_Edition": ("Édition", "Edition"),
 "About_Release": ("Version du produit", "Product release"),
 "About_DesktopVersion": ("Version de l'interface", "Interface version"),

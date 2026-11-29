@@ -56,10 +56,10 @@
                                         </Border>
                                     </Grid>
                                     <TextBlock Text="{Binding Description}" Style="{StaticResource Body}" Margin="0,6,0,0" />
-                                    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
-                                        <TextBlock Text="&#xE823;" Style="{StaticResource Icon}" FontSize="12" Foreground="{StaticResource Gray400Brush}" />
-                                        <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}" Margin="6,0,0,0" />
-                                    </StackPanel>
+                                    <DockPanel Margin="0,12,0,0">
+                                        <TextBlock DockPanel.Dock="Left" Text="&#xE823;" Style="{StaticResource Icon}" FontSize="12" Foreground="{StaticResource Gray400Brush}" VerticalAlignment="Top" Margin="0,2,0,0" />
+                                        <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}" Margin="6,0,0,0" TextWrapping="Wrap" />
+                                    </DockPanel>
                                 </StackPanel>
                             </Grid>
                         </Border>

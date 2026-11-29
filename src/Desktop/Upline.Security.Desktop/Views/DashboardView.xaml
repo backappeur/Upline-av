@@ -72,20 +72,20 @@
                         <TextBlock Text="{infra:Tr Dashboard_ProtectionLabel}" FontSize="11.5" FontWeight="SemiBold" Foreground="#99E0F2FE" />
                         <TextBlock Text="{Binding ProtectionTitle}" FontFamily="{StaticResource DisplayFont}" FontSize="24" FontWeight="SemiBold" Foreground="White" Margin="0,6,0,0" TextWrapping="Wrap" />
                         <TextBlock Text="{Binding ProtectionDescription}" FontSize="13.5" Foreground="#CCE2E8F0" Margin="0,8,24,0" TextWrapping="Wrap" MaxWidth="560" HorizontalAlignment="Left" />
-                        <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
-                            <Button Style="{StaticResource GhostOnDarkButton}" Command="{Binding OpenProtectionCommand}">
+                        <WrapPanel Orientation="Horizontal" Margin="0,18,0,0">
+                            <Button Style="{StaticResource GhostOnDarkButton}" Command="{Binding OpenProtectionCommand}" Margin="0,0,10,8">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xEA18;" Style="{StaticResource Icon}" FontSize="13" Margin="0,0,8,0" />
                                     <TextBlock Text="{infra:Tr Dashboard_ViewProtection}" />
                                 </StackPanel>
                             </Button>
-                            <Button Style="{StaticResource GhostOnDarkButton}" IsEnabled="False" Margin="10,0,0,0" ToolTipService.ShowOnDisabled="True" ToolTip="{infra:Tr Dashboard_QuickScanTooltip}">
+                            <Button Style="{StaticResource GhostOnDarkButton}" IsEnabled="False" Margin="0,0,0,8" ToolTipService.ShowOnDisabled="True" ToolTip="{infra:Tr Dashboard_QuickScanTooltip}">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE721;" Style="{StaticResource Icon}" FontSize="13" Margin="0,0,8,0" />
                                     <TextBlock Text="{infra:Tr Dashboard_QuickScanPlanned}" />
                                 </StackPanel>
                             </Button>
-                        </StackPanel>
+                        </WrapPanel>
                     </StackPanel>
 
                     <!-- État du service Windows -->

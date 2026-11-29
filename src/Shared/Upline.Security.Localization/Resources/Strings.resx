@@ -11,6 +11,7 @@
   <data name="About_Platforms" xml:space="preserve"><value>Target platforms</value></data>
   <data name="About_Product" xml:space="preserve"><value>Product</value></data>
   <data name="About_Publisher" xml:space="preserve"><value>Published by UPLINE DIGITAL</value></data>
+  <data name="About_PublisherLabel" xml:space="preserve"><value>Publisher</value></data>
   <data name="About_Release" xml:space="preserve"><value>Product release</value></data>
   <data name="About_Slogan" xml:space="preserve"><value>Clearer, faster, safer.</value></data>
   <data name="About_Subtitle" xml:space="preserve"><value>Product information.</value></data>

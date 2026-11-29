@@ -273,7 +273,7 @@ public sealed partial class AboutViewModel(AgentConnection connection) : PageVie
     {
         Details.Clear();
         Details.Add(new InfoLine(L["About_Product"], ProductInfo.ProductName));
-        Details.Add(new InfoLine(L["About_Publisher"], ProductInfo.Publisher));
+        Details.Add(new InfoLine(L["About_PublisherLabel"], ProductInfo.Publisher));
         Details.Add(new InfoLine(L["About_Edition"], ProductInfo.Edition));
         Details.Add(new InfoLine(L["About_Release"], ProductInfo.ReleaseName));
         Details.Add(new InfoLine(L["About_DesktopVersion"], typeof(AboutViewModel).Assembly.GetName().Version?.ToString(3) ?? "—"));
