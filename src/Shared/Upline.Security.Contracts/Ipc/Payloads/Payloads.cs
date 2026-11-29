@@ -24,7 +24,9 @@ public sealed record HealthReport(
     LastScanSummary? LastScan,
     int ThreatsDetectedTotal,
     IReadOnlyList<ActivityLogEntryDto> RecentActivity,
-    ClientSession Client);
+    ClientSession Client,
+    DetectionContentDto? DetectionContent = null,
+    ScanProgress? ActiveScan = null);
 
 public sealed record DatabaseHealth(bool IsAvailable, string? SchemaVersion, int PendingMigrations, string Message);
 
@@ -128,11 +130,13 @@ public sealed record ThreatSummaryDto(
     ThreatSeverity Severity,
     DetectionStatus Status,
     string FilePath,
-    double ConfidenceScore);
+    double ConfidenceScore,
+    string ActionTaken = "None");
 
 public sealed record ScanIdRequest(Guid ScanId);
 
-public sealed record QuarantineItemRequest(Guid ItemId);
+/// <summary>Opération sur un élément de quarantaine. <c>Force</c> confirme la restauration d'un fichier toujours détecté.</summary>
+public sealed record QuarantineItemRequest(Guid ItemId, bool Force = false);
 
 public sealed record UpdateApplyRequest(Guid UpdateId);
 
@@ -143,3 +147,101 @@ public sealed record EngineHealthChangedEvent(string ModuleId, ModuleStatus Prev
 public sealed record AgentLifecycleEvent(string AgentVersion, string Reason);
 
 public sealed record ServiceErrorEvent(string ErrorCode, string Message);
+
+// ---------------------------------------------------------------- V2.0 : rapports, planification
+
+/// <summary>Ligne de l'historique des analyses.</summary>
+public sealed record ScanHistoryItemDto(
+    Guid ScanId,
+    ScanType ScanType,
+    ScanStatus Status,
+    ScanOrigin Origin,
+    string RequestedBy,
+    DateTime CreatedAt,
+    DateTime? StartedAt,
+    DateTime? CompletedAt,
+    long FilesScanned,
+    int ThreatsFound,
+    int ErrorsCount,
+    DetectionStatus? Verdict);
+
+/// <summary>Fichier notable d'une analyse (menace, soupçon ou fichier non analysé).</summary>
+public sealed record ScanFileFindingDto(
+    string FilePath,
+    string? Sha256,
+    long FileSize,
+    DetectionStatus Verdict,
+    string? ThreatName,
+    ThreatSeverity Severity,
+    double ConfidenceScore,
+    string? ActionTaken,
+    IReadOnlyList<string> Reasons);
+
+/// <summary>Rapport détaillé d'une analyse.</summary>
+public sealed record ScanReportDto(
+    ScanHistoryItemDto Scan,
+    IReadOnlyList<string> Targets,
+    long BytesScanned,
+    long DurationMs,
+    string EnginesUsed,
+    string? SignaturesVersion,
+    string? Notes,
+    IReadOnlyList<ScanFileFindingDto> Findings,
+    int FindingsTotal);
+
+public enum ScheduleFrequency
+{
+    Daily = 0,
+    Weekly = 1,
+}
+
+/// <summary>Analyse planifiée (heure locale du poste).</summary>
+public sealed record ScheduledScanDto(
+    Guid Id,
+    string Name,
+    ScanType ScanType,
+    ScheduleFrequency Frequency,
+    DayOfWeek? Day,
+    string Time,
+    bool IsEnabled,
+    DateTime? NextRunAt,
+    DateTime? LastRunAt);
+
+/// <summary>Modification d'une planification (administrateur). <c>Time</c> au format HH:mm.</summary>
+public sealed record ScheduledScanUpdateRequest(Guid Id, ScheduleFrequency Frequency, DayOfWeek? Day, string Time, bool IsEnabled, ScanType ScanType = ScanType.Quick)
+{
+    public IReadOnlyList<string> Validate()
+    {
+        var errors = new List<string>();
+        if (!Enum.IsDefined(Frequency))
+        {
+            errors.Add("Fréquence inconnue.");
+        }
+
+        if (Frequency == ScheduleFrequency.Weekly && (Day is null || !Enum.IsDefined(Day.Value)))
+        {
+            errors.Add("Le jour est requis pour une planification hebdomadaire.");
+        }
+
+        if (!TimeOnly.TryParseExact(Time, "HH:mm", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out _))
+        {
+            errors.Add("Heure invalide (format HH:mm attendu).");
+        }
+
+        if (ScanType is not (ScanType.Quick or ScanType.Full))
+        {
+            errors.Add("Seules les analyses rapide et complète peuvent être planifiées.");
+        }
+
+        return errors;
+    }
+}
+
+/// <summary>Bases et règles de détection installées.</summary>
+public sealed record DetectionContentDto(string? SignaturesVersion, int SignatureCount, DateTime? SignaturesPublishedAt, string? YaraRulesVersion, int YaraRuleCount);
+
+/// <summary>Notification de menace (événement ThreatDetected / ThreatQuarantined).</summary>
+public sealed record ThreatEventNotification(Guid ScanId, Guid ThreatId, string FilePath, string ThreatName, DetectionStatus Status, ThreatSeverity Severity, double ConfidenceScore, bool Quarantined, Guid? QuarantineItemId);
+
+/// <summary>Notification de fin d'analyse.</summary>
+public sealed record ScanCompletedNotification(ScanProgress Progress, DetectionStatus Verdict, long DurationMs, string? Notes);

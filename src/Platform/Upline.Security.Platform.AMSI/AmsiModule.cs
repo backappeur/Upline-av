@@ -5,7 +5,7 @@ namespace Upline.Security.Platform.AMSI;
 
 /// <summary>
 /// Intégration AMSI (Antimalware Scan Interface).
-/// Non implémenté dans V1.0 Foundation : le module se déclare « Unavailable ».
+/// Non implémenté à ce stade : le module se déclare « Unavailable ».
 /// </summary>
 public sealed class AmsiModule(IClock clock) : PlannedModuleBase(clock)
 {

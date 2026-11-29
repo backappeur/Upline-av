@@ -4,6 +4,14 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Detection/Upline.Security.Detection.Contracts/Upline.Security.Detection.Contracts.csproj" />
+    <ProjectReference Include="../../src/Detection/Upline.Security.Detection.Core/Upline.Security.Detection.Core.csproj" />
+    <ProjectReference Include="../../src/Detection/Upline.Security.Detection.Signatures/Upline.Security.Detection.Signatures.csproj" />
+    <ProjectReference Include="../../src/Detection/Upline.Security.Detection.Yara/Upline.Security.Detection.Yara.csproj" />
+    <ProjectReference Include="../../src/Detection/Upline.Security.Detection.Heuristics/Upline.Security.Detection.Heuristics.csproj" />
+    <ProjectReference Include="../../src/Detection/Upline.Security.Detection.Scoring/Upline.Security.Detection.Scoring.csproj" />
     <ProjectReference Include="../../src/Shared/Upline.Security.Cryptography/Upline.Security.Cryptography.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../Upline.Security.Tests.Shared/TestSamples.cs" Link="Shared/TestSamples.cs" />
   </ItemGroup>
 </Project>

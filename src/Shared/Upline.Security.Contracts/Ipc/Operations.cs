@@ -19,6 +19,10 @@ public static class Operations
     public const string UpdatesCheck = "updates.check";
     public const string UpdatesApply = "updates.apply";
     public const string LogsQuery = "logs.query";
+    public const string ScansList = "scans.list";
+    public const string ScansReport = "scans.report";
+    public const string ScheduleGet = "schedule.get";
+    public const string ScheduleUpdate = "schedule.update";
 }
 
 /// <summary>Niveau de privilège requis pour une opération.</summary>
@@ -54,6 +58,10 @@ public static class OperationCatalog
             new(Operations.UpdatesCheck, OperationAccessLevel.Operate),
             new(Operations.UpdatesApply, OperationAccessLevel.Administer),
             new(Operations.LogsQuery, OperationAccessLevel.Read),
+            new(Operations.ScansList, OperationAccessLevel.Read),
+            new(Operations.ScansReport, OperationAccessLevel.Read),
+            new(Operations.ScheduleGet, OperationAccessLevel.Read),
+            new(Operations.ScheduleUpdate, OperationAccessLevel.Administer),
         }.ToDictionary(d => d.Name, StringComparer.Ordinal);
 
     public static bool TryGet(string? operation, out OperationDescriptor descriptor)

@@ -459,6 +459,9 @@ namespace Upline.Security.Data.Local.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT");
 
+                    b.Property<long>("BytesScanned")
+                        .HasColumnType("INTEGER");
+
                     b.Property<DateTime?>("CompletedAt")
                         .HasColumnType("TEXT");
 
@@ -489,6 +492,9 @@ namespace Upline.Security.Data.Local.Migrations
                         .HasMaxLength(32)
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("SuspiciousFound")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("ThreatsFound")
                         .HasColumnType("INTEGER");
 
@@ -506,6 +512,8 @@ namespace Upline.Security.Data.Local.Migrations
                     b.ToTable("ScanJobs", null, t =>
                         {
                             t.HasCheckConstraint("CK_ScanJobs_Counters", "\"FilesScanned\" >= 0 AND \"ThreatsFound\" >= 0 AND \"ErrorsCount\" >= 0");
+
+                            t.HasCheckConstraint("CK_ScanJobs_V2Counters", "\"SuspiciousFound\" >= 0 AND \"BytesScanned\" >= 0");
                         });
                 });
 
@@ -531,6 +539,10 @@ namespace Upline.Security.Data.Local.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<Guid>("ScanJobId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("SignaturesVersion")
+                        .HasMaxLength(256)
                         .HasColumnType("TEXT");
 
                     b.Property<long>("TotalBytes")
@@ -631,6 +643,10 @@ namespace Upline.Security.Data.Local.Migrations
 
                     b.Property<long>("FileSize")
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("Reasons")
+                        .HasMaxLength(4000)
+                        .HasColumnType("TEXT");
 
                     b.Property<Guid>("ScanJobId")
                         .HasColumnType("TEXT");

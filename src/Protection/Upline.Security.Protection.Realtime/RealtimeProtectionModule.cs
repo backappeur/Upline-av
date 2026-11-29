@@ -5,7 +5,7 @@ namespace Upline.Security.Protection.Realtime;
 
 /// <summary>
 /// Protection temps réel (surveillance en mode utilisateur, sans garanties d'un minifiltre).
-/// Non implémenté dans V1.0 Foundation : le module se déclare « Unavailable ».
+/// Non implémenté à ce stade : le module se déclare « Unavailable ».
 /// </summary>
 public sealed class RealtimeProtectionModule(IClock clock) : PlannedModuleBase(clock)
 {

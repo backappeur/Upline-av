@@ -22,6 +22,11 @@ public enum ScanStatus
     Failed = 6,
 }
 
+/// <summary>
+/// État d'une analyse. <see cref="ThreatsFound"/> compte les détections confirmées,
+/// <see cref="SuspiciousFound"/> les simples soupçons, <see cref="ErrorsCount"/> les fichiers ou
+/// dossiers qui n'ont pas pu être analysés (jamais comptés comme sains).
+/// </summary>
 public sealed record ScanProgress(
     Guid ScanId,
     ScanStatus Status,
@@ -29,7 +34,14 @@ public sealed record ScanProgress(
     int ThreatsFound,
     int ErrorsCount,
     string? CurrentTarget,
-    DateTime UpdatedAt);
+    DateTime UpdatedAt,
+    ScanType ScanType = ScanType.Quick,
+    DateTime? StartedAt = null,
+    int SuspiciousFound = 0,
+    long BytesScanned = 0)
+{
+    public bool IsFinished => Status is ScanStatus.Completed or ScanStatus.CompletedWithWarnings or ScanStatus.Cancelled or ScanStatus.Failed;
+}
 
 /// <summary>Demande d'analyse transmise par l'interface.</summary>
 public sealed record ScanRequest(ScanType ScanType, IReadOnlyList<string>? Targets = null)
@@ -81,10 +93,22 @@ public sealed record ScanRequest(ScanType ScanType, IReadOnlyList<string>? Targe
     }
 }
 
-/// <summary>Service d'analyse antivirus (implémentation prévue en V2.0).</summary>
+/// <summary>Origine d'une analyse.</summary>
+public enum ScanOrigin
+{
+    Manual = 0,
+    Scheduled = 1,
+    Realtime = 2,
+}
+
+/// <summary>Service d'analyse antivirus.</summary>
 public interface IScanService
 {
-    Task<ScanProgress> StartAsync(ScanRequest request, string requestedBy, CancellationToken cancellationToken);
+    /// <summary>Démarre une analyse en arrière-plan et renvoie immédiatement son état initial.</summary>
+    Task<ScanProgress> StartAsync(ScanRequest request, string requestedBy, ScanOrigin origin, CancellationToken cancellationToken);
+
+    /// <summary>Analyse en cours, s'il y en a une.</summary>
+    ScanProgress? Current { get; }
 
     Task<bool> CancelAsync(Guid scanId, CancellationToken cancellationToken);
 

@@ -5,7 +5,7 @@ namespace Upline.Security.Platform.SecurityCenter;
 
 /// <summary>
 /// Lecture de l'état de Windows Security Center et de Microsoft Defender (jamais de désactivation).
-/// Non implémenté dans V1.0 Foundation : le module se déclare « Unavailable ».
+/// Non implémenté à ce stade : le module se déclare « Unavailable ».
 /// </summary>
 public sealed class SecurityCenterModule(IClock clock) : PlannedModuleBase(clock)
 {

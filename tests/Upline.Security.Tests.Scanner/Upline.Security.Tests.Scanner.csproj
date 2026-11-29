@@ -4,5 +4,11 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Shared/Upline.Security.Contracts/Upline.Security.Contracts.csproj" />
+    <ProjectReference Include="../../src/Scanning/Upline.Security.Scanner.FileSystem/Upline.Security.Scanner.FileSystem.csproj" />
+    <ProjectReference Include="../../src/Scanning/Upline.Security.Scanner.Scheduler/Upline.Security.Scanner.Scheduler.csproj" />
+    <ProjectReference Include="../../src/Protection/Upline.Security.Protection.Quarantine/Upline.Security.Protection.Quarantine.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../Upline.Security.Tests.Shared/TestSamples.cs" Link="Shared/TestSamples.cs" />
   </ItemGroup>
 </Project>

@@ -4,5 +4,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../Shared/Upline.Security.Common/Upline.Security.Common.csproj" />
+    <ProjectReference Include="../../Shared/Upline.Security.Cryptography/Upline.Security.Cryptography.csproj" />
   </ItemGroup>
 </Project>

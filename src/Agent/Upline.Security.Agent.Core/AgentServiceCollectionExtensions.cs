@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using Upline.Security.Agent.Communication.Server;
 using Upline.Security.Agent.Configuration;
+using Upline.Security.Agent.Core.Adapters;
 using Upline.Security.Agent.Core.Handlers;
 using Upline.Security.Agent.Core.Health;
 using Upline.Security.Agent.Core.Logging;
@@ -11,6 +12,9 @@ using Upline.Security.Common;
 using Upline.Security.Contracts.Configuration;
 using Upline.Security.Contracts.Modules;
 using Upline.Security.Data.Repositories;
+using Upline.Security.Protection.Quarantine;
+using Upline.Security.Scanner.Core;
+using Upline.Security.Scanner.Scheduler;
 
 namespace Upline.Security.Agent.Core;
 
@@ -61,6 +65,19 @@ public static class AgentServiceCollectionExtensions
         services.AddSingleton<IRequestHandler, ProtectionUpdateHandler>();
         services.AddSingleton<IRequestHandler, UpdatesCheckHandler>();
         services.AddSingleton<IRequestHandler, UpdatesApplyHandler>();
+        services.AddSingleton<IRequestHandler, ScansListHandler>();
+        services.AddSingleton<IRequestHandler, ScansReportHandler>();
+        services.AddSingleton<IRequestHandler, ScheduleGetHandler>();
+        services.AddSingleton<IRequestHandler, ScheduleUpdateHandler>();
+
+        // Adaptateurs de persistance et de diffusion utilisés par le scanner, la quarantaine et le planificateur.
+        services.AddSingleton<IScanStore, ScanStore>();
+        services.AddSingleton<IScanSettingsProvider, ScanSettingsProvider>();
+        services.AddSingleton<IScanEventSink, ScanEventSink>();
+        services.AddSingleton<IQuarantineStore, QuarantineStore>();
+        services.AddSingleton<IScheduleStore, ScheduleStore>();
+        services.AddSingleton<ScanReportReader>();
+        services.AddSingleton<IAgentStartupTask, DetectionContentRecorder>();
 
         services.AddHostedService<AgentWorker>();
         return services;

@@ -18,6 +18,8 @@ public sealed class HealthGetHandler(
     IDatabaseHealthProbe database,
     IDashboardRepository dashboard,
     IActivityLogRepository activity,
+    IEnumerable<Detection.Contracts.IDetectionContentProvider> content,
+    IEnumerable<Contracts.Scanning.IScanService> scanners,
     IClock clock) : IRequestHandler
 {
     public string Operation => Operations.HealthGet;
@@ -41,6 +43,10 @@ public sealed class HealthGetHandler(
             recent = (await activity.GetRecentAsync(10, cancellationToken).ConfigureAwait(false)).Select(Mapping.ToDto).ToList();
         }
 
+        var info = content.FirstOrDefault()?.GetContentInfo();
+        var detection = info is null ? null : new DetectionContentDto(info.SignaturesVersion, info.SignatureCount, info.SignaturesPublishedAt, info.YaraRulesVersion, info.YaraRuleCount);
+        signatures ??= info?.SignaturesVersion;
+
         var report = new HealthReport(
             AgentVersion: ProductInfo.Version.ToString(3),
             ReleaseName: ProductInfo.ReleaseName,
@@ -56,7 +62,9 @@ public sealed class HealthGetHandler(
             LastScan: lastScan,
             ThreatsDetectedTotal: threats,
             RecentActivity: recent,
-            Client: new ClientSession(context.Client.UserName, context.Client.IsAdministrator, context.Client.IsVerified));
+            Client: new ClientSession(context.Client.UserName, context.Client.IsAdministrator, context.Client.IsVerified),
+            DetectionContent: detection,
+            ActiveScan: scanners.FirstOrDefault()?.Current);
 
         return HandlerResult.Ok(report);
     }
@@ -119,7 +127,7 @@ public sealed class ThreatsListHandler(IDashboardRepository dashboard) : IReques
         }
 
         var (items, total) = await dashboard.GetThreatsAsync(page.Page, page.PageSize, cancellationToken).ConfigureAwait(false);
-        var dtos = items.Select(t => new ThreatSummaryDto(t.Id, t.DetectedAt, t.ThreatName, t.Category, t.Severity, t.Status, t.FilePath, t.ConfidenceScore)).ToList();
+        var dtos = items.Select(t => new ThreatSummaryDto(t.Id, t.DetectedAt, t.ThreatName, t.Category, t.Severity, t.Status, t.FilePath, t.ConfidenceScore, t.ActionTaken.ToString())).ToList();
         return HandlerResult.Ok(new PagedResult<ThreatSummaryDto>(dtos, total, page.Page, page.PageSize));
     }
 }
@@ -132,7 +140,7 @@ public sealed class QuarantineListHandler(IDashboardRepository dashboard) : IReq
     public async Task<HandlerResult> HandleAsync(RequestContext context, CancellationToken cancellationToken)
     {
         var items = await dashboard.GetQuarantineItemsAsync(cancellationToken).ConfigureAwait(false);
-        return HandlerResult.Ok(items.Select(i => new Contracts.Quarantine.QuarantineItem(i.Id, i.OriginalPath, i.Sha256, i.ThreatName, i.Status, i.CreatedAt)).ToList());
+        return HandlerResult.Ok(items.Select(i => new Contracts.Quarantine.QuarantineItem(i.Id, i.OriginalPath, i.Sha256, i.ThreatName, i.Status, i.CreatedAt, i.FileSize, i.UpdatedAt)).ToList());
     }
 }
 

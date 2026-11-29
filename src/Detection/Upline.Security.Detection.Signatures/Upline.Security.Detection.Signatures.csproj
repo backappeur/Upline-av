@@ -5,5 +5,11 @@
   <ItemGroup>
     <ProjectReference Include="../Upline.Security.Detection.Contracts/Upline.Security.Detection.Contracts.csproj" />
     <ProjectReference Include="../../Shared/Upline.Security.Contracts/Upline.Security.Contracts.csproj" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Base intégrée et sa signature détachée : chargées seulement si la signature est valide. -->
+    <EmbeddedResource Include="Content/upline-core.sigdb.json" LogicalName="upline-core.sigdb.json" />
+    <EmbeddedResource Include="Content/upline-core.sigdb.json.sig" LogicalName="upline-core.sigdb.json.sig" />
   </ItemGroup>
 </Project>
