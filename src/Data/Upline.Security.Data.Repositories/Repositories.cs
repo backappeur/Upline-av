@@ -284,10 +284,8 @@ internal sealed class DatabaseHealthProbe(IDbContextFactory<UplineDbContext> fac
         try
         {
             await using var db = await factory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
-            if (!await db.Database.CanConnectAsync(cancellationToken).ConfigureAwait(false))
-            {
-                return (false, null, 0, "Connexion à la base impossible.");
-            }
+            // Ouverture explicite (et non CanConnectAsync) pour remonter la cause réelle d'un échec.
+            await db.Database.OpenConnectionAsync(cancellationToken).ConfigureAwait(false);
 
             var applied = (await db.Database.GetAppliedMigrationsAsync(cancellationToken).ConfigureAwait(false)).ToList();
             var pending = (await db.Database.GetPendingMigrationsAsync(cancellationToken).ConfigureAwait(false)).Count();
