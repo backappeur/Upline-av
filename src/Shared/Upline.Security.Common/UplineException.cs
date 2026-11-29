@@ -79,3 +79,22 @@ public sealed class UplineValidationException : UplineException
     {
     }
 }
+
+/// <summary>Opération refusée car une opération du même type est déjà en cours.</summary>
+public sealed class UplineBusyException : UplineException
+{
+    public UplineBusyException()
+        : base("BUSY", "Opération déjà en cours.")
+    {
+    }
+
+    public UplineBusyException(string message)
+        : base("BUSY", message)
+    {
+    }
+
+    public UplineBusyException(string message, Exception innerException)
+        : base("BUSY", message, innerException)
+    {
+    }
+}

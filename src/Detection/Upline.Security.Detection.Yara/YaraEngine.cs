@@ -3,17 +3,21 @@ using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.Logging;
 using Upline.Security.Common;
+using Upline.Security.Cryptography;
 using Upline.Security.Contracts.Modules;
 using Upline.Security.Detection.Contracts;
 
 namespace Upline.Security.Detection.Yara;
+
+/// <summary>Règles YARA actives à un instant donné (pour l'activation et le retour arrière).</summary>
+public sealed record YaraRulesSnapshot(CompiledYaraRules? Rules, string? Version, string? Sha256);
 
 /// <summary>
 /// Moteur YARA : règles signées par UPLINE DIGITAL, compilées par libyara, exécutées en mémoire
 /// avec une taille et une durée maximales. Moteur complémentaire (non requis) : son absence
 /// n'empêche pas les autres moteurs de conclure, mais elle est affichée telle quelle.
 /// </summary>
-public sealed partial class YaraEngine(DetectionPaths paths, IClock clock, ILogger<YaraEngine> logger) : IDetectionEngine, ISecurityModule, IDisposable
+public sealed partial class YaraEngine(DetectionPaths paths, IClock clock, ILogger<YaraEngine> logger, TrustedKeyRing? keys = null) : IDetectionEngine, ISecurityModule, IDisposable
 {
     public const string Id = "detection.yara";
     public const string FileName = "upline-core.yar";
@@ -23,8 +27,24 @@ public sealed partial class YaraEngine(DetectionPaths paths, IClock clock, ILogg
     private static readonly Regex VersionHeader = new(@"^//\s*upline-rules-version:\s*(?<v>[0-9.]+)", RegexOptions.Multiline | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
     private readonly SemaphoreSlim _concurrency = new(16, 16);
     private readonly Lock _gate = new();
+    private readonly List<CompiledYaraRules> _retired = [];
     private CompiledYaraRules? _rules;
     private bool _initialized;
+
+    /// <summary>Clés de confiance utilisées pour vérifier les règles (clés intégrées par défaut).</summary>
+    public TrustedKeyRing Keys { get; } = keys ?? TrustedPublisherKeys.Ring;
+
+    public string ContentDirectory => paths.SignaturesDirectory;
+
+    /// <summary>Vrai si libyara est chargée et initialisée sur ce poste.</summary>
+    public bool IsLibraryAvailable
+    {
+        get
+        {
+            EnsureInitialized();
+            return !IsLibraryMissing;
+        }
+    }
 
     public string EngineId => Id;
 
@@ -156,8 +176,56 @@ public sealed partial class YaraEngine(DetectionPaths paths, IClock clock, ILogg
         return match.Success ? match.Groups["v"].Value : throw new FormatException("En-tête « upline-rules-version » absent des règles YARA.");
     }
 
+    /// <summary>Compile un jeu de règles candidat (déjà vérifié) sans l'activer.</summary>
+    public CompiledYaraRules Compile(byte[] content, out IReadOnlyList<string> warnings)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+        if (!IsLibraryAvailable)
+        {
+            throw new InvalidOperationException($"Moteur YARA indisponible sur ce poste : {LastError}");
+        }
+
+        return CompiledYaraRules.Compile(Encoding.UTF8.GetString(content), out warnings);
+    }
+
+    /// <summary>
+    /// Active des règles compilées (mise à jour ou retour arrière). Les règles remplacées restent
+    /// valides jusqu'à l'arrêt du moteur, car une analyse en cours peut encore les utiliser.
+    /// </summary>
+    public YaraRulesSnapshot Activate(YaraRulesSnapshot next)
+    {
+        ArgumentNullException.ThrowIfNull(next);
+        lock (_gate)
+        {
+            var previous = new YaraRulesSnapshot(_rules, RulesVersion, RulesSha256);
+            if (_rules is not null && !ReferenceEquals(_rules, next.Rules) && !_retired.Contains(_rules))
+            {
+                _retired.Add(_rules);
+            }
+
+            _rules = next.Rules;
+            RulesVersion = next.Version;
+            RulesSha256 = next.Sha256;
+            LastError = next.Rules is null ? "Règles YARA non chargées." : null;
+            if (next.Rules is not null)
+            {
+                LogLoaded(logger, next.Version ?? "?", next.Rules.RuleCount, ContentOrigin.Installed);
+            }
+
+            return previous;
+        }
+    }
+
     public void Dispose()
     {
+        foreach (var retired in _retired)
+        {
+            if (!ReferenceEquals(retired, _rules))
+            {
+                retired.Dispose();
+            }
+        }
+
         _rules?.Dispose();
         _concurrency.Dispose();
     }
@@ -189,7 +257,7 @@ public sealed partial class YaraEngine(DetectionPaths paths, IClock clock, ILogg
                 }
 
                 var (bundled, signature) = ReadBundled();
-                var loaded = SignedContentLoader.Load(paths.SignaturesDirectory, FileName, bundled, signature, ReadVersion);
+                var loaded = SignedContentLoader.Load(paths.SignaturesDirectory, FileName, bundled, signature, ReadVersion, Keys);
                 _rules = CompiledYaraRules.Compile(Encoding.UTF8.GetString(loaded.Content), out var warnings);
                 RulesVersion = loaded.Version;
                 RulesSha256 = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(loaded.Content));

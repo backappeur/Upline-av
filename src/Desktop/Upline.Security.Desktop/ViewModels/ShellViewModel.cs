@@ -153,10 +153,7 @@ public sealed partial class ShellViewModel : ObservableObject
             ])),
             new("history", "Nav_History", "", null, () => new ActivityHistoryViewModel(_connection)),
             new("reports", "Nav_Reports", "", null, () => new ReportsViewModel(_connection, _dialogs)),
-            new("updates", "Nav_Updates", "", "V2.1", () => new PlannedFeatureViewModel(_connection, "Nav_Updates", "Updates_Description", "V2.1",
-            [
-                F("", "Updates_Signatures"), F("", "Updates_Yara"), F("", "Updates_Engines"), F("", "Updates_Verification"),
-            ])),
+            new("updates", "Nav_Updates", "", null, () => new UpdatesViewModel(_connection, _dialogs)),
             new("license", "Nav_License", "", "V7.0", () => new PlannedFeatureViewModel(_connection, "Nav_License", "License_Description", "V7.0",
             [
                 F("", "License_Activation"), F("", "License_Subscription"), F("", "License_Editions"),

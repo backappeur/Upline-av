@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using Upline.Security.Common;
+using Upline.Security.Cryptography;
 using Upline.Security.Detection.Contracts;
 
 namespace Upline.Security.Detection.Signatures;
@@ -11,7 +12,7 @@ namespace Upline.Security.Detection.Signatures;
 /// Base de signatures active. Chargée uniquement depuis un contenu signé par un éditeur de
 /// confiance ; remplacée de façon atomique (les analyses en cours gardent leur instance).
 /// </summary>
-public sealed partial class SignatureStore(DetectionPaths paths, ILogger<SignatureStore> logger) : IKnownGoodProvider
+public sealed partial class SignatureStore(DetectionPaths paths, ILogger<SignatureStore> logger, TrustedKeyRing? keys = null) : IKnownGoodProvider
 {
     public const string FileName = "upline-core.sigdb.json";
 
@@ -19,6 +20,29 @@ public sealed partial class SignatureStore(DetectionPaths paths, ILogger<Signatu
     private volatile SignatureSet? _current;
 
     public SignatureSet? Current => _current;
+
+    /// <summary>Clés de confiance utilisées pour vérifier la base (clés intégrées par défaut).</summary>
+    public TrustedKeyRing Keys { get; } = keys ?? TrustedPublisherKeys.Ring;
+
+    public string ContentDirectory => paths.SignaturesDirectory;
+
+    /// <summary>
+    /// Active une base déjà vérifiée (mise à jour ou retour arrière), de façon atomique : les
+    /// analyses en cours terminent avec l'instance qu'elles ont déjà lue. Retourne la base précédente.
+    /// </summary>
+    public SignatureSet? Activate(SignatureSet set)
+    {
+        ArgumentNullException.ThrowIfNull(set);
+        lock (_gate)
+        {
+            var previous = _current;
+            _current = set;
+            Origin = ContentOrigin.Installed;
+            LastError = null;
+            LogActivated(logger, set.Version, set.Count);
+            return previous;
+        }
+    }
 
     public string? LastError { get; private set; }
 
@@ -44,7 +68,7 @@ public sealed partial class SignatureStore(DetectionPaths paths, ILogger<Signatu
             try
             {
                 var (content, signature) = ReadBundled();
-                var loaded = SignedContentLoader.Load(paths.SignaturesDirectory, FileName, content, signature, ReadVersion);
+                var loaded = SignedContentLoader.Load(paths.SignaturesDirectory, FileName, content, signature, ReadVersion, Keys);
                 var set = Parse(loaded.Content);
                 LastWarning = loaded.Warning;
                 Origin = loaded.Origin;
@@ -105,6 +129,9 @@ public sealed partial class SignatureStore(DetectionPaths paths, ILogger<Signatu
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Base de signatures {Version} chargée ({Count} signatures, origine {Origin}, clé {KeyId})")]
     private static partial void LogLoaded(ILogger logger, string version, int count, ContentOrigin origin, string keyId);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Base de signatures {Version} activée ({Count} signatures)")]
+    private static partial void LogActivated(ILogger logger, string version, int count);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "{Message}")]
     private static partial void LogWarning(ILogger logger, string message);

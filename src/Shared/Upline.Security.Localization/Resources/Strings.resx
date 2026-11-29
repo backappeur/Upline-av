@@ -340,15 +340,61 @@
   <data name="Threats_Severity" xml:space="preserve"><value>severity</value></data>
   <data name="Threats_Subtitle" xml:space="preserve"><value>Confirmed detections and suspicious files recorded by the service.</value></data>
   <data name="Threats_Summary" xml:space="preserve"><value>{0} confirmed detection(s) · {1} suspicion(s)</value></data>
-  <data name="Updates_Description" xml:space="preserve"><value>Authenticated updates of the agent, engines, signatures and YARA rules, with rollback on failure.</value></data>
-  <data name="Updates_Engines" xml:space="preserve"><value>Engines and agent</value></data>
-  <data name="Updates_Engines_Desc" xml:space="preserve"><value>Controlled installation and health check.</value></data>
-  <data name="Updates_Signatures" xml:space="preserve"><value>Signature databases</value></data>
-  <data name="Updates_Signatures_Desc" xml:space="preserve"><value>Versioned, verified by SHA-256 and digital signature.</value></data>
-  <data name="Updates_Verification" xml:space="preserve"><value>Chain of trust</value></data>
-  <data name="Updates_Verification_Desc" xml:space="preserve"><value>ECDSA-signed manifest, compatibility, rollback.</value></data>
-  <data name="Updates_Yara" xml:space="preserve"><value>YARA rules</value></data>
-  <data name="Updates_Yara_Desc" xml:space="preserve"><value>Syntax validation before activation.</value></data>
+  <data name="UpdateStatus_Completed" xml:space="preserve"><value>Installed</value></data>
+  <data name="UpdateStatus_Failed" xml:space="preserve"><value>Refused</value></data>
+  <data name="UpdateStatus_InProgress" xml:space="preserve"><value>In progress</value></data>
+  <data name="UpdateStatus_RolledBack" xml:space="preserve"><value>Rolled back</value></data>
+  <data name="UpdateStep_Availability" xml:space="preserve"><value>Availability</value></data>
+  <data name="UpdateStep_Compatibility" xml:space="preserve"><value>Compatibility</value></data>
+  <data name="UpdateStep_Download" xml:space="preserve"><value>Download</value></data>
+  <data name="UpdateStep_Hash" xml:space="preserve"><value>SHA-256 hash</value></data>
+  <data name="UpdateStep_Health" xml:space="preserve"><value>Health check</value></data>
+  <data name="UpdateStep_Installation" xml:space="preserve"><value>Controlled installation</value></data>
+  <data name="UpdateStep_Manifest" xml:space="preserve"><value>Signed manifest</value></data>
+  <data name="UpdateStep_Rollback" xml:space="preserve"><value>Rollback</value></data>
+  <data name="UpdateStep_Signature" xml:space="preserve"><value>Package signature</value></data>
+  <data name="UpdateStep_Validation" xml:space="preserve"><value>Validation</value></data>
+  <data name="UpdateType_Agent" xml:space="preserve"><value>UPLINE SECURITY agent</value></data>
+  <data name="UpdateType_Engine" xml:space="preserve"><value>Detection engines</value></data>
+  <data name="UpdateType_Signatures" xml:space="preserve"><value>Signature database</value></data>
+  <data name="UpdateType_YaraRules" xml:space="preserve"><value>YARA rules</value></data>
+  <data name="Updates_AdminRequired" xml:space="preserve"><value>Installing and configuring updates requires administrator rights.</value></data>
+  <data name="Updates_Automatic" xml:space="preserve"><value>Automatic installation</value></data>
+  <data name="Updates_AutomaticCaption" xml:space="preserve"><value>The service checks for and installs verified signature and YARA rule updates on its own, without intervention.</value></data>
+  <data name="Updates_AutomaticOff" xml:space="preserve"><value>automatic updates off</value></data>
+  <data name="Updates_AvailableCaption" xml:space="preserve"><value>Only versions newer than the installed ones are offered; downgrades are always refused.</value></data>
+  <data name="Updates_AvailableTitle" xml:space="preserve"><value>Available updates</value></data>
+  <data name="Updates_Browse" xml:space="preserve"><value>Browse…</value></data>
+  <data name="Updates_Busy" xml:space="preserve"><value>A check or an installation is already running.</value></data>
+  <data name="Updates_Check" xml:space="preserve"><value>Check for updates</value></data>
+  <data name="Updates_Checking" xml:space="preserve"><value>Checking for updates and verifying the signed manifest…</value></data>
+  <data name="Updates_EveryDays" xml:space="preserve"><value>Every {0} d</value></data>
+  <data name="Updates_EveryHours" xml:space="preserve"><value>Every {0} h</value></data>
+  <data name="Updates_HistoryEmpty" xml:space="preserve"><value>No update installed yet.</value></data>
+  <data name="Updates_HistoryTitle" xml:space="preserve"><value>Update history</value></data>
+  <data name="Updates_Install" xml:space="preserve"><value>Install</value></data>
+  <data name="Updates_InstallAll" xml:space="preserve"><value>Install all</value></data>
+  <data name="Updates_Installing" xml:space="preserve"><value>Installing "{0}" {1}: verifying the package…</value></data>
+  <data name="Updates_LastCheck" xml:space="preserve"><value>Last check</value></data>
+  <data name="Updates_LastSuccess" xml:space="preserve"><value>Last successful update:</value></data>
+  <data name="Updates_NextCheck" xml:space="preserve"><value>Next check:</value></data>
+  <data name="Updates_NoSource" xml:space="preserve"><value>No update source is configured: enter a folder or an https:// address below.</value></data>
+  <data name="Updates_NoneAvailable" xml:space="preserve"><value>No pending update. Run a check to query the configured source.</value></data>
+  <data name="Updates_OfferDetails" xml:space="preserve"><value>Installed: {0} · published {1} · {2}</value></data>
+  <data name="Updates_PickSourceTitle" xml:space="preserve"><value>Choose the update folder</value></data>
+  <data name="Updates_PipelineCaption" xml:space="preserve"><value>Every step was run by the UPLINE SECURITY service; nothing is activated before all checks pass.</value></data>
+  <data name="Updates_PipelineCompleted" xml:space="preserve"><value>{0}: update installed and validated</value></data>
+  <data name="Updates_PipelineFailed" xml:space="preserve"><value>{0}: update refused</value></data>
+  <data name="Updates_PipelineHint" xml:space="preserve"><value>Availability → manifest → download → signature → SHA-256 → compatibility → installation → health → validation.</value></data>
+  <data name="Updates_PipelineRolledBack" xml:space="preserve"><value>{0}: failed after installation, previous version restored</value></data>
+  <data name="Updates_RuleCount" xml:space="preserve"><value>{0} active rule(s)</value></data>
+  <data name="Updates_SettingsSaved" xml:space="preserve"><value>Update settings saved.</value></data>
+  <data name="Updates_SignatureCount" xml:space="preserve"><value>{0} active signature(s)</value></data>
+  <data name="Updates_SourceCaption" xml:space="preserve"><value>Local folder or network share (offline update), or an https:// server. The source only provides files: trust comes solely from UPLINE DIGITAL signatures.</value></data>
+  <data name="Updates_SourceTitle" xml:space="preserve"><value>Update source</value></data>
+  <data name="Updates_Subtitle" xml:space="preserve"><value>Signature databases and YARA rules signed by UPLINE DIGITAL: every package is verified (manifest, signature, SHA-256, compatibility) then self-tested, with automatic rollback on failure.</value></data>
+  <data name="Updates_TrustNote" xml:space="preserve"><value>V2.1 updates the signature database and YARA rules. Agent and engine updates are listed but never installed: they will come with the signed installer.</value></data>
+  <data name="Updates_YaraUnavailable" xml:space="preserve"><value>YARA engine unavailable on this device</value></data>
   <data name="Verdict_Clean" xml:space="preserve"><value>Clean</value></data>
   <data name="Verdict_Detected" xml:space="preserve"><value>Threat detected</value></data>
   <data name="Verdict_Error" xml:space="preserve"><value>Not scanned</value></data>

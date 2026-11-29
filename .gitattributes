@@ -4,3 +4,4 @@
 *.yar         binary
 *.sig         binary
 third_party/** binary
+samples/update-feed/** binary

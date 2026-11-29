@@ -56,7 +56,7 @@ public class AgentHostTests
         Assert.Equal(ModuleStatus.Healthy, byId["agent.communication"].Status);
 
         // V2.0 : moteurs et scanner à la demande réellement opérationnels.
-        foreach (var id in new[] { "detection.core", "detection.sha256", "detection.signatures", "detection.heuristics", "detection.scoring", "scanner.core", "scanner.filesystem", "scanner.scheduler", "protection.quarantine" })
+        foreach (var id in new[] { "detection.core", "detection.sha256", "detection.signatures", "detection.heuristics", "detection.scoring", "scanner.core", "scanner.filesystem", "scanner.scheduler", "protection.quarantine", "updates.core", "updates.verification" })
         {
             Assert.True(byId[id].Status == ModuleStatus.Healthy, $"{id} : {byId[id].Message}");
             Assert.Null(byId[id].PlannedRelease);
@@ -66,7 +66,7 @@ public class AgentHostTests
         Assert.Equal(OperatingSystem.IsWindows() ? ModuleStatus.Healthy : ModuleStatus.Unavailable, byId["detection.yara"].Status);
 
         // Aucune protection permanente n'est présentée comme opérationnelle avant sa version.
-        foreach (var id in new[] { "protection.realtime", "protection.ransomware", "protection.removable", "platform.amsi", "updates.core" })
+        foreach (var id in new[] { "protection.realtime", "protection.ransomware", "protection.removable", "platform.amsi" })
         {
             Assert.Equal(ModuleStatus.Unavailable, byId[id].Status);
             Assert.NotNull(byId[id].PlannedRelease);
@@ -118,9 +118,6 @@ public class AgentHostTests
     {
         await using var agent = await TestAgentHost.StartAsync(identity: TestAgentHost.Administrator);
         await using var client = await agent.ConnectAsync();
-
-        var updates = await client.SendRawAsync(Operations.UpdatesCheck, null, CancellationToken.None);
-        Assert.Equal(ErrorCodes.FeatureNotAvailable, updates.ErrorCode);
 
         var protection = await client.SendRawAsync(Operations.ProtectionUpdate, new ProtectionUpdateRequest(ProtectionComponent.RealtimeFileMonitoring, true), CancellationToken.None);
         Assert.Equal(ErrorCodes.FeatureNotAvailable, protection.ErrorCode);

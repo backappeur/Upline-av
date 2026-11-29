@@ -65,6 +65,8 @@ public static class AgentServiceCollectionExtensions
         services.AddSingleton<IRequestHandler, ProtectionUpdateHandler>();
         services.AddSingleton<IRequestHandler, UpdatesCheckHandler>();
         services.AddSingleton<IRequestHandler, UpdatesApplyHandler>();
+        services.AddSingleton<IRequestHandler, UpdatesGetHandler>();
+        services.AddSingleton<IRequestHandler, UpdatesConfigureHandler>();
         services.AddSingleton<IRequestHandler, ScansListHandler>();
         services.AddSingleton<IRequestHandler, ScansReportHandler>();
         services.AddSingleton<IRequestHandler, ScheduleGetHandler>();
@@ -77,7 +79,11 @@ public static class AgentServiceCollectionExtensions
         services.AddSingleton<IQuarantineStore, QuarantineStore>();
         services.AddSingleton<IScheduleStore, ScheduleStore>();
         services.AddSingleton<ScanReportReader>();
-        services.AddSingleton<IAgentStartupTask, DetectionContentRecorder>();
+        services.AddSingleton<DetectionContentRecorder>();
+        services.AddSingleton<IAgentStartupTask>(sp => sp.GetRequiredService<DetectionContentRecorder>());
+        services.AddSingleton<Updates.Core.IUpdateStore, UpdateStore>();
+        services.AddSingleton<Updates.Core.IUpdateSettingsStore, UpdateSettingsStore>();
+        services.AddSingleton<Updates.Core.IUpdateEventSink, UpdateEventSink>();
 
         services.AddHostedService<AgentWorker>();
         return services;

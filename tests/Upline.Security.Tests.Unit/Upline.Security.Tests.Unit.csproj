@@ -6,5 +6,6 @@
     <ProjectReference Include="../../src/Agent/Upline.Security.Agent.Service/Upline.Security.Agent.Service.csproj" />
     <ProjectReference Include="../../src/Shared/Upline.Security.Localization/Upline.Security.Localization.csproj" />
     <ProjectReference Include="../../src/Shared/Upline.Security.Cryptography/Upline.Security.Cryptography.csproj" />
+    <ProjectReference Include="../../src/Updates/Upline.Security.Updates.Verification/Upline.Security.Updates.Verification.csproj" />
   </ItemGroup>
 </Project>
