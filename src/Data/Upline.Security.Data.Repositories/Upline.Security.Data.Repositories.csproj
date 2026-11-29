@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Upline.Security.Data.Repositories</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Upline.Security.Data.Local/Upline.Security.Data.Local.csproj" />
+    <ProjectReference Include="../Upline.Security.Data.Models/Upline.Security.Data.Models.csproj" />
+  </ItemGroup>
+</Project>

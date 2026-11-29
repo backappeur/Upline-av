@@ -1,0 +1,88 @@
+<Window x:Class="Upline.Security.Desktop.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:infra="clr-namespace:Upline.Security.Desktop.Infrastructure"
+        Title="UPLINE SECURITY" Width="1320" Height="860" MinWidth="1100" MinHeight="700"
+        WindowStartupLocation="CenterScreen" Background="{StaticResource BackgroundBrush}"
+        FontFamily="{StaticResource UiFont}" Icon="/Assets/upline.ico"
+        TextOptions.TextFormattingMode="Ideal" UseLayoutRounding="True">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="40" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
+    <Grid x:Name="RootGrid" Background="{StaticResource BackgroundBrush}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="256" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Barre latérale -->
+        <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource Gray200Brush}" BorderThickness="0,0,1,0">
+            <Grid Margin="16,18,16,16">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <StackPanel Orientation="Horizontal" Margin="8,4,0,22">
+                    <Image Source="/Assets/upline.ico" Width="38" Height="38" RenderOptions.BitmapScalingMode="HighQuality" />
+                    <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="UPLINE" FontFamily="{StaticResource DisplayFont}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource Gray900Brush}" />
+                        <TextBlock Text="S E C U R I T Y" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource PrimaryBrush}" Margin="0,-2,0,0" />
+                    </StackPanel>
+                </StackPanel>
+
+                <ListBox Grid.Row="1" ItemsSource="{Binding NavItems}" SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
+                         ItemContainerStyle="{StaticResource NavItem}" BorderThickness="0" Background="Transparent"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled" />
+
+                <!-- État de la connexion au service -->
+                <Border Grid.Row="2" Background="{StaticResource Gray100Brush}" CornerRadius="12" Padding="14,12" Margin="0,12,0,0">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Grid Width="12" Height="12" VerticalAlignment="Center">
+                                <Ellipse x:Name="PulseRing" Fill="{Binding ConnectionTone, Converter={StaticResource ToneToBrush}}" Opacity="0.5" RenderTransformOrigin="0.5,0.5">
+                                    <Ellipse.RenderTransform>
+                                        <ScaleTransform />
+                                    </Ellipse.RenderTransform>
+                                    <Ellipse.Triggers>
+                                        <EventTrigger RoutedEvent="Loaded">
+                                            <BeginStoryboard>
+                                                <Storyboard RepeatBehavior="Forever">
+                                                    <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleX" From="1" To="2.2" Duration="0:0:1.6" />
+                                                    <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleY" From="1" To="2.2" Duration="0:0:1.6" />
+                                                    <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0.55" To="0" Duration="0:0:1.6" />
+                                                </Storyboard>
+                                            </BeginStoryboard>
+                                        </EventTrigger>
+                                    </Ellipse.Triggers>
+                                </Ellipse>
+                                <Ellipse Fill="{Binding ConnectionTone, Converter={StaticResource ToneToBrush}}" />
+                            </Grid>
+                            <TextBlock Text="{Binding ConnectionText}" FontWeight="SemiBold" FontSize="12.5" Foreground="{StaticResource Gray900Brush}" Margin="10,0,0,0" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding ConnectionDetail}" Style="{StaticResource Caption}" Margin="22,4,0,0" />
+                        <TextBlock Text="{Binding VersionText}" FontSize="11" Foreground="{StaticResource Gray400Brush}" Margin="22,8,0,0" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- Zone de contenu -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="40" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                <Button Content="&#xE921;" Style="{StaticResource WindowButton}" Click="OnMinimize" WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="{infra:Tr Window_Minimize}" />
+                <Button x:Name="MaximizeButton" Content="&#xE922;" Style="{StaticResource WindowButton}" Click="OnMaximize" WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="{infra:Tr Window_Maximize}" />
+                <Button Content="&#xE8BB;" Style="{StaticResource CloseWindowButton}" Click="OnClose" WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="{infra:Tr Window_Close}" />
+            </StackPanel>
+
+            <ContentControl Grid.Row="1" Content="{Binding CurrentPage}" Focusable="False" />
+        </Grid>
+    </Grid>
+</Window>

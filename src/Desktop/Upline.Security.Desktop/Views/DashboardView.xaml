@@ -1,0 +1,188 @@
+<UserControl x:Class="Upline.Security.Desktop.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:infra="clr-namespace:Upline.Security.Desktop.Infrastructure">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="36,0,36,28">
+        <StackPanel Style="{StaticResource PageRoot}">
+            <!-- En-tête -->
+            <Grid Margin="0,0,0,20">
+                <StackPanel>
+                    <TextBlock Text="{infra:Tr Dashboard_Title}" Style="{StaticResource PageTitle}" />
+                    <TextBlock Text="{infra:Tr Dashboard_Subtitle}" Style="{StaticResource PageSubtitle}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding CheckedAtText}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                    <Button Style="{StaticResource SecondaryButton}" Command="{Binding RefreshCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="13" Margin="0,0,8,0" />
+                            <TextBlock Text="{infra:Tr Common_Refresh}" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <ContentControl Content="{Binding ErrorMessage}" ContentTemplate="{StaticResource ErrorBannerTemplate}"
+                            Visibility="{Binding ErrorMessage, Converter={StaticResource NullToCollapsed}}" Margin="0,0,0,16" />
+
+            <!-- Héros : état de la protection -->
+            <Border CornerRadius="18" Background="{StaticResource HeroNeutralBrush}" Padding="30,26" ClipToBounds="True" infra:Animations.RiseIn="0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Bouclier animé -->
+                    <Grid Width="112" Height="112" Margin="0,0,28,0" VerticalAlignment="Center">
+                        <Ellipse Width="112" Height="112" Fill="#3314B8A6">
+                            <Ellipse.Effect>
+                                <BlurEffect Radius="24" />
+                            </Ellipse.Effect>
+                            <Ellipse.Triggers>
+                                <EventTrigger RoutedEvent="Loaded">
+                                    <BeginStoryboard>
+                                        <Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                                            <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0.45" To="1" Duration="0:0:2.2">
+                                                <DoubleAnimation.EasingFunction>
+                                                    <SineEase EasingMode="EaseInOut" />
+                                                </DoubleAnimation.EasingFunction>
+                                            </DoubleAnimation>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </EventTrigger>
+                            </Ellipse.Triggers>
+                        </Ellipse>
+                        <Viewbox Width="78" Height="78">
+                            <Canvas Width="100" Height="110">
+                                <Path Data="M50,2 L92,17 L92,48 C92,78 72,98 50,108 C28,98 8,78 8,48 L8,17 Z" StrokeThickness="3" Stroke="#66FFFFFF">
+                                    <Path.Fill>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                            <GradientStop Color="#550EA5EA" Offset="0" />
+                                            <GradientStop Color="#3314B8A6" Offset="1" />
+                                        </LinearGradientBrush>
+                                    </Path.Fill>
+                                </Path>
+                                <TextBlock Canvas.Left="31" Canvas.Top="33" Text="&#xE946;" FontFamily="{StaticResource IconFont}" FontSize="38" Foreground="White" />
+                            </Canvas>
+                        </Viewbox>
+                    </Grid>
+
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="{infra:Tr Dashboard_ProtectionLabel}" FontSize="11.5" FontWeight="SemiBold" Foreground="#99E0F2FE" />
+                        <TextBlock Text="{Binding ProtectionTitle}" FontFamily="{StaticResource DisplayFont}" FontSize="24" FontWeight="SemiBold" Foreground="White" Margin="0,6,0,0" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding ProtectionDescription}" FontSize="13.5" Foreground="#CCE2E8F0" Margin="0,8,24,0" TextWrapping="Wrap" MaxWidth="560" HorizontalAlignment="Left" />
+                        <WrapPanel Orientation="Horizontal" Margin="0,18,0,0">
+                            <Button Style="{StaticResource GhostOnDarkButton}" Command="{Binding OpenProtectionCommand}" Margin="0,0,10,8">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xEA18;" Style="{StaticResource Icon}" FontSize="13" Margin="0,0,8,0" />
+                                    <TextBlock Text="{infra:Tr Dashboard_ViewProtection}" />
+                                </StackPanel>
+                            </Button>
+                            <Button Style="{StaticResource GhostOnDarkButton}" IsEnabled="False" Margin="0,0,0,8" ToolTipService.ShowOnDisabled="True" ToolTip="{infra:Tr Dashboard_QuickScanTooltip}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE721;" Style="{StaticResource Icon}" FontSize="13" Margin="0,0,8,0" />
+                                    <TextBlock Text="{infra:Tr Dashboard_QuickScanPlanned}" />
+                                </StackPanel>
+                            </Button>
+                        </WrapPanel>
+                    </StackPanel>
+
+                    <!-- État du service Windows -->
+                    <Border Grid.Column="2" Background="#1AFFFFFF" CornerRadius="14" Padding="20,16" MinWidth="230" VerticalAlignment="Center" BorderBrush="#26FFFFFF" BorderThickness="1">
+                        <StackPanel>
+                            <TextBlock Text="{infra:Tr Dashboard_ServiceLabel}" FontSize="11.5" FontWeight="SemiBold" Foreground="#99E0F2FE" />
+                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                <Ellipse Width="9" Height="9" Fill="#34D399" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding ServiceStatus}" FontSize="15" FontWeight="SemiBold" Foreground="White" Margin="8,0,0,0" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding Uptime}" FontSize="12" Foreground="#B3E2E8F0" Margin="17,4,0,0" />
+                            <TextBlock Text="{Binding SessionText}" FontSize="12" Foreground="#B3E2E8F0" Margin="17,10,0,0" TextWrapping="Wrap" MaxWidth="220" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- Indicateurs -->
+            <UniformGrid Columns="4" Margin="-8,18,-8,0">
+                <Border Style="{StaticResource Card}" Margin="8" infra:Animations.RiseIn="80">
+                    <StackPanel>
+                        <Border Width="38" Height="38" CornerRadius="10" Background="{StaticResource PrimarySoftBrush}" HorizontalAlignment="Left">
+                            <TextBlock Text="&#xE90F;" Style="{StaticResource Icon}" Foreground="{StaticResource PrimaryBrush}" />
+                        </Border>
+                        <TextBlock Text="{infra:Tr Dashboard_Engines}" Style="{StaticResource Caption}" Margin="0,14,0,2" />
+                        <TextBlock Text="{Binding EnginesText}" Style="{StaticResource Metric}" />
+                        <TextBlock Text="{Binding EnginesDetail}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Margin="8" infra:Animations.RiseIn="140">
+                    <StackPanel>
+                        <Border Width="38" Height="38" CornerRadius="10" Background="{StaticResource TealSoftBrush}" HorizontalAlignment="Left">
+                            <TextBlock Text="&#xE8F1;" Style="{StaticResource Icon}" Foreground="{StaticResource TealBrush}" />
+                        </Border>
+                        <TextBlock Text="{infra:Tr Dashboard_Signatures}" Style="{StaticResource Caption}" Margin="0,14,0,2" />
+                        <TextBlock Text="{Binding SignaturesText}" Style="{StaticResource Metric}" />
+                        <TextBlock Text="{infra:Tr Dashboard_SignaturesDetail}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Margin="8" infra:Animations.RiseIn="200">
+                    <StackPanel>
+                        <Border Width="38" Height="38" CornerRadius="10" Background="{StaticResource OrangeSoftBrush}" HorizontalAlignment="Left">
+                            <TextBlock Text="&#xE823;" Style="{StaticResource Icon}" Foreground="{StaticResource OrangeBrush}" />
+                        </Border>
+                        <TextBlock Text="{infra:Tr Dashboard_LastScan}" Style="{StaticResource Caption}" Margin="0,14,0,2" />
+                        <TextBlock Text="{Binding LastScanText}" Style="{StaticResource Metric}" />
+                        <TextBlock Text="{Binding LastScanDetail}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Margin="8" infra:Animations.RiseIn="260">
+                    <StackPanel>
+                        <Border Width="38" Height="38" CornerRadius="10" Background="{StaticResource RedSoftBrush}" HorizontalAlignment="Left">
+                            <TextBlock Text="&#xEBE8;" Style="{StaticResource Icon}" Foreground="{StaticResource RedBrush}" />
+                        </Border>
+                        <TextBlock Text="{infra:Tr Dashboard_Threats}" Style="{StaticResource Caption}" Margin="0,14,0,2" />
+                        <TextBlock Text="{Binding ThreatsText}" Style="{StaticResource Metric}" />
+                        <TextBlock Text="{infra:Tr Dashboard_ThreatsDetail}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <!-- Santé des composants + activité + système -->
+            <Grid Margin="0,10,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.35*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Style="{StaticResource Card}" infra:Animations.RiseIn="320" VerticalAlignment="Top">
+                    <StackPanel>
+                        <TextBlock Text="{infra:Tr Dashboard_ComponentsTitle}" Style="{StaticResource CardTitle}" />
+                        <TextBlock Text="{Binding ModulesSummary}" Style="{StaticResource Caption}" Margin="0,4,0,8" />
+                        <ItemsControl ItemsSource="{Binding Modules}" ItemTemplate="{StaticResource ModuleRowTemplate}" />
+                    </StackPanel>
+                </Border>
+
+                <StackPanel Grid.Column="2">
+                    <Border Style="{StaticResource Card}" infra:Animations.RiseIn="380">
+                        <StackPanel>
+                            <Grid>
+                                <TextBlock Text="{infra:Tr Dashboard_RecentActivity}" Style="{StaticResource CardTitle}" />
+                                <Button Style="{StaticResource SecondaryButton}" Padding="10,5" HorizontalAlignment="Right" Command="{Binding OpenHistoryCommand}">
+                                    <TextBlock Text="{infra:Tr Dashboard_ViewHistory}" FontSize="12" />
+                                </Button>
+                            </Grid>
+                            <ItemsControl ItemsSource="{Binding RecentActivity}" ItemTemplate="{StaticResource ActivityRowTemplate}" Margin="0,10,0,0" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}" Margin="0,16,0,0" infra:Animations.RiseIn="440">
+                        <StackPanel>
+                            <TextBlock Text="{infra:Tr Dashboard_SystemTitle}" Style="{StaticResource CardTitle}" Margin="0,0,0,8" />
+                            <ItemsControl ItemsSource="{Binding SystemInfo}" ItemTemplate="{StaticResource InfoLineTemplate}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

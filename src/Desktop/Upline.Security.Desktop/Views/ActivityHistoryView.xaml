@@ -1,0 +1,76 @@
+<UserControl x:Class="Upline.Security.Desktop.Views.ActivityHistoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:infra="clr-namespace:Upline.Security.Desktop.Infrastructure">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="36,0,36,28">
+        <StackPanel Style="{StaticResource PageRoot}">
+            <StackPanel Margin="0,0,0,20">
+                <TextBlock Text="{infra:Tr Nav_History}" Style="{StaticResource PageTitle}" />
+                <TextBlock Text="{infra:Tr History_Subtitle}" Style="{StaticResource PageSubtitle}" />
+            </StackPanel>
+            <ContentControl Content="{Binding ErrorMessage}" ContentTemplate="{StaticResource ErrorBannerTemplate}"
+                            Visibility="{Binding ErrorMessage, Converter={StaticResource NullToCollapsed}}" Margin="0,0,0,16" />
+            <Grid Margin="0,0,0,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBox Style="{StaticResource SearchBox}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" MaxLength="200">
+                    <TextBox.InputBindings>
+                        <KeyBinding Key="Enter" Command="{Binding SearchCommand}" />
+                    </TextBox.InputBindings>
+                </TextBox>
+                <ComboBox Grid.Column="1" Style="{StaticResource FilterBox}" Margin="12,0,0,0" ItemsSource="{Binding Categories}"
+                          SelectedItem="{Binding SelectedCategory}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Label}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <Button Grid.Column="2" Style="{StaticResource PrimaryButton}" Margin="12,0,0,0" Command="{Binding SearchCommand}">
+                    <TextBlock Text="{infra:Tr History_Search}" />
+                </Button>
+            </Grid>
+
+            <Border Style="{StaticResource Card}" infra:Animations.RiseIn="60">
+                <StackPanel>
+                    <StackPanel HorizontalAlignment="Center" Margin="0,30" Visibility="{Binding TotalCount, Converter={StaticResource ZeroToVisible}}">
+                        <TextBlock Text="&#xE81C;" Style="{StaticResource Icon}" FontSize="28" Foreground="{StaticResource Gray400Brush}" />
+                        <TextBlock Text="{infra:Tr History_Empty}" Style="{StaticResource Caption}" Margin="0,10,0,0" />
+                    </StackPanel>
+                    <ItemsControl ItemsSource="{Binding Entries}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="{StaticResource Gray100Brush}" BorderThickness="0,0,0,1" Padding="0,4">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ActivityRowTemplate}" />
+                                        <Border Grid.Column="1" Style="{StaticResource Badge}" Background="{StaticResource Gray100Brush}" Margin="16,0,0,0">
+                                            <TextBlock Text="{Binding CategoryText}" FontSize="11" Foreground="{StaticResource Gray500Brush}" />
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Grid Margin="0,14,0,0">
+                        <TextBlock Text="{Binding PageText}" Style="{StaticResource Caption}" VerticalAlignment="Center" />
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Style="{StaticResource SecondaryButton}" Padding="12,6" Command="{Binding PreviousPageCommand}">
+                                <TextBlock Text="&#xE76B;" Style="{StaticResource Icon}" FontSize="12" />
+                            </Button>
+                            <Button Style="{StaticResource SecondaryButton}" Padding="12,6" Margin="8,0,0,0" Command="{Binding NextPageCommand}">
+                                <TextBlock Text="&#xE76C;" Style="{StaticResource Icon}" FontSize="12" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk.Worker">
+  <PropertyGroup>
+    <RootNamespace>Upline.Security.Agent.Service</RootNamespace>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Upline.Security.Agent</AssemblyName>
+    <UserSecretsId>upline-security-agent</UserSecretsId>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
+    <TieredPGO>true</TieredPGO>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Upline.Security.Agent.Core/Upline.Security.Agent.Core.csproj" />
+    <ProjectReference Include="../../Detection/Upline.Security.Detection.Core/Upline.Security.Detection.Core.csproj" />
+    <ProjectReference Include="../../Detection/Upline.Security.Detection.Signatures/Upline.Security.Detection.Signatures.csproj" />
+    <ProjectReference Include="../../Detection/Upline.Security.Detection.Yara/Upline.Security.Detection.Yara.csproj" />
+    <ProjectReference Include="../../Detection/Upline.Security.Detection.Heuristics/Upline.Security.Detection.Heuristics.csproj" />
+    <ProjectReference Include="../../Detection/Upline.Security.Detection.Scoring/Upline.Security.Detection.Scoring.csproj" />
+    <ProjectReference Include="../../Scanning/Upline.Security.Scanner.Core/Upline.Security.Scanner.Core.csproj" />
+    <ProjectReference Include="../../Scanning/Upline.Security.Scanner.FileSystem/Upline.Security.Scanner.FileSystem.csproj" />
+    <ProjectReference Include="../../Scanning/Upline.Security.Scanner.Scheduler/Upline.Security.Scanner.Scheduler.csproj" />
+    <ProjectReference Include="../../Protection/Upline.Security.Protection.Realtime/Upline.Security.Protection.Realtime.csproj" />
+    <ProjectReference Include="../../Protection/Upline.Security.Protection.Ransomware/Upline.Security.Protection.Ransomware.csproj" />
+    <ProjectReference Include="../../Protection/Upline.Security.Protection.Quarantine/Upline.Security.Protection.Quarantine.csproj" />
+    <ProjectReference Include="../../Platform/Upline.Security.Platform.Windows/Upline.Security.Platform.Windows.csproj" />
+    <ProjectReference Include="../../Platform/Upline.Security.Platform.Events/Upline.Security.Platform.Events.csproj" />
+    <ProjectReference Include="../../Platform/Upline.Security.Platform.AMSI/Upline.Security.Platform.AMSI.csproj" />
+    <ProjectReference Include="../../Platform/Upline.Security.Platform.SecurityCenter/Upline.Security.Platform.SecurityCenter.csproj" />
+    <ProjectReference Include="../../Updates/Upline.Security.Updates.Core/Upline.Security.Updates.Core.csproj" />
+    <ProjectReference Include="../../Updates/Upline.Security.Updates.Verification/Upline.Security.Updates.Verification.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" />
+    <PackageReference Include="Serilog.Extensions.Hosting" />
+    <PackageReference Include="Serilog.Settings.Configuration" />
+    <PackageReference Include="Serilog.Sinks.File" />
+    <PackageReference Include="Serilog.Sinks.EventLog" />
+    <PackageReference Include="Serilog.Sinks.Console" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

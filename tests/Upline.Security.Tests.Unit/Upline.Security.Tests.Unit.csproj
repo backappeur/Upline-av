@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Upline.Security.Tests.Unit</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Agent/Upline.Security.Agent.Service/Upline.Security.Agent.Service.csproj" />
+    <ProjectReference Include="../../src/Shared/Upline.Security.Localization/Upline.Security.Localization.csproj" />
+    <ProjectReference Include="../../src/Shared/Upline.Security.Cryptography/Upline.Security.Cryptography.csproj" />
+  </ItemGroup>
+</Project>

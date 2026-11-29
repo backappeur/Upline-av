@@ -1,0 +1,68 @@
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
+using Upline.Security.Agent.Communication.Server;
+using Upline.Security.Agent.Configuration;
+using Upline.Security.Agent.Core.Handlers;
+using Upline.Security.Agent.Core.Health;
+using Upline.Security.Agent.Core.Logging;
+using Upline.Security.Agent.Core.Runtime;
+using Upline.Security.Common;
+using Upline.Security.Contracts.Configuration;
+using Upline.Security.Contracts.Modules;
+using Upline.Security.Data.Repositories;
+
+namespace Upline.Security.Agent.Core;
+
+public static class AgentServiceCollectionExtensions
+{
+    /// <summary>
+    /// Assemble le cœur de l'agent. Les modules métier et la couche plateforme sont
+    /// enregistrés par la racine de composition (Agent.Service) via leurs interfaces.
+    /// </summary>
+    public static IServiceCollection AddUplineAgentCore(this IServiceCollection services, AgentOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        var paths = options.ResolvePaths();
+
+        services.AddSingleton(options);
+        services.TryAddSingleton<IClock>(SystemClock.Instance);
+        services.AddSingleton<AgentRuntime>();
+        services.AddUplineData(paths.DatabaseFile);
+
+        services.AddSingleton<ConfigurationService>();
+        services.AddSingleton<IConfigurationService>(sp => sp.GetRequiredService<ConfigurationService>());
+        services.AddSingleton<IActivityJournal, ActivityJournal>();
+        services.AddSingleton<IRequestAuditor, RequestAuditor>();
+        services.TryAddSingleton<IClientIdentityResolver, PipeClientIdentityResolver>();
+
+        services.AddSingleton(new PipeServerOptions(options.PipeName, options.MaxPipeConnections));
+        services.AddSingleton<RequestDispatcher>();
+        services.AddSingleton<NamedPipeAgentServer>();
+        services.AddSingleton<NotificationHub>();
+        services.AddSingleton<PipeServerStatus>();
+        services.AddSingleton<INotificationPublisher>(sp => sp.GetRequiredService<NotificationHub>());
+        services.AddSingleton<ModuleHealthMonitor>();
+
+        services.AddSingleton<ISecurityModule, AgentCoreModule>();
+        services.AddSingleton<ISecurityModule, DatabaseModule>();
+        services.AddSingleton<ISecurityModule, CommunicationModule>();
+
+        services.AddSingleton<IRequestHandler, HealthGetHandler>();
+        services.AddSingleton<IRequestHandler, ProtectionGetHandler>();
+        services.AddSingleton<IRequestHandler, LogsQueryHandler>();
+        services.AddSingleton<IRequestHandler, ThreatsListHandler>();
+        services.AddSingleton<IRequestHandler, QuarantineListHandler>();
+        services.AddSingleton<IRequestHandler, ScanStartHandler>();
+        services.AddSingleton<IRequestHandler, ScanCancelHandler>();
+        services.AddSingleton<IRequestHandler, ScanProgressHandler>();
+        services.AddSingleton<IRequestHandler, QuarantineRestoreHandler>();
+        services.AddSingleton<IRequestHandler, QuarantineDeleteHandler>();
+        services.AddSingleton<IRequestHandler, ProtectionUpdateHandler>();
+        services.AddSingleton<IRequestHandler, UpdatesCheckHandler>();
+        services.AddSingleton<IRequestHandler, UpdatesApplyHandler>();
+
+        services.AddHostedService<AgentWorker>();
+        return services;
+    }
+}

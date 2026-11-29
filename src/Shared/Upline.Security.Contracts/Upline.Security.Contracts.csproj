@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Upline.Security.Contracts</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Upline.Security.Common/Upline.Security.Common.csproj" />
+    <ProjectReference Include="../../Detection/Upline.Security.Detection.Contracts/Upline.Security.Detection.Contracts.csproj" />
+  </ItemGroup>
+</Project>

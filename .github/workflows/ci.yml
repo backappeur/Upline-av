@@ -1,0 +1,126 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  windows:
+    name: Windows — build, tests, service, captures
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Build
+        run: dotnet build Upline.Security.sln -c Release
+
+      - name: Tests (7 projets)
+        run: dotnet test --solution Upline.Security.sln -c Release --no-build
+
+      - name: Publish
+        shell: pwsh
+        run: ./infrastructure/Build/publish.ps1 -Configuration Release -Output ./artifacts
+
+      - name: Install Windows service
+        shell: pwsh
+        run: ./installer/Service/install-service.ps1 -SourceDir ./artifacts/Agent
+
+      - name: Verify service and data
+        shell: pwsh
+        run: |
+          $s = Get-Service UplineSecurityAgent
+          "Service: $($s.Status) / $($s.StartType)"
+          if ($s.Status -ne 'Running') { throw 'Service not running' }
+          $root = Join-Path $env:ProgramData 'UPLINE DIGITAL\UPLINE SECURITY'
+          Start-Sleep -Seconds 3
+          Get-ChildItem $root -Recurse | Select-Object FullName, Length | Format-Table -AutoSize
+          if (-not (Test-Path (Join-Path $root 'Data\upline-security.db'))) { throw 'Database not created' }
+          (Get-Acl (Join-Path $root 'Data')).Access | Format-Table IdentityReference, FileSystemRights, AccessControlType -AutoSize
+          Get-EventLog -LogName Application -Source 'UPLINE SECURITY' -Newest 10 -ErrorAction SilentlyContinue | Format-Table TimeGenerated, EntryType, Message -AutoSize
+
+      - name: Capture UI screenshots (real service)
+        shell: pwsh
+        run: |
+          $out = Join-Path $PWD 'artifacts/screenshots'
+          $p = Start-Process -FilePath ./artifacts/Desktop/Upline.Security.Desktop.exe -ArgumentList @('--capture-screenshots', $out, '--lang', 'fr') -PassThru
+          if (-not $p.WaitForExit(240000)) { $p.Kill(); throw 'Capture timeout' }
+          Get-Content (Join-Path $out 'capture.log')
+          $count = (Get-ChildItem $out -Filter *.png).Count
+          "$count screenshots"
+          if ($count -lt 12) { throw 'Missing screenshots' }
+
+      - name: Restart service (stop / start)
+        shell: pwsh
+        run: |
+          Restart-Service UplineSecurityAgent
+          (Get-Service UplineSecurityAgent).WaitForStatus('Running', [TimeSpan]::FromSeconds(60))
+          "Restarted: $((Get-Service UplineSecurityAgent).Status)"
+
+      - name: Collect agent logs
+        if: always()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force artifacts/logs | Out-Null
+          $logs = Join-Path $env:ProgramData 'UPLINE DIGITAL\UPLINE SECURITY\Logs'
+          if (Test-Path $logs) { Copy-Item "$logs\*" artifacts/logs -ErrorAction SilentlyContinue }
+
+      - name: Print screenshots as base64 (for environments without artifact access)
+        if: always()
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'captures.zip'
+          $items = @('artifacts/screenshots', 'artifacts/logs') | Where-Object { Test-Path $_ }
+          if (-not $items) { 'Nothing to export'; exit 0 }
+          Compress-Archive -Path $items -DestinationPath $zip -Force
+          $b64 = [Convert]::ToBase64String([IO.File]::ReadAllBytes($zip))
+          '----- BEGIN UPLINE CAPTURES -----'
+          for ($i = 0; $i -lt $b64.Length; $i += 4000) { $b64.Substring($i, [Math]::Min(4000, $b64.Length - $i)) }
+          '----- END UPLINE CAPTURES -----'
+
+      - name: Uninstall service
+        if: always()
+        shell: pwsh
+        run: |
+          ./installer/Service/uninstall-service.ps1 -RemoveData -RemoveEventSource
+          if (Get-Service UplineSecurityAgent -ErrorAction SilentlyContinue) { throw 'Service still present' }
+          "Service removed"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui-screenshots
+          path: artifacts/screenshots
+          if-no-files-found: warn
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: agent-logs
+          path: artifacts/logs
+          if-no-files-found: ignore
+
+  linux:
+    name: Linux — build and cross-platform tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet build Upline.Security.sln -c Release
+      - run: dotnet test --solution Upline.Security.sln -c Release --no-build

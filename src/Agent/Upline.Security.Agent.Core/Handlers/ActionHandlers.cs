@@ -1,0 +1,155 @@
+using Upline.Security.Agent.Communication.Server;
+using Upline.Security.Contracts.Ipc;
+using Upline.Security.Contracts.Ipc.Payloads;
+using Upline.Security.Contracts.Quarantine;
+using Upline.Security.Contracts.Scanning;
+using Upline.Security.Contracts.Updates;
+using Upline.Security.Data.Repositories;
+
+namespace Upline.Security.Agent.Core.Handlers;
+
+// Ces gestionnaires valident et autorisent réellement les requêtes, puis délèguent au
+// service concerné. Tant que ce service n'est pas enregistré (V1.0), ils répondent
+// FEATURE_NOT_AVAILABLE : aucune action n'est simulée.
+
+public sealed class ScanStartHandler(IEnumerable<IScanService> scanners) : IRequestHandler
+{
+    public string Operation => Operations.ScanStart;
+
+    public async Task<HandlerResult> HandleAsync(RequestContext context, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        var request = context.GetPayload<ScanRequest>();
+        var errors = request.Validate();
+        if (errors.Count > 0)
+        {
+            return HandlerResult.Fail(ErrorCodes.InvalidPayload, string.Join(" ", errors));
+        }
+
+        var scanner = scanners.FirstOrDefault();
+        if (scanner is null)
+        {
+            return HandlerResult.NotAvailable("Analyse antivirus", "V2.0");
+        }
+
+        return HandlerResult.Ok(await scanner.StartAsync(request, context.Client.UserName, cancellationToken).ConfigureAwait(false));
+    }
+}
+
+public sealed class ScanCancelHandler(IEnumerable<IScanService> scanners) : IRequestHandler
+{
+    public string Operation => Operations.ScanCancel;
+
+    public async Task<HandlerResult> HandleAsync(RequestContext context, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        var request = context.GetPayload<ScanIdRequest>();
+        var scanner = scanners.FirstOrDefault();
+        if (scanner is null)
+        {
+            return HandlerResult.NotAvailable("Annulation d'analyse", "V2.0");
+        }
+
+        return await scanner.CancelAsync(request.ScanId, cancellationToken).ConfigureAwait(false)
+            ? HandlerResult.Ok(request)
+            : HandlerResult.Fail(ErrorCodes.NotFound, "Analyse introuvable ou déjà terminée.");
+    }
+}
+
+public sealed class ScanProgressHandler(IEnumerable<IScanService> scanners, IDashboardRepository dashboard) : IRequestHandler
+{
+    public string Operation => Operations.ScanProgress;
+
+    public async Task<HandlerResult> HandleAsync(RequestContext context, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        var request = context.GetPayload<ScanIdRequest>();
+        var scanner = scanners.FirstOrDefault();
+        if (scanner is not null && await scanner.GetProgressAsync(request.ScanId, cancellationToken).ConfigureAwait(false) is { } live)
+        {
+            return HandlerResult.Ok(live);
+        }
+
+        // Historique en base (analyses terminées).
+        var job = await dashboard.GetScanAsync(request.ScanId, cancellationToken).ConfigureAwait(false);
+        return job is null
+            ? HandlerResult.Fail(ErrorCodes.NotFound, "Analyse introuvable.")
+            : HandlerResult.Ok(new ScanProgress(job.Id, job.Status, job.FilesScanned, job.ThreatsFound, job.ErrorsCount, null, job.CompletedAt ?? job.CreatedAt));
+    }
+}
+
+public sealed class QuarantineRestoreHandler(IEnumerable<IQuarantineService> quarantine) : IRequestHandler
+{
+    public string Operation => Operations.QuarantineRestore;
+
+    public async Task<HandlerResult> HandleAsync(RequestContext context, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        var request = context.GetPayload<QuarantineItemRequest>();
+        var service = quarantine.FirstOrDefault();
+        return service is null
+            ? HandlerResult.NotAvailable("Restauration de quarantaine", "V2.0")
+            : HandlerResult.Ok(await service.RestoreAsync(request.ItemId, context.Client.UserName, cancellationToken).ConfigureAwait(false));
+    }
+}
+
+public sealed class QuarantineDeleteHandler(IEnumerable<IQuarantineService> quarantine) : IRequestHandler
+{
+    public string Operation => Operations.QuarantineDelete;
+
+    public async Task<HandlerResult> HandleAsync(RequestContext context, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        var request = context.GetPayload<QuarantineItemRequest>();
+        var service = quarantine.FirstOrDefault();
+        return service is null
+            ? HandlerResult.NotAvailable("Suppression de quarantaine", "V2.0")
+            : HandlerResult.Ok(await service.DeleteAsync(request.ItemId, context.Client.UserName, cancellationToken).ConfigureAwait(false));
+    }
+}
+
+public sealed class ProtectionUpdateHandler : IRequestHandler
+{
+    public string Operation => Operations.ProtectionUpdate;
+
+    public Task<HandlerResult> HandleAsync(RequestContext context, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        var request = context.GetPayload<ProtectionUpdateRequest>();
+        if (!Enum.IsDefined(request.Component))
+        {
+            return Task.FromResult(HandlerResult.Fail(ErrorCodes.InvalidPayload, "Composant inconnu."));
+        }
+
+        // Aucun composant de protection n'est implémenté en V1.0 : impossible de l'activer.
+        return Task.FromResult(HandlerResult.NotAvailable($"Protection {request.Component}", request.Component == Contracts.Protection.ProtectionComponent.RealtimeFileMonitoring ? "V3.0" : "V4.0"));
+    }
+}
+
+public sealed class UpdatesCheckHandler(IEnumerable<IUpdateService> updates) : IRequestHandler
+{
+    public string Operation => Operations.UpdatesCheck;
+
+    public async Task<HandlerResult> HandleAsync(RequestContext context, CancellationToken cancellationToken)
+    {
+        var service = updates.FirstOrDefault();
+        return service is null
+            ? HandlerResult.NotAvailable("Mises à jour", "V2.0")
+            : HandlerResult.Ok(await service.CheckAsync(cancellationToken).ConfigureAwait(false));
+    }
+}
+
+public sealed class UpdatesApplyHandler(IEnumerable<IUpdateService> updates) : IRequestHandler
+{
+    public string Operation => Operations.UpdatesApply;
+
+    public async Task<HandlerResult> HandleAsync(RequestContext context, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        var request = context.GetPayload<UpdateApplyRequest>();
+        var service = updates.FirstOrDefault();
+        return service is null
+            ? HandlerResult.NotAvailable("Installation de mises à jour", "V2.0")
+            : HandlerResult.Ok(await service.ApplyAsync(request.UpdateId, context.Client.UserName, cancellationToken).ConfigureAwait(false));
+    }
+}
