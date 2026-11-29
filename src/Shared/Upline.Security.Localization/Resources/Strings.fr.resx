@@ -340,15 +340,61 @@
   <data name="Threats_Severity" xml:space="preserve"><value>gravité</value></data>
   <data name="Threats_Subtitle" xml:space="preserve"><value>Détections confirmées et fichiers suspects enregistrés par le service.</value></data>
   <data name="Threats_Summary" xml:space="preserve"><value>{0} détection(s) confirmée(s) · {1} soupçon(s)</value></data>
-  <data name="Updates_Description" xml:space="preserve"><value>Mises à jour authentifiées de l'agent, des moteurs, des signatures et des règles YARA, avec retour arrière en cas d'échec.</value></data>
-  <data name="Updates_Engines" xml:space="preserve"><value>Moteurs et agent</value></data>
-  <data name="Updates_Engines_Desc" xml:space="preserve"><value>Installation contrôlée et vérification de santé.</value></data>
-  <data name="Updates_Signatures" xml:space="preserve"><value>Bases de signatures</value></data>
-  <data name="Updates_Signatures_Desc" xml:space="preserve"><value>Versionnées, vérifiées par SHA-256 et signature numérique.</value></data>
-  <data name="Updates_Verification" xml:space="preserve"><value>Chaîne de confiance</value></data>
-  <data name="Updates_Verification_Desc" xml:space="preserve"><value>Manifeste signé ECDSA, compatibilité, rollback.</value></data>
-  <data name="Updates_Yara" xml:space="preserve"><value>Règles YARA</value></data>
-  <data name="Updates_Yara_Desc" xml:space="preserve"><value>Validation syntaxique avant activation.</value></data>
+  <data name="UpdateStatus_Completed" xml:space="preserve"><value>Installée</value></data>
+  <data name="UpdateStatus_Failed" xml:space="preserve"><value>Refusée</value></data>
+  <data name="UpdateStatus_InProgress" xml:space="preserve"><value>En cours</value></data>
+  <data name="UpdateStatus_RolledBack" xml:space="preserve"><value>Annulée (rollback)</value></data>
+  <data name="UpdateStep_Availability" xml:space="preserve"><value>Disponibilité</value></data>
+  <data name="UpdateStep_Compatibility" xml:space="preserve"><value>Compatibilité</value></data>
+  <data name="UpdateStep_Download" xml:space="preserve"><value>Téléchargement</value></data>
+  <data name="UpdateStep_Hash" xml:space="preserve"><value>Empreinte SHA-256</value></data>
+  <data name="UpdateStep_Health" xml:space="preserve"><value>Vérification de santé</value></data>
+  <data name="UpdateStep_Installation" xml:space="preserve"><value>Installation contrôlée</value></data>
+  <data name="UpdateStep_Manifest" xml:space="preserve"><value>Manifeste signé</value></data>
+  <data name="UpdateStep_Rollback" xml:space="preserve"><value>Retour arrière</value></data>
+  <data name="UpdateStep_Signature" xml:space="preserve"><value>Signature du paquet</value></data>
+  <data name="UpdateStep_Validation" xml:space="preserve"><value>Validation</value></data>
+  <data name="UpdateType_Agent" xml:space="preserve"><value>Agent UPLINE SECURITY</value></data>
+  <data name="UpdateType_Engine" xml:space="preserve"><value>Moteurs de détection</value></data>
+  <data name="UpdateType_Signatures" xml:space="preserve"><value>Base de signatures</value></data>
+  <data name="UpdateType_YaraRules" xml:space="preserve"><value>Règles YARA</value></data>
+  <data name="Updates_AdminRequired" xml:space="preserve"><value>L'installation et la configuration des mises à jour sont réservées aux administrateurs.</value></data>
+  <data name="Updates_Automatic" xml:space="preserve"><value>Installation automatique</value></data>
+  <data name="Updates_AutomaticCaption" xml:space="preserve"><value>Le service recherche et installe seul les mises à jour vérifiées de signatures et de règles YARA, sans intervention.</value></data>
+  <data name="Updates_AutomaticOff" xml:space="preserve"><value>mises à jour automatiques désactivées</value></data>
+  <data name="Updates_AvailableCaption" xml:space="preserve"><value>Seules les versions plus récentes que celles installées sont proposées ; un retour à une version antérieure est toujours refusé.</value></data>
+  <data name="Updates_AvailableTitle" xml:space="preserve"><value>Mises à jour disponibles</value></data>
+  <data name="Updates_Browse" xml:space="preserve"><value>Parcourir…</value></data>
+  <data name="Updates_Busy" xml:space="preserve"><value>Une recherche ou une installation est déjà en cours.</value></data>
+  <data name="Updates_Check" xml:space="preserve"><value>Rechercher des mises à jour</value></data>
+  <data name="Updates_Checking" xml:space="preserve"><value>Recherche de mises à jour et vérification du manifeste signé…</value></data>
+  <data name="Updates_EveryDays" xml:space="preserve"><value>Tous les {0} j</value></data>
+  <data name="Updates_EveryHours" xml:space="preserve"><value>Toutes les {0} h</value></data>
+  <data name="Updates_HistoryEmpty" xml:space="preserve"><value>Aucune mise à jour installée pour l'instant.</value></data>
+  <data name="Updates_HistoryTitle" xml:space="preserve"><value>Historique des mises à jour</value></data>
+  <data name="Updates_Install" xml:space="preserve"><value>Installer</value></data>
+  <data name="Updates_InstallAll" xml:space="preserve"><value>Tout installer</value></data>
+  <data name="Updates_Installing" xml:space="preserve"><value>Installation de « {0} » {1} : vérification du paquet en cours…</value></data>
+  <data name="Updates_LastCheck" xml:space="preserve"><value>Dernière recherche</value></data>
+  <data name="Updates_LastSuccess" xml:space="preserve"><value>Dernière mise à jour réussie :</value></data>
+  <data name="Updates_NextCheck" xml:space="preserve"><value>Prochaine recherche :</value></data>
+  <data name="Updates_NoSource" xml:space="preserve"><value>Aucune source de mise à jour n'est configurée : renseignez un dossier ou une adresse https:// ci-dessous.</value></data>
+  <data name="Updates_NoneAvailable" xml:space="preserve"><value>Aucune mise à jour en attente. Lancez une recherche pour interroger la source configurée.</value></data>
+  <data name="Updates_OfferDetails" xml:space="preserve"><value>Installée : {0} · publiée le {1} · {2}</value></data>
+  <data name="Updates_PickSourceTitle" xml:space="preserve"><value>Choisir le dossier de mise à jour</value></data>
+  <data name="Updates_PipelineCaption" xml:space="preserve"><value>Chaque étape a été exécutée par le service UPLINE SECURITY ; rien n'est activé avant que toutes les vérifications aient réussi.</value></data>
+  <data name="Updates_PipelineCompleted" xml:space="preserve"><value>{0} : mise à jour installée et validée</value></data>
+  <data name="Updates_PipelineFailed" xml:space="preserve"><value>{0} : mise à jour refusée</value></data>
+  <data name="Updates_PipelineHint" xml:space="preserve"><value>Disponibilité → manifeste → téléchargement → signature → SHA-256 → compatibilité → installation → santé → validation.</value></data>
+  <data name="Updates_PipelineRolledBack" xml:space="preserve"><value>{0} : échec après installation, version précédente rétablie</value></data>
+  <data name="Updates_RuleCount" xml:space="preserve"><value>{0} règle(s) active(s)</value></data>
+  <data name="Updates_SettingsSaved" xml:space="preserve"><value>Paramètres de mise à jour enregistrés.</value></data>
+  <data name="Updates_SignatureCount" xml:space="preserve"><value>{0} signature(s) active(s)</value></data>
+  <data name="Updates_SourceCaption" xml:space="preserve"><value>Dossier local ou partage réseau (mise à jour hors ligne), ou serveur https://. La source ne fournit que des fichiers : la confiance vient uniquement des signatures UPLINE DIGITAL.</value></data>
+  <data name="Updates_SourceTitle" xml:space="preserve"><value>Source des mises à jour</value></data>
+  <data name="Updates_Subtitle" xml:space="preserve"><value>Bases de signatures et règles YARA signées par UPLINE DIGITAL : chaque paquet est vérifié (manifeste, signature, SHA-256, compatibilité) puis autocontrôlé, avec retour arrière automatique en cas d'échec.</value></data>
+  <data name="Updates_TrustNote" xml:space="preserve"><value>V2.1 met à jour la base de signatures et les règles YARA. Les mises à jour de l'agent et des moteurs sont listées mais jamais installées : elles arriveront avec l'installateur signé.</value></data>
+  <data name="Updates_YaraUnavailable" xml:space="preserve"><value>Moteur YARA indisponible sur ce poste</value></data>
   <data name="Verdict_Clean" xml:space="preserve"><value>Sain</value></data>
   <data name="Verdict_Detected" xml:space="preserve"><value>Menace détectée</value></data>
   <data name="Verdict_Error" xml:space="preserve"><value>Non analysé</value></data>

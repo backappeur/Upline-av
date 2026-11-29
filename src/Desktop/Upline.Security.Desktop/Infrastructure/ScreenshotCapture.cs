@@ -12,7 +12,7 @@ namespace Upline.Security.Desktop.Infrastructure;
 /// Outil de documentation : parcourt les pages de l'interface réelle, connectée au service,
 /// et enregistre une capture PNG de chacune. N'est actif qu'avec --capture-screenshots.
 /// </summary>
-public sealed class ScreenshotCapture(Window window, ShellViewModel shell, AgentConnection connection, string outputDirectory, string? demoScanDirectory = null)
+public sealed class ScreenshotCapture(Window window, ShellViewModel shell, AgentConnection connection, string outputDirectory, string? demoScanDirectory = null, string? demoUpdateDirectory = null)
 {
     private static readonly string[] Pages =
     [
@@ -41,13 +41,18 @@ public sealed class ScreenshotCapture(Window window, ShellViewModel shell, Agent
                 await CaptureAsync(page, $"{index++:00}-{page}-fr.png", log);
             }
 
+            if (demoUpdateDirectory is not null)
+            {
+                index = await CaptureDemoUpdateAsync(index, log);
+            }
+
             if (demoScanDirectory is not null)
             {
                 index = await CaptureDemoScanAsync(index, log);
             }
 
             LocalizationManager.Instance.SetCulture(CultureInfo.GetCultureInfo("en-US"));
-            foreach (var page in new[] { "dashboard", "scan", "threats", "reports" })
+            foreach (var page in new[] { "dashboard", "scan", "threats", "reports", "updates" })
             {
                 await CaptureAsync(page, $"{index++:00}-{page}-en.png", log);
             }
@@ -105,6 +110,72 @@ public sealed class ScreenshotCapture(Window window, ShellViewModel shell, Agent
         }
 
         return index;
+    }
+
+    /// <summary>
+    /// Démonstration réelle des mises à jour : la source signée du dépôt (samples/update-feed) est
+    /// configurée, interrogée puis installée par le service ; chaque étape du pipeline est capturée.
+    /// </summary>
+    private async Task<int> CaptureDemoUpdateAsync(int index, List<string> log)
+    {
+        await CaptureAsync("updates", $"{index++:00}-updates-before-fr.png", log);
+        if (shell.CurrentPage is not UpdatesViewModel updates)
+        {
+            log.Add("updates page not available");
+            return index;
+        }
+
+        updates.Source = demoUpdateDirectory!;
+        updates.Automatic = false;
+        await updates.SaveSettingsAsync();
+        log.Add($"update settings: {updates.SettingsMessage}");
+        await updates.CheckAsync();
+        log.Add($"update check: {updates.StatusMessage} offers={updates.Offers.Count}");
+        await Task.Delay(1200);
+        await SnapAsync($"{index++:00}-updates-available-fr.png", log);
+
+        foreach (var offer in updates.Offers.Where(o => o.IsSupported).ToList())
+        {
+            await updates.InstallAsync(offer);
+            log.Add($"update install {offer.Title} {offer.VersionText}: {updates.StatusMessage}");
+        }
+
+        await Task.Delay(1500);
+        await SnapAsync($"{index++:00}-updates-installed-fr.png", log);
+        if (FindScrollViewer(window) is { } scroller)
+        {
+            scroller.ScrollToVerticalOffset(330);
+            await Task.Delay(900);
+            await SnapAsync($"{index++:00}-updates-pipeline-fr.png", log);
+            scroller.ScrollToEnd();
+            await Task.Delay(900);
+            await SnapAsync($"{index++:00}-updates-history-fr.png", log);
+        }
+
+        await CaptureAsync("dashboard", $"{index++:00}-dashboard-after-update-fr.png", log);
+        return index;
+    }
+
+    private static System.Windows.Controls.ScrollViewer? FindScrollViewer(DependencyObject root)
+    {
+        // Le ScrollViewer de la page affichée (le plus profond ayant un contenu défilable).
+        System.Windows.Controls.ScrollViewer? found = null;
+        var stack = new Stack<DependencyObject>([root]);
+        while (stack.Count > 0)
+        {
+            var node = stack.Pop();
+            if (node is System.Windows.Controls.ScrollViewer sv && sv.ScrollableHeight > 0 && sv.IsVisible)
+            {
+                found = sv;
+            }
+
+            for (var i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(node); i++)
+            {
+                stack.Push(System.Windows.Media.VisualTreeHelper.GetChild(node, i));
+            }
+        }
+
+        return found;
     }
 
     private async Task SnapAsync(string fileName, List<string> log)

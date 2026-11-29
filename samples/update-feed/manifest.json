@@ -1,0 +1,33 @@
+{
+  "format": 1,
+  "publisher": "UPLINE DIGITAL (développement)",
+  "channel": "demo",
+  "publishedAt": "2026-11-29T06:00:00Z",
+  "expiresAt": "2027-11-29T00:00:00Z",
+  "packages": [
+    {
+      "id": "upline-core-signatures",
+      "type": "Signatures",
+      "version": "2026.11.30.1",
+      "file": "upline-core-2026.11.30.1.sigdb.json",
+      "sha256": "a4c47c2526d5edde4987806d726a5760c2adf9f74e27b8ab2f3f4fe6428f469a",
+      "size": 1450,
+      "publishedAt": "2026-11-30T06:00:00Z",
+      "minAgentVersion": "2.1.0",
+      "minEngineVersion": "2.0.0",
+      "notes": "Ajoute l'empreinte de la variante EICAR + CRLF."
+    },
+    {
+      "id": "upline-core-yara",
+      "type": "YaraRules",
+      "version": "2026.11.30.1",
+      "file": "upline-core-2026.11.30.1.yar",
+      "sha256": "06853957506d771ab050b98d044646577bc0b737366dd4aa2b90a9720f53ffb0",
+      "size": 2982,
+      "publishedAt": "2026-11-30T06:00:00Z",
+      "minAgentVersion": "2.1.0",
+      "minEngineVersion": "2.0.0",
+      "notes": "Ajoute un indicateur de contournement d'AMSI (suspect uniquement)."
+    }
+  ]
+}

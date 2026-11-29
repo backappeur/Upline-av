@@ -352,4 +352,42 @@ public class UpdatesEndToEndTests
         Assert.Equal(Next, health.DetectionContent!.YaraRulesVersion);
         Assert.Equal(4, health.DetectionContent.YaraRuleCount);
     }
+
+    /// <summary>
+    /// La source de démonstration livrée dans le dépôt (samples/update-feed) est signée avec la clé
+    /// de développement intégrée au produit : elle doit passer tout le pipeline sans trousseau de test.
+    /// </summary>
+    [Fact]
+    public async Task Bundled_demo_feed_signed_with_product_key_installs()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !Directory.Exists(Path.Combine(dir.FullName, "samples", "update-feed")))
+        {
+            dir = dir.Parent;
+        }
+
+        Assert.NotNull(dir);
+        var source = Path.Combine(dir!.FullName, "samples", "update-feed");
+        await using var agent = await TestAgentHost.StartAsync(identity: TestAgentHost.Administrator);
+        await using var client = await agent.ConnectAsync();
+        await client.SendAsync<UpdateSettingsDto>(Operations.UpdatesConfigure, new UpdateSettingsDto(source, false, 6), CancellationToken.None);
+
+        var check = await client.SendAsync<UpdateCheckResult>(Operations.UpdatesCheck, null, CancellationToken.None);
+        Assert.True(check.Succeeded, check.Message);
+        Assert.Equal(OperatingSystem.IsWindows(), check.Available.Single(a => a.Type == UpdateType.YaraRules).IsSupported);
+
+        foreach (var offer in check.Available.Where(a => a.IsSupported))
+        {
+            var result = await client.SendAsync<UpdateResult>(Operations.UpdatesApply, new UpdateApplyRequest(offer.Id), CancellationToken.None);
+            Assert.True(result.Status == UpdateStatus.Completed, result.Message);
+        }
+
+        var health = await client.SendAsync<HealthReport>(Operations.HealthGet, null, CancellationToken.None);
+        Assert.Equal("2026.11.30.1", health.DetectionContent!.SignaturesVersion);
+        Assert.Equal(3, health.DetectionContent.SignatureCount);
+        if (OperatingSystem.IsWindows())
+        {
+            Assert.Equal("2026.11.30.1", health.DetectionContent.YaraRulesVersion);
+        }
+    }
 }
