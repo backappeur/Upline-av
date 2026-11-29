@@ -12,7 +12,9 @@
                     <infra:BoolToVisibilityConverter x:Key="BoolToVisibility" />
                     <infra:BoolToVisibilityConverter x:Key="InverseBoolToVisibility" Invert="True" />
                     <infra:ZeroToVisibleConverter x:Key="ZeroToVisible" />
+                    <infra:ZeroToVisibleConverter x:Key="NonZeroToVisible" Invert="True" />
                     <infra:ToneToBrushConverter x:Key="ToneToBrush" />
+                    <infra:InverseBooleanConverter x:Key="InverseBool" />
                 </ResourceDictionary>
                 <ResourceDictionary Source="Themes/Controls.xaml" />
                 <ResourceDictionary Source="Themes/Templates.xaml" />

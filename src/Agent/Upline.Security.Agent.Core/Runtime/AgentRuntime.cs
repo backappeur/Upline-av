@@ -21,3 +21,11 @@ public interface IDataDirectoryProvisioner
 {
     void Provision(UplinePaths paths);
 }
+
+/// <summary>Tâche exécutée une fois au démarrage, après l'initialisation des modules. Un échec est journalisé, jamais bloquant.</summary>
+public interface IAgentStartupTask
+{
+    string Name { get; }
+
+    Task RunAsync(CancellationToken cancellationToken);
+}

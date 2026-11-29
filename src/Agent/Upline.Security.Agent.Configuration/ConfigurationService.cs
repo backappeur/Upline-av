@@ -34,6 +34,9 @@ public sealed partial class ConfigurationService(
     public async Task<int> GetIntAsync(string key, CancellationToken cancellationToken) =>
         int.Parse(await GetAsync(key, cancellationToken).ConfigureAwait(false), System.Globalization.CultureInfo.InvariantCulture);
 
+    public async Task<bool> GetBoolAsync(string key, CancellationToken cancellationToken) =>
+        string.Equals(await GetAsync(key, cancellationToken).ConfigureAwait(false), "true", StringComparison.Ordinal);
+
     public async Task SetAsync(string key, string value, string changedBy, CancellationToken cancellationToken)
     {
         var definition = GetDefinition(key);

@@ -9,8 +9,8 @@ using Upline.Security.Data.Repositories;
 namespace Upline.Security.Agent.Core.Handlers;
 
 // Ces gestionnaires valident et autorisent réellement les requêtes, puis délèguent au
-// service concerné. Tant que ce service n'est pas enregistré (V1.0), ils répondent
-// FEATURE_NOT_AVAILABLE : aucune action n'est simulée.
+// service concerné. Si ce service n'est pas enregistré (mises à jour, prévues plus tard),
+// ils répondent FEATURE_NOT_AVAILABLE : aucune action n'est simulée.
 
 public sealed class ScanStartHandler(IEnumerable<IScanService> scanners) : IRequestHandler
 {
@@ -32,7 +32,7 @@ public sealed class ScanStartHandler(IEnumerable<IScanService> scanners) : IRequ
             return HandlerResult.NotAvailable("Analyse antivirus", "V2.0");
         }
 
-        return HandlerResult.Ok(await scanner.StartAsync(request, context.Client.UserName, cancellationToken).ConfigureAwait(false));
+        return HandlerResult.Ok(await scanner.StartAsync(request, context.Client.UserName, ScanOrigin.Manual, cancellationToken).ConfigureAwait(false));
     }
 }
 
@@ -74,11 +74,11 @@ public sealed class ScanProgressHandler(IEnumerable<IScanService> scanners, IDas
         var job = await dashboard.GetScanAsync(request.ScanId, cancellationToken).ConfigureAwait(false);
         return job is null
             ? HandlerResult.Fail(ErrorCodes.NotFound, "Analyse introuvable.")
-            : HandlerResult.Ok(new ScanProgress(job.Id, job.Status, job.FilesScanned, job.ThreatsFound, job.ErrorsCount, null, job.CompletedAt ?? job.CreatedAt));
+            : HandlerResult.Ok(new ScanProgress(job.Id, job.Status, job.FilesScanned, job.ThreatsFound, job.ErrorsCount, null, job.CompletedAt ?? job.CreatedAt, job.ScanType, job.StartedAt, job.SuspiciousFound, job.BytesScanned));
     }
 }
 
-public sealed class QuarantineRestoreHandler(IEnumerable<IQuarantineService> quarantine) : IRequestHandler
+public sealed class QuarantineRestoreHandler(IEnumerable<IQuarantineService> quarantine, INotificationPublisher publisher) : IRequestHandler
 {
     public string Operation => Operations.QuarantineRestore;
 
@@ -87,9 +87,18 @@ public sealed class QuarantineRestoreHandler(IEnumerable<IQuarantineService> qua
         ArgumentNullException.ThrowIfNull(context);
         var request = context.GetPayload<QuarantineItemRequest>();
         var service = quarantine.FirstOrDefault();
-        return service is null
-            ? HandlerResult.NotAvailable("Restauration de quarantaine", "V2.0")
-            : HandlerResult.Ok(await service.RestoreAsync(request.ItemId, context.Client.UserName, cancellationToken).ConfigureAwait(false));
+        if (service is null)
+        {
+            return HandlerResult.NotAvailable("Restauration de quarantaine", "V2.0");
+        }
+
+        var result = await service.RestoreAsync(request.ItemId, context.Client.UserName, request.Force, cancellationToken).ConfigureAwait(false);
+        if (result.Succeeded)
+        {
+            await publisher.PublishAsync(NotificationTypes.QuarantineRestored, result, cancellationToken).ConfigureAwait(false);
+        }
+
+        return HandlerResult.Ok(result);
     }
 }
 
@@ -134,7 +143,7 @@ public sealed class UpdatesCheckHandler(IEnumerable<IUpdateService> updates) : I
     {
         var service = updates.FirstOrDefault();
         return service is null
-            ? HandlerResult.NotAvailable("Mises à jour", "V2.0")
+            ? HandlerResult.NotAvailable("Mises à jour", "V2.1")
             : HandlerResult.Ok(await service.CheckAsync(cancellationToken).ConfigureAwait(false));
     }
 }
@@ -149,7 +158,7 @@ public sealed class UpdatesApplyHandler(IEnumerable<IUpdateService> updates) : I
         var request = context.GetPayload<UpdateApplyRequest>();
         var service = updates.FirstOrDefault();
         return service is null
-            ? HandlerResult.NotAvailable("Installation de mises à jour", "V2.0")
+            ? HandlerResult.NotAvailable("Installation de mises à jour", "V2.1")
             : HandlerResult.Ok(await service.ApplyAsync(request.UpdateId, context.Client.UserName, cancellationToken).ConfigureAwait(false));
     }
 }

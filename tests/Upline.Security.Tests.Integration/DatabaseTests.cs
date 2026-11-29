@@ -36,7 +36,7 @@ public sealed class DatabaseTests : IDisposable
     {
         await using var db = Create();
         var applied = await DatabaseInitializer.MigrateAsync(db, CancellationToken.None);
-        Assert.Single(applied);
+        Assert.Equal(2, applied.Count);
 
         var tables = await db.Database.SqlQueryRaw<string>("SELECT name AS \"Value\" FROM sqlite_master WHERE type = 'table'").ToListAsync();
         foreach (var table in ExpectedTables)

@@ -5,5 +5,6 @@
   <ItemGroup>
     <ProjectReference Include="../../Shared/Upline.Security.Contracts/Upline.Security.Contracts.csproj" />
     <ProjectReference Include="../../Detection/Upline.Security.Detection.Contracts/Upline.Security.Detection.Contracts.csproj" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
   </ItemGroup>
 </Project>

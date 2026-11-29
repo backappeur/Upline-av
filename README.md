@@ -2,25 +2,34 @@
 
 **Plus clair, plus rapide, plus sûr.** — Antivirus et plateforme de protection des endpoints Windows, édité par **UPLINE DIGITAL**.
 
-> **État actuel : V1.0 Foundation.** Cette version pose les fondations techniques : service Windows,
-> base SQLite, communication sécurisée par Named Pipe, interface WPF et tests. **Elle n'analyse aucun fichier
-> et n'offre encore aucune protection antivirus** : le moteur de détection arrive en V2.0, la protection
-> temps réel en V3.0. L'interface l'indique clairement. Gardez Microsoft Defender activé.
+> **État actuel : V2.0 Antivirus Engine.** Le moteur antivirus analyse réellement les fichiers **à la demande
+> et selon la planification** (signatures, SHA-256, YARA, heuristique), isole les menaces confirmées dans une
+> quarantaine chiffrée et produit des rapports. **Il n'y a pas encore de protection permanente en temps réel**
+> (V3.0) : l'interface l'indique clairement. Gardez Microsoft Defender activé.
 
-## Ce que fait la V1.0
+## État des fonctionnalités
 
 | Domaine | Statut | Détail |
 |---|---|---|
-| Service Windows autonome | ✅ Implémenté | `Upline.Security.Agent.exe`, LocalSystem, démarrage automatique différé, redémarrage en cas d'échec ; fonctionne sans interface. |
-| Base SQLite + migrations EF Core | ✅ Implémenté | 24 tables, créées automatiquement au démarrage, contraintes d'intégrité (SHA-256, scores, clés étrangères). |
-| Named Pipe sécurisé | ✅ Implémenté | ACL restrictive, accès réseau refusé, identité Windows du client, liste blanche de 13 opérations, audit. |
-| Journalisation | ✅ Implémenté | Serilog (fichiers journaliers), Windows Event Log (avertissements et erreurs), table `ActivityLogs`, audit `AuditLogs`. |
-| Supervision des modules | ✅ Implémenté | 20 modules déclarés ; état réel persistant (`EngineStates`), notification `EngineHealthChanged`. |
-| Interface WPF (FR/EN) | ✅ Implémenté | 12 pages, données réelles du service, animations, reconnexion automatique. |
-| Tests | ✅ 149 tests | Unitaires, intégration (agent réel + pipe réel), sécurité, performance, détection, scanner, compatibilité. |
-| Moteur antivirus, scanner, quarantaine | ⏳ V2.0 | Contrats prêts ; les modules se déclarent « Non disponible ». |
+| Service Windows autonome | ✅ V1.0 | `Upline.Security.Agent.exe`, LocalSystem, démarrage automatique différé, redémarrage en cas d'échec ; fonctionne sans interface. |
+| Base SQLite + migrations EF Core | ✅ V1.0 / V2.0 | 24 tables, migrations `InitialFoundation` et `V2AntivirusEngine`, contraintes d'intégrité. |
+| Named Pipe sécurisé | ✅ V1.0 / V2.0 | ACL restrictive, accès réseau refusé, identité Windows du client, liste blanche de 17 opérations, audit. |
+| Contenus de détection signés | ✅ V2.0 | Base de signatures et règles YARA signées ECDSA P-256 ; une copie altérée est refusée et remplacée par la copie intégrée. |
+| Moteurs de détection | ✅ V2.0 | SHA-256 et motifs d'octets (requis), YARA (libyara 4.1.1, Windows x64), heuristique (PE, scripts, rançongiciels), corrélation expliquée. |
+| Scanner à la demande | ✅ V2.0 | Rapide, complète, personnalisée, fichier, support amovible connecté ; exclusions ; priorité basse ; annulation. |
+| Quarantaine | ✅ V2.0 | Chiffrement AES-256-GCM, vérification d'intégrité, restauration contrôlée (nouvelle analyse, confirmation si toujours détecté, jamais d'écrasement), suppression définitive, historique. |
+| Planification et rapports | ✅ V2.0 | Analyse quotidienne ou hebdomadaire (rapide par défaut le dimanche 12:30), historique, rapport détaillé exportable en HTML. |
+| Interface WPF (FR/EN) | ✅ V2.0 | Pages Analyse, Menaces, Quarantaine, Rapports et planification fonctionnelles, animations. |
+| Tests | ✅ 210 tests | Dont analyses de bout en bout avec le fichier de test EICAR (reconstitué à l'exécution, aucun malware réel). |
+| Mises à jour authentifiées | ⏳ V2.1 | |
 | Protection temps réel | ⏳ V3.0 | |
-| Anti-ransomware, AMSI, Security Center | ⏳ V4.0 | |
+| Anti-ransomware, AMSI, Security Center, analyse auto. des supports USB | ⏳ V4.0 | |
+
+### Règles de détection appliquées
+- Un fichier n'est déclaré **sain** que si tous les moteurs requis ont terminé ; sinon il est « non concluant » ou « non analysé », jamais sain.
+- L'heuristique ne produit que des **soupçons** (indices), jamais une détection confirmée ; aucun soupçon n'est isolé ni supprimé automatiquement.
+- Seules les détections confirmées sont mises en quarantaine automatiquement (désactivable) ; rien n'est jamais supprimé automatiquement.
+- Le produit ne modifie jamais Microsoft Defender ni le Centre de sécurité Windows.
 
 ## Démarrage rapide (développeur)
 

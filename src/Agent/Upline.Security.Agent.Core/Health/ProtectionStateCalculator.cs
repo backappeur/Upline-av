@@ -15,11 +15,11 @@ public static class ProtectionStateCalculator
         [ProtectionComponent.RealtimeFileMonitoring] = "protection.realtime",
         [ProtectionComponent.RansomwareShield] = "protection.ransomware",
         [ProtectionComponent.Amsi] = "platform.amsi",
-        [ProtectionComponent.RemovableDrives] = "scanner.core",
+        [ProtectionComponent.RemovableDrives] = "protection.removable",
     };
 
     /// <summary>Moteurs indispensables à toute protection effective.</summary>
-    public static IReadOnlyList<string> RequiredDetectionModules { get; } = ["detection.core", "detection.signatures", "detection.scoring"];
+    public static IReadOnlyList<string> RequiredDetectionModules { get; } = ["detection.core", "detection.sha256", "detection.signatures", "detection.scoring"];
 
     public static ProtectionState Compute(IReadOnlyList<ModuleHealthDto> modules)
     {

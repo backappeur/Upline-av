@@ -68,56 +68,6 @@ public sealed partial class ProtectionViewModel(AgentConnection connection) : Pa
     }
 }
 
-public sealed record ThreatItem(string Time, string Name, string Category, string Severity, string Path, string Confidence);
-
-/// <summary>Centre des menaces : historique réel enregistré par le service (threats.list).</summary>
-public sealed partial class ThreatCenterViewModel(AgentConnection connection) : PageViewModel(connection)
-{
-    public ObservableCollection<ThreatItem> Threats { get; } = [];
-
-    [ObservableProperty]
-    public partial int TotalCount { get; set; }
-
-    protected override async Task LoadAsync(CancellationToken cancellationToken)
-    {
-        var result = await Connection.SendAsync<PagedResult<ThreatSummaryDto>>(Operations.ThreatsList, new PageRequest(1, 100), cancellationToken);
-        TotalCount = result.TotalCount;
-        Threats.Clear();
-        foreach (var t in result.Items)
-        {
-            Threats.Add(new ThreatItem(
-                t.DetectedAt.ToLocalTime().ToString("g", L.Culture),
-                t.ThreatName,
-                t.Category.ToString(),
-                t.Severity.ToString(),
-                t.FilePath,
-                t.ConfidenceScore.ToString("P0", L.Culture)));
-        }
-    }
-}
-
-public sealed record QuarantineDisplayItem(string Time, string ThreatName, string OriginalPath, string Sha256Short, string StatusText);
-
-/// <summary>Quarantaine : métadonnées réelles (quarantine.list). L'interface ne touche jamais aux fichiers isolés.</summary>
-public sealed partial class QuarantineViewModel(AgentConnection connection) : PageViewModel(connection)
-{
-    public ObservableCollection<QuarantineDisplayItem> Items { get; } = [];
-
-    [ObservableProperty]
-    public partial int TotalCount { get; set; }
-
-    protected override async Task LoadAsync(CancellationToken cancellationToken)
-    {
-        var items = await Connection.SendAsync<List<QuarantineItem>>(Operations.QuarantineList, null, cancellationToken);
-        TotalCount = items.Count;
-        Items.Clear();
-        foreach (var i in items)
-        {
-            Items.Add(new QuarantineDisplayItem(i.CreatedAt.ToLocalTime().ToString("g", L.Culture), i.ThreatName, i.OriginalPath, i.Sha256[..12] + "…", L["QuarantineStatus_" + i.Status]));
-        }
-    }
-}
-
 /// <summary>Historique d'activité : logs.query avec recherche, filtre et pagination côté service.</summary>
 public sealed partial class ActivityHistoryViewModel : PageViewModel
 {
@@ -224,7 +174,10 @@ public sealed partial class SettingsViewModel : PageViewModel
     {
         _preferences = preferences;
         SelectedLanguage = Languages.First(l => l.Code == preferences.Language);
+        Schedule = new ScheduleEditor(connection);
     }
+
+    public ScheduleEditor Schedule { get; }
 
     public IReadOnlyList<LanguageOption> Languages { get; } = [new("fr", "Français"), new("en", "English")];
 
@@ -258,6 +211,7 @@ public sealed partial class SettingsViewModel : PageViewModel
             ConnectionInfo.Add(new InfoLine(L["Settings_User"], report.Client.UserName));
             ConnectionInfo.Add(new InfoLine(L["Settings_Privileges"], report.Client.IsAdministrator ? L["Settings_PrivilegesAdmin"] : L["Settings_PrivilegesStandard"]));
             ConnectionInfo.Add(new InfoLine(L["Settings_Protocol"], report.ProtocolVersion.ToString(CultureInfo.InvariantCulture)));
+            await Schedule.LoadAsync(cancellationToken);
         }
     }
 }

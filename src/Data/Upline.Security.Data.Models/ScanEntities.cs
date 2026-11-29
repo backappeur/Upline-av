@@ -25,6 +25,11 @@ public sealed class ScanJob : Entity
 
     public int ErrorsCount { get; set; }
 
+    /// <summary>Fichiers signalés comme suspects (indices, pas des preuves). Ajouté en V2.0.</summary>
+    public int SuspiciousFound { get; set; }
+
+    public long BytesScanned { get; set; }
+
     public List<ScanTarget> Targets { get; set; } = [];
 
     public List<ScannedFile> Files { get; set; } = [];
@@ -60,6 +65,9 @@ public sealed class ScanResult : Entity
 
     public string? Notes { get; set; }
 
+    /// <summary>Version de la base de signatures utilisée (V2.0).</summary>
+    public string? SignaturesVersion { get; set; }
+
     public DateTime CreatedAt { get; set; }
 }
 
@@ -79,6 +87,9 @@ public sealed class ScannedFile : Entity
     public DetectionStatus Verdict { get; set; }
 
     public string? ErrorMessage { get; set; }
+
+    /// <summary>Raisons du verdict, une par ligne (explication de la détection, V2.0).</summary>
+    public string? Reasons { get; set; }
 
     public DateTime ScannedAt { get; set; }
 

@@ -26,8 +26,10 @@ public sealed class BoolToVisibilityConverter : IValueConverter
 
 public sealed class ZeroToVisibleConverter : IValueConverter
 {
+    public bool Invert { get; set; }
+
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-        value is int i && i == 0 ? Visibility.Visible : Visibility.Collapsed;
+        (value is int i && i == 0) ^ Invert ? Visibility.Visible : Visibility.Collapsed;
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
 }
@@ -72,4 +74,11 @@ public sealed class ToneToBrushConverter : IValueConverter
     }
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
+}
+
+public sealed class InverseBooleanConverter : IValueConverter
+{
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) => value is not true;
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => value is not true;
 }

@@ -12,7 +12,7 @@ namespace Upline.Security.Desktop.Infrastructure;
 /// Outil de documentation : parcourt les pages de l'interface réelle, connectée au service,
 /// et enregistre une capture PNG de chacune. N'est actif qu'avec --capture-screenshots.
 /// </summary>
-public sealed class ScreenshotCapture(Window window, ShellViewModel shell, AgentConnection connection, string outputDirectory)
+public sealed class ScreenshotCapture(Window window, ShellViewModel shell, AgentConnection connection, string outputDirectory, string? demoScanDirectory = null)
 {
     private static readonly string[] Pages =
     [
@@ -41,8 +41,13 @@ public sealed class ScreenshotCapture(Window window, ShellViewModel shell, Agent
                 await CaptureAsync(page, $"{index++:00}-{page}-fr.png", log);
             }
 
+            if (demoScanDirectory is not null)
+            {
+                index = await CaptureDemoScanAsync(index, log);
+            }
+
             LocalizationManager.Instance.SetCulture(CultureInfo.GetCultureInfo("en-US"));
-            foreach (var page in new[] { "dashboard", "protection", "history" })
+            foreach (var page in new[] { "dashboard", "scan", "threats", "reports" })
             {
                 await CaptureAsync(page, $"{index++:00}-{page}-en.png", log);
             }
@@ -58,6 +63,68 @@ public sealed class ScreenshotCapture(Window window, ShellViewModel shell, Agent
             await File.WriteAllLinesAsync(Path.Combine(outputDirectory, "capture.log"), log);
             Application.Current.Shutdown(0);
         }
+    }
+
+    /// <summary>
+    /// Démonstration réelle : analyse personnalisée d'un dossier préparé par la CI (fichier de test
+    /// EICAR inoffensif, script suspect inerte, fichier sain), puis capture des résultats.
+    /// </summary>
+    private async Task<int> CaptureDemoScanAsync(int index, List<string> log)
+    {
+        shell.Navigate("scan");
+        await Task.Delay(800);
+        await shell.ScanPage.StartAsync(Contracts.Scanning.ScanType.Custom, [demoScanDirectory!]);
+        log.Add($"demo scan started error={shell.ScanPage.ErrorMessage}");
+        await Task.Delay(300);
+        await SnapAsync($"{index++:00}-scan-running-fr.png", log);
+
+        var deadline = DateTime.UtcNow.AddSeconds(90);
+        while (shell.ScanPage.Progress is not { IsFinished: true } && DateTime.UtcNow < deadline)
+        {
+            await Task.Delay(250);
+        }
+
+        log.Add($"demo scan status={shell.ScanPage.Progress?.Status} threats={shell.ScanPage.Progress?.ThreatsFound} suspicious={shell.ScanPage.Progress?.SuspiciousFound}");
+        await Task.Delay(1200);
+        await SnapAsync($"{index++:00}-scan-result-fr.png", log);
+
+        foreach (var page in new[] { "threats", "quarantine", "reports", "dashboard" })
+        {
+            await CaptureAsync(page, $"{index++:00}-{page}-after-scan-fr.png", log);
+        }
+
+        // Boîte de confirmation de restauration (aucune restauration n'est effectuée).
+        shell.Navigate("quarantine");
+        await Task.Delay(1500);
+        if (shell.CurrentPage is QuarantineViewModel q && q.Items.FirstOrDefault(i => i.CanAct) is { } item)
+        {
+            q.RestoreCommand.Execute(item);
+            await Task.Delay(900);
+            await SnapAsync($"{index++:00}-quarantine-confirm-fr.png", log);
+            q.CancelConfirmationCommand.Execute(null);
+        }
+
+        return index;
+    }
+
+    private async Task SnapAsync(string fileName, List<string> log)
+    {
+        window.UpdateLayout();
+        await Task.Delay(200);
+        Render(fileName);
+        log.Add($"{fileName} page={shell.SelectedItem?.Key} error={shell.CurrentPage?.ErrorMessage}");
+    }
+
+    private void Render(string fileName)
+    {
+        var scale = 1.5;
+        var root = (FrameworkElement)window.Content;
+        var bitmap = new RenderTargetBitmap((int)(root.ActualWidth * scale), (int)(root.ActualHeight * scale), 96 * scale, 96 * scale, PixelFormats.Pbgra32);
+        bitmap.Render(root);
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(bitmap));
+        using var stream = File.Create(Path.Combine(outputDirectory, fileName));
+        encoder.Save(stream);
     }
 
     private async Task CaptureAsync(string page, string fileName, List<string> log)

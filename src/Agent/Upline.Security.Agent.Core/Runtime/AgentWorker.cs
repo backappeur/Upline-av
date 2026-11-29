@@ -29,6 +29,7 @@ public sealed partial class AgentWorker(
     INotificationPublisher notifications,
     IActivityJournal journal,
     IConfigurationService configuration,
+    IEnumerable<IAgentStartupTask> startupTasks,
     ILogger<AgentWorker> logger) : BackgroundService
 {
     public override async Task StartAsync(CancellationToken cancellationToken)
@@ -52,6 +53,20 @@ public sealed partial class AgentWorker(
         runtime.MarkStarted(paths);
         await configuration.ReloadAsync(cancellationToken).ConfigureAwait(false);
         await monitor.InitializeAllAsync(cancellationToken).ConfigureAwait(false);
+        foreach (var task in startupTasks)
+        {
+            try
+            {
+                await task.RunAsync(cancellationToken).ConfigureAwait(false);
+            }
+#pragma warning disable CA1031 // Une tâche de démarrage secondaire ne doit pas empêcher le service de démarrer.
+            catch (Exception ex) when (ex is not OperationCanceledException)
+#pragma warning restore CA1031
+            {
+                LogStartupTaskFailed(logger, ex, task.Name);
+            }
+        }
+
         await pipeServer.StartAsync(cancellationToken).ConfigureAwait(false);
         await monitor.CheckAllAsync(cancellationToken).ConfigureAwait(false);
 
@@ -122,6 +137,9 @@ public sealed partial class AgentWorker(
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Base SQLite prête ({Count} migration(s) appliquée(s)) : {File}")]
     private static partial void LogMigrations(ILogger logger, int count, string file);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Tâche de démarrage {Name} en échec")]
+    private static partial void LogStartupTaskFailed(ILogger logger, Exception exception, string name);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Erreur dans la boucle de supervision")]
     private static partial void LogHealthLoopError(ILogger logger, Exception exception);

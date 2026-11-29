@@ -30,6 +30,54 @@
                     </ComboBox>
                 </Grid>
             </Border>
+            <Border Style="{StaticResource Card}" Margin="0,16,0,0" infra:Animations.RiseIn="40" DataContext="{Binding Schedule}"
+                    Visibility="{Binding IsAvailable, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel>
+                    <Grid>
+                        <StackPanel Margin="0,0,130,0">
+                            <TextBlock Text="{infra:Tr Schedule_Title}" Style="{StaticResource CardTitle}" />
+                            <TextBlock Text="{infra:Tr Schedule_Desc}" Style="{StaticResource Caption}" Margin="0,4,0,0" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding IsEnabled}" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                  Content="{infra:Tr Schedule_Enabled}" />
+                    </Grid>
+                    <WrapPanel Margin="0,16,0,0">
+                        <StackPanel Margin="0,0,16,8">
+                            <TextBlock Text="{infra:Tr Schedule_ScanType}" Style="{StaticResource Caption}" Margin="0,0,0,4" />
+                            <ComboBox Style="{StaticResource FilterBox}" ItemsSource="{Binding ScanTypes}" SelectedItem="{Binding SelectedScanType}" MinWidth="170">
+                                <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,16,8">
+                            <TextBlock Text="{infra:Tr Schedule_Frequency}" Style="{StaticResource Caption}" Margin="0,0,0,4" />
+                            <ComboBox Style="{StaticResource FilterBox}" ItemsSource="{Binding Frequencies}" SelectedItem="{Binding SelectedFrequency}" MinWidth="150">
+                                <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,16,8" Visibility="{Binding IsWeekly, Converter={StaticResource BoolToVisibility}}">
+                            <TextBlock Text="{infra:Tr Schedule_Day}" Style="{StaticResource Caption}" Margin="0,0,0,4" />
+                            <ComboBox Style="{StaticResource FilterBox}" ItemsSource="{Binding Days}" SelectedItem="{Binding SelectedDay}" MinWidth="150">
+                                <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,16,8">
+                            <TextBlock Text="{infra:Tr Schedule_Time}" Style="{StaticResource Caption}" Margin="0,0,0,4" />
+                            <TextBox Style="{StaticResource FieldBox}" Text="{Binding Time, UpdateSourceTrigger=PropertyChanged}" Width="90" />
+                        </StackPanel>
+                        <Button Style="{StaticResource PrimaryButton}" Command="{Binding SaveCommand}" VerticalAlignment="Bottom" Margin="0,0,0,8">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE74E;" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,8,0" />
+                                <TextBlock Text="{infra:Tr Common_Save}" />
+                            </StackPanel>
+                        </Button>
+                    </WrapPanel>
+                    <TextBlock Style="{StaticResource Caption}" Margin="0,6,0,0">
+                        <Run Text="{infra:Tr Schedule_Next}" /><Run Text=" " /><Run Text="{Binding NextRunText, Mode=OneWay}" FontWeight="SemiBold" /><Run Text="  ·  " /><Run Text="{infra:Tr Schedule_Last}" /><Run Text=" " /><Run Text="{Binding LastRunText, Mode=OneWay}" />
+                    </TextBlock>
+                    <TextBlock Text="{Binding Message}" FontSize="12.5" Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{Binding MessageTone, Converter={StaticResource ToneToBrush}}"
+                               Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}" />
+                </StackPanel>
+            </Border>
             <Border Style="{StaticResource Card}" Margin="0,16,0,0" infra:Animations.RiseIn="80">
                 <StackPanel>
                     <TextBlock Text="{infra:Tr Settings_ConnectionTitle}" Style="{StaticResource CardTitle}" Margin="0,0,0,8" />

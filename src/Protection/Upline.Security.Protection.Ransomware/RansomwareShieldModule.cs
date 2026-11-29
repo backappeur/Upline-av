@@ -5,7 +5,7 @@ namespace Upline.Security.Protection.Ransomware;
 
 /// <summary>
 /// Surveillance comportementale anti-ransomware.
-/// Non implémenté dans V1.0 Foundation : le module se déclare « Unavailable ».
+/// Non implémenté à ce stade : le module se déclare « Unavailable ».
 /// </summary>
 public sealed class RansomwareShieldModule(IClock clock) : PlannedModuleBase(clock)
 {

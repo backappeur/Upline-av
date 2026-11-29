@@ -79,10 +79,18 @@
                                     <TextBlock Text="{infra:Tr Dashboard_ViewProtection}" />
                                 </StackPanel>
                             </Button>
-                            <Button Style="{StaticResource GhostOnDarkButton}" IsEnabled="False" Margin="0,0,0,8" ToolTipService.ShowOnDisabled="True" ToolTip="{infra:Tr Dashboard_QuickScanTooltip}">
+                            <Button Style="{StaticResource GhostOnDarkButton}" Command="{Binding QuickScanCommand}" Margin="0,0,10,8"
+                                    Visibility="{Binding IsScanRunning, Converter={StaticResource InverseBoolToVisibility}}">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="&#xE721;" Style="{StaticResource Icon}" FontSize="13" Margin="0,0,8,0" />
-                                    <TextBlock Text="{infra:Tr Dashboard_QuickScanPlanned}" />
+                                    <TextBlock Text="{infra:Tr Dashboard_QuickScan}" />
+                                </StackPanel>
+                            </Button>
+                            <Button Style="{StaticResource GhostOnDarkButton}" Command="{Binding OpenScanCommand}" Margin="0,0,0,8"
+                                    Visibility="{Binding IsScanRunning, Converter={StaticResource BoolToVisibility}}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE916;" Style="{StaticResource Icon}" FontSize="13" Margin="0,0,8,0" />
+                                    <TextBlock Text="{Binding ActiveScanText}" />
                                 </StackPanel>
                             </Button>
                         </WrapPanel>
@@ -122,7 +130,7 @@
                         </Border>
                         <TextBlock Text="{infra:Tr Dashboard_Signatures}" Style="{StaticResource Caption}" Margin="0,14,0,2" />
                         <TextBlock Text="{Binding SignaturesText}" Style="{StaticResource Metric}" />
-                        <TextBlock Text="{infra:Tr Dashboard_SignaturesDetail}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
+                        <TextBlock Text="{Binding SignaturesDetail}" Style="{StaticResource Caption}" Margin="0,4,0,0" />
                     </StackPanel>
                 </Border>
                 <Border Style="{StaticResource Card}" Margin="8" infra:Animations.RiseIn="200">

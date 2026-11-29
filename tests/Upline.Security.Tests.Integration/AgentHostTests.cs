@@ -42,7 +42,10 @@ public class AgentHostTests
         Assert.Equal(ProtectionLevel.NotAvailable, report.ProtectionLevel);
         Assert.True(report.Database.IsAvailable);
         Assert.Equal(0, report.Database.PendingMigrations);
-        Assert.Null(report.SignaturesVersion);
+        Assert.NotNull(report.SignaturesVersion);
+        Assert.NotNull(report.DetectionContent);
+        Assert.True(report.DetectionContent!.SignatureCount > 0);
+        Assert.Null(report.ActiveScan);
         Assert.Null(report.LastScan);
         Assert.Equal(0, report.ThreatsDetectedTotal);
         Assert.Contains(report.RecentActivity, a => a.EventType == NotificationTypes.AgentStarted);
@@ -52,8 +55,18 @@ public class AgentHostTests
         Assert.Equal(ModuleStatus.Healthy, byId["data.sqlite"].Status);
         Assert.Equal(ModuleStatus.Healthy, byId["agent.communication"].Status);
 
-        // Aucun moteur ni aucune protection n'est présenté comme opérationnel en V1.0.
-        foreach (var id in new[] { "detection.signatures", "detection.yara", "detection.heuristics", "protection.realtime", "protection.ransomware", "scanner.core" })
+        // V2.0 : moteurs et scanner à la demande réellement opérationnels.
+        foreach (var id in new[] { "detection.core", "detection.sha256", "detection.signatures", "detection.heuristics", "detection.scoring", "scanner.core", "scanner.filesystem", "scanner.scheduler", "protection.quarantine" })
+        {
+            Assert.True(byId[id].Status == ModuleStatus.Healthy, $"{id} : {byId[id].Message}");
+            Assert.Null(byId[id].PlannedRelease);
+        }
+
+        // YARA : opérationnel seulement là où libyara est livrée (Windows x64), sinon indisponible et dit comme tel.
+        Assert.Equal(OperatingSystem.IsWindows() ? ModuleStatus.Healthy : ModuleStatus.Unavailable, byId["detection.yara"].Status);
+
+        // Aucune protection permanente n'est présentée comme opérationnelle avant sa version.
+        foreach (var id in new[] { "protection.realtime", "protection.ransomware", "protection.removable", "platform.amsi", "updates.core" })
         {
             Assert.Equal(ModuleStatus.Unavailable, byId[id].Status);
             Assert.NotNull(byId[id].PlannedRelease);
@@ -105,10 +118,6 @@ public class AgentHostTests
     {
         await using var agent = await TestAgentHost.StartAsync(identity: TestAgentHost.Administrator);
         await using var client = await agent.ConnectAsync();
-
-        var scan = await client.SendRawAsync(Operations.ScanStart, new ScanRequest(ScanType.Quick), CancellationToken.None);
-        Assert.False(scan.Success);
-        Assert.Equal(ErrorCodes.FeatureNotAvailable, scan.ErrorCode);
 
         var updates = await client.SendRawAsync(Operations.UpdatesCheck, null, CancellationToken.None);
         Assert.Equal(ErrorCodes.FeatureNotAvailable, updates.ErrorCode);

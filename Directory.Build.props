@@ -16,10 +16,10 @@
     <Company>UPLINE DIGITAL</Company>
     <Product>UPLINE SECURITY</Product>
     <Copyright>© 2026 UPLINE DIGITAL. Tous droits réservés.</Copyright>
-    <Version>1.0.0</Version>
-    <AssemblyVersion>1.0.0.0</AssemblyVersion>
-    <FileVersion>1.0.0.0</FileVersion>
-    <InformationalVersion>1.0.0-foundation</InformationalVersion>
+    <Version>2.0.0</Version>
+    <AssemblyVersion>2.0.0.0</AssemblyVersion>
+    <FileVersion>2.0.0.0</FileVersion>
+    <InformationalVersion>2.0.0-antivirus-engine</InformationalVersion>
     <NeutralLanguage>en</NeutralLanguage>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>

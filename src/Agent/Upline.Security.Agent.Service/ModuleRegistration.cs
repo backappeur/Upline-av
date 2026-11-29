@@ -3,7 +3,19 @@ using Upline.Security.Agent.Core.Runtime;
 using Upline.Security.Common;
 using Upline.Security.Contracts.Modules;
 using Upline.Security.Contracts.Platform;
+using Upline.Security.Contracts.Quarantine;
+using Upline.Security.Contracts.Scanning;
+using Upline.Security.Detection.Contracts;
+using Upline.Security.Detection.Core;
+using Upline.Security.Detection.Heuristics;
+using Upline.Security.Detection.Scoring;
+using Upline.Security.Detection.Signatures;
+using Upline.Security.Detection.Yara;
 using Upline.Security.Platform.Windows;
+using Upline.Security.Protection.Quarantine;
+using Upline.Security.Scanner.Core;
+using Upline.Security.Scanner.FileSystem;
+using Upline.Security.Scanner.Scheduler;
 
 namespace Upline.Security.Agent.Service;
 
@@ -15,27 +27,79 @@ public static class ModuleRegistration
         services.AddSingleton<IPlatformInfoProvider, WindowsPlatformInfoProvider>();
         services.AddSingleton<IDataDirectoryProvisioner, WindowsDataDirectoryProvisioner>();
 
-        // Module réel.
+        // Modules réels.
         services.AddSingleton<ISecurityModule, PlatformWindowsModule>();
+        services.AddUplineAntivirusEngine();
 
-        // Modules déclarés, non implémentés en V1.0 : ils se déclarent "Unavailable".
-        services.AddSingleton<ISecurityModule, Detection.Core.DetectionCoreModule>();
-        services.AddSingleton<ISecurityModule, Detection.Signatures.SignatureEngineModule>();
-        services.AddSingleton<ISecurityModule, Detection.Yara.YaraEngineModule>();
-        services.AddSingleton<ISecurityModule, Detection.Heuristics.HeuristicEngineModule>();
-        services.AddSingleton<ISecurityModule, Detection.Scoring.DetectionScoringModule>();
-        services.AddSingleton<ISecurityModule, Scanner.Core.ScannerModule>();
-        services.AddSingleton<ISecurityModule, Scanner.FileSystem.FileSystemEnumeratorModule>();
-        services.AddSingleton<ISecurityModule, Scanner.Scheduler.ScanSchedulerModule>();
+        // Modules déclarés, non implémentés à ce stade : ils se déclarent "Unavailable".
         services.AddSingleton<ISecurityModule, Protection.Realtime.RealtimeProtectionModule>();
         services.AddSingleton<ISecurityModule, Protection.Ransomware.RansomwareShieldModule>();
-        services.AddSingleton<ISecurityModule, Protection.Quarantine.QuarantineModule>();
+        services.AddSingleton<ISecurityModule, Protection.Realtime.RemovableDriveProtectionModule>();
         services.AddSingleton<ISecurityModule, Platform.Events.PlatformEventsModule>();
         services.AddSingleton<ISecurityModule, Platform.AMSI.AmsiModule>();
         services.AddSingleton<ISecurityModule, Platform.SecurityCenter.SecurityCenterModule>();
         services.AddSingleton<ISecurityModule, Updates.Core.UpdateManagerModule>();
         services.AddSingleton<ISecurityModule, Updates.Verification.UpdateVerificationModule>();
         return services;
+    }
+
+    /// <summary>
+    /// Moteur antivirus V2.0 : contenus signés, moteurs de détection, corrélation, scanner,
+    /// quarantaine chiffrée et planificateur. Chaque composant est enregistré une seule fois et
+    /// exposé à la fois par son interface métier et comme <see cref="ISecurityModule"/>.
+    /// </summary>
+    public static IServiceCollection AddUplineAntivirusEngine(this IServiceCollection services)
+    {
+        services.AddSingleton(sp => sp.GetRequiredService<Configuration.AgentOptions>().ResolvePaths());
+        services.AddSingleton(sp => new DetectionPaths(sp.GetRequiredService<UplinePaths>().Signatures));
+        services.AddSingleton(sp =>
+        {
+            var paths = sp.GetRequiredService<UplinePaths>();
+            return new QuarantinePaths(paths.Quarantine, Path.Combine(paths.Config, "quarantine.key"));
+        });
+        services.AddSingleton(sp =>
+        {
+            // Le scanner ne doit jamais analyser (ni mettre en quarantaine) ses propres données.
+            var paths = sp.GetRequiredService<UplinePaths>();
+            return new ScanEnvironment([paths.Root, paths.Quarantine]);
+        });
+
+        services.AddSingleton<SignatureStore>();
+        services.AddSingleton<IKnownGoodProvider>(sp => sp.GetRequiredService<SignatureStore>());
+        AddEngine<HashSignatureEngine>(services);
+        AddEngine<PatternSignatureEngine>(services);
+        AddEngine<YaraEngine>(services);
+        AddEngine<HeuristicEngine>(services);
+
+        services.AddSingleton<DetectionScorer>();
+        services.AddSingleton<IDetectionScorer>(sp => sp.GetRequiredService<DetectionScorer>());
+        services.AddSingleton<ISecurityModule>(sp => sp.GetRequiredService<DetectionScorer>());
+
+        services.AddSingleton<DetectionPipeline>();
+        services.AddSingleton<IFileAnalyzer>(sp => sp.GetRequiredService<DetectionPipeline>());
+        services.AddSingleton<IDetectionContentProvider>(sp => sp.GetRequiredService<DetectionPipeline>());
+        services.AddSingleton<ISecurityModule>(sp => sp.GetRequiredService<DetectionPipeline>());
+
+        services.AddSingleton<QuarantineService>();
+        services.AddSingleton<IQuarantineService>(sp => sp.GetRequiredService<QuarantineService>());
+        services.AddSingleton<ISecurityModule>(sp => sp.GetRequiredService<QuarantineService>());
+
+        services.AddSingleton<ScanService>();
+        services.AddSingleton<IScanService>(sp => sp.GetRequiredService<ScanService>());
+        services.AddSingleton<ISecurityModule>(sp => sp.GetRequiredService<ScanService>());
+        services.AddSingleton<ISecurityModule, FileSystemEnumeratorModule>();
+
+        services.AddSingleton<ScanScheduler>();
+        services.AddSingleton<ISecurityModule>(sp => sp.GetRequiredService<ScanScheduler>());
+        return services;
+    }
+
+    private static void AddEngine<T>(IServiceCollection services)
+        where T : class, IDetectionEngine, ISecurityModule
+    {
+        services.AddSingleton<T>();
+        services.AddSingleton<IDetectionEngine>(sp => sp.GetRequiredService<T>());
+        services.AddSingleton<ISecurityModule>(sp => sp.GetRequiredService<T>());
     }
 }
 

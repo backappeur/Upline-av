@@ -143,6 +143,7 @@ public sealed class UplineDbContext(DbContextOptions<UplineDbContext> options) :
             e.ToTable("ScanJobs", t =>
             {
                 t.HasCheckConstraint("CK_ScanJobs_Counters", "\"FilesScanned\" >= 0 AND \"ThreatsFound\" >= 0 AND \"ErrorsCount\" >= 0");
+                t.HasCheckConstraint("CK_ScanJobs_V2Counters", "\"SuspiciousFound\" >= 0 AND \"BytesScanned\" >= 0");
             });
             e.Property(x => x.RequestedBy).HasMaxLength(NameLength).IsRequired();
             e.HasIndex(x => x.CreatedAt);
@@ -166,6 +167,7 @@ public sealed class UplineDbContext(DbContextOptions<UplineDbContext> options) :
             });
             e.Property(x => x.EnginesUsed).HasMaxLength(MessageLength).IsRequired();
             e.Property(x => x.Notes).HasMaxLength(MessageLength);
+            e.Property(x => x.SignaturesVersion).HasMaxLength(NameLength);
             e.HasIndex(x => x.ScanJobId).IsUnique();
         });
 
@@ -179,6 +181,7 @@ public sealed class UplineDbContext(DbContextOptions<UplineDbContext> options) :
             e.Property(x => x.FilePath).HasMaxLength(PathLength).IsRequired();
             Sha256Column(e.Property(x => x.Sha256));
             e.Property(x => x.ErrorMessage).HasMaxLength(MessageLength);
+            e.Property(x => x.Reasons).HasMaxLength(MessageLength);
             e.HasIndex(x => x.ScanJobId);
             e.HasIndex(x => x.Sha256);
             e.HasMany(x => x.EngineResults).WithOne(x => x.ScannedFile).HasForeignKey(x => x.ScannedFileId).OnDelete(DeleteBehavior.Cascade);

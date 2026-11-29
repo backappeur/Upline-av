@@ -1,9 +1,19 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <RootNamespace>Upline.Security.Detection.Yara</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Upline.Security.Detection.Contracts/Upline.Security.Detection.Contracts.csproj" />
     <ProjectReference Include="../../Shared/Upline.Security.Contracts/Upline.Security.Contracts.csproj" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Content/upline-core.yar" LogicalName="upline-core.yar" />
+    <EmbeddedResource Include="Content/upline-core.yar.sig" LogicalName="upline-core.yar.sig" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- libyara 4.1.1 (voir third_party/libyara/README.md), copiée à côté des binaires qui référencent ce moteur. -->
+    <None Include="../../../third_party/libyara/4.1.1/win-x64/libyara.dll" Link="libyara.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
 </Project>

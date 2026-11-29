@@ -1,0 +1,6 @@
+# Contenus de détection signés : octets exacts obligatoires (aucune conversion de fin de ligne),
+# sinon la signature ECDSA ne correspond plus et le contenu est refusé.
+*.sigdb.json  binary
+*.yar         binary
+*.sig         binary
+third_party/** binary

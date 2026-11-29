@@ -13,7 +13,8 @@ namespace Upline.Security.Desktop;
 /// <summary>
 /// Point d'entrée de l'interface. Arguments :
 ///   --lang fr|en              force la langue ;
-///   --capture-screenshots DIR  mode outil : capture chaque page en PNG puis quitte (documentation/CI).
+///   --capture-screenshots DIR  mode outil : capture chaque page en PNG puis quitte (documentation/CI) ;
+///   --demo-scan DIR            avec le mode capture : analyse réellement DIR et capture les résultats.
 /// Variable UPLINE_ALLOW_CONSOLE_AGENT=1 : accepte un agent lancé en console (développement uniquement).
 /// </summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1001", Justification = "Ressources libérées dans OnExit, fin de vie de l'application.")]
@@ -53,7 +54,8 @@ public partial class App : Application
 
         if (captureDir is not null)
         {
-            _ = new ScreenshotCapture(window, shell, _connection, Path.GetFullPath(captureDir)).RunAsync();
+            var demo = GetArg(args, "--demo-scan");
+            _ = new ScreenshotCapture(window, shell, _connection, Path.GetFullPath(captureDir), demo is null ? null : Path.GetFullPath(demo)).RunAsync();
         }
     }
 

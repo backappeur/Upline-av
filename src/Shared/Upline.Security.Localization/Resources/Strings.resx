@@ -23,9 +23,11 @@
   <data name="Category_Protection" xml:space="preserve"><value>Protection</value></data>
   <data name="Category_Scanning" xml:space="preserve"><value>Scanning</value></data>
   <data name="Category_Updates" xml:space="preserve"><value>Updates</value></data>
+  <data name="Common_Cancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="Common_Never" xml:space="preserve"><value>Never</value></data>
   <data name="Common_None" xml:space="preserve"><value>None</value></data>
   <data name="Common_Refresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="Common_Save" xml:space="preserve"><value>Save</value></data>
   <data name="ComponentDesc_Amsi" xml:space="preserve"><value>Inspects PowerShell, VBScript and macros through the Windows AMSI interface.</value></data>
   <data name="ComponentDesc_RansomwareShield" xml:space="preserve"><value>Detects mass changes and abnormal behavior on your documents.</value></data>
   <data name="ComponentDesc_RealtimeFileMonitoring" xml:space="preserve"><value>Scans created or modified files using supported Windows mechanisms.</value></data>
@@ -40,28 +42,31 @@
   <data name="Connection_ConnectingDetail" xml:space="preserve"><value>Local Named Pipe</value></data>
   <data name="Connection_Disconnected" xml:space="preserve"><value>Service unreachable</value></data>
   <data name="Connection_DisconnectedDetail" xml:space="preserve"><value>Retrying automatically</value></data>
+  <data name="Dashboard_ActiveScan" xml:space="preserve"><value>{0} running · {1:N0} files</value></data>
   <data name="Dashboard_CheckedAt" xml:space="preserve"><value>Checked at {0}</value></data>
   <data name="Dashboard_ComponentsTitle" xml:space="preserve"><value>Component health</value></data>
   <data name="Dashboard_Engines" xml:space="preserve"><value>Detection engines</value></data>
-  <data name="Dashboard_EnginesDetail" xml:space="preserve"><value>operational · engine planned for V2.0</value></data>
+  <data name="Dashboard_EnginesDetail" xml:space="preserve"><value>detection engines operational</value></data>
+  <data name="Dashboard_EnginesDetailPartial" xml:space="preserve"><value>unavailable: {0}</value></data>
   <data name="Dashboard_LastScan" xml:space="preserve"><value>Last scan</value></data>
+  <data name="Dashboard_LastScanDetail" xml:space="preserve"><value>{0} · {1:N0} files · {2} threat(s)</value></data>
   <data name="Dashboard_ModulesSummary" xml:space="preserve"><value>{0} of {1} operational · {2} planned for a later release</value></data>
-  <data name="Dashboard_NoScanEngine" xml:space="preserve"><value>Scanner planned for V2.0</value></data>
+  <data name="Dashboard_NoScanYet" xml:space="preserve"><value>No scan performed yet</value></data>
   <data name="Dashboard_ProtectionActive" xml:space="preserve"><value>Your device is protected</value></data>
   <data name="Dashboard_ProtectionActiveDesc" xml:space="preserve"><value>All protection components are operational.</value></data>
   <data name="Dashboard_ProtectionLabel" xml:space="preserve"><value>PROTECTION STATUS</value></data>
-  <data name="Dashboard_ProtectionNotAvailable" xml:space="preserve"><value>Antivirus protection not active yet</value></data>
-  <data name="Dashboard_ProtectionNotAvailableDesc" xml:space="preserve"><value>This Foundation release installs the service, the database and the interface. The detection engine (V2.0) and real-time protection (V3.0) are not available yet: no file is scanned. Keep Microsoft Defender turned on.</value></data>
+  <data name="Dashboard_ProtectionNotAvailable" xml:space="preserve"><value>On-demand scanning active</value></data>
+  <data name="Dashboard_ProtectionNotAvailableDesc" xml:space="preserve"><value>The antivirus engine scans your files on demand and on schedule. Permanent real-time protection (V3.0) is not available yet: keep Microsoft Defender enabled.</value></data>
   <data name="Dashboard_ProtectionPartial" xml:space="preserve"><value>Partial protection</value></data>
   <data name="Dashboard_ProtectionPartialDesc" xml:space="preserve"><value>Some protection components are operational, others are not. See the Protection page.</value></data>
-  <data name="Dashboard_QuickScanPlanned" xml:space="preserve"><value>Quick scan · V2.0</value></data>
-  <data name="Dashboard_QuickScanTooltip" xml:space="preserve"><value>Antivirus scanning will be available with the detection engine (V2.0).</value></data>
+  <data name="Dashboard_QuickScan" xml:space="preserve"><value>Quick scan</value></data>
   <data name="Dashboard_RecentActivity" xml:space="preserve"><value>Recent activity</value></data>
   <data name="Dashboard_ServiceLabel" xml:space="preserve"><value>WINDOWS SERVICE</value></data>
   <data name="Dashboard_ServiceRunning" xml:space="preserve"><value>Running</value></data>
   <data name="Dashboard_SessionAdmin" xml:space="preserve"><value>Session: {0} (administrator)</value></data>
   <data name="Dashboard_SessionStandard" xml:space="preserve"><value>Session: {0} (standard)</value></data>
   <data name="Dashboard_Signatures" xml:space="preserve"><value>Signatures</value></data>
+  <data name="Dashboard_SignaturesCount" xml:space="preserve"><value>{0} signature(s) · {1} YARA rule(s)</value></data>
   <data name="Dashboard_SignaturesDetail" xml:space="preserve"><value>No database installed</value></data>
   <data name="Dashboard_Subtitle" xml:space="preserve"><value>Live state of this device and of UPLINE SECURITY components, reported by the Windows service.</value></data>
   <data name="Dashboard_SystemTitle" xml:space="preserve"><value>System</value></data>
@@ -80,7 +85,11 @@
   <data name="Event_AgentStopped" xml:space="preserve"><value>Service stopped</value></data>
   <data name="Event_EngineHealthChanged" xml:space="preserve"><value>Module status changed</value></data>
   <data name="Event_ProtectionStateChanged" xml:space="preserve"><value>Protection state changed</value></data>
+  <data name="Event_ScanCompleted" xml:space="preserve"><value>Scan completed</value></data>
+  <data name="Event_ScanStarted" xml:space="preserve"><value>Scan started</value></data>
   <data name="Event_ServiceError" xml:space="preserve"><value>Service error</value></data>
+  <data name="Event_SuspiciousFile" xml:space="preserve"><value>Suspicious file</value></data>
+  <data name="Event_ThreatDetected" xml:space="preserve"><value>Threat detected</value></data>
   <data name="History_AllCategories" xml:space="preserve"><value>All categories</value></data>
   <data name="History_Empty" xml:space="preserve"><value>No event matches these criteria.</value></data>
   <data name="History_PageOf" xml:space="preserve"><value>Page {0} of {1} · {2} event(s)</value></data>
@@ -117,6 +126,7 @@
   <data name="Module_detection.core" xml:space="preserve"><value>Core detection engine</value></data>
   <data name="Module_detection.heuristics" xml:space="preserve"><value>Heuristic engine</value></data>
   <data name="Module_detection.scoring" xml:space="preserve"><value>Detection scoring</value></data>
+  <data name="Module_detection.sha256" xml:space="preserve"><value>SHA-256 engine</value></data>
   <data name="Module_detection.signatures" xml:space="preserve"><value>Signature engine</value></data>
   <data name="Module_detection.yara" xml:space="preserve"><value>YARA engine</value></data>
   <data name="Module_platform.amsi" xml:space="preserve"><value>AMSI integration</value></data>
@@ -126,6 +136,7 @@
   <data name="Module_protection.quarantine" xml:space="preserve"><value>Quarantine</value></data>
   <data name="Module_protection.ransomware" xml:space="preserve"><value>Ransomware shield</value></data>
   <data name="Module_protection.realtime" xml:space="preserve"><value>Real-time protection</value></data>
+  <data name="Module_protection.removable" xml:space="preserve"><value>Removable drive auto-scan</value></data>
   <data name="Module_scanner.core" xml:space="preserve"><value>Antivirus scanner</value></data>
   <data name="Module_scanner.filesystem" xml:space="preserve"><value>File system enumeration</value></data>
   <data name="Module_scanner.scheduler" xml:space="preserve"><value>Scan scheduler</value></data>
@@ -162,10 +173,22 @@
   <data name="QuarantineStatus_Failed" xml:space="preserve"><value>Failed</value></data>
   <data name="QuarantineStatus_Isolated" xml:space="preserve"><value>Isolated</value></data>
   <data name="QuarantineStatus_Restored" xml:space="preserve"><value>Restored</value></data>
+  <data name="Quarantine_AdminNotice" xml:space="preserve"><value>Restoring and permanent deletion are restricted to administrators. Run the interface as administrator to manage the quarantine.</value></data>
+  <data name="Quarantine_AdminRequired" xml:space="preserve"><value>Administrators only.</value></data>
+  <data name="Quarantine_Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Quarantine_DeleteMessage" xml:space="preserve"><value>The encrypted copy of "{0}" will be erased. This cannot be undone.</value></data>
+  <data name="Quarantine_DeleteTitle" xml:space="preserve"><value>Delete permanently?</value></data>
   <data name="Quarantine_EmptyCaption" xml:space="preserve"><value>No file has been isolated on this device.</value></data>
   <data name="Quarantine_EmptyTitle" xml:space="preserve"><value>Quarantine is empty</value></data>
   <data name="Quarantine_ListTitle" xml:space="preserve"><value>Quarantined items</value></data>
-  <data name="Quarantine_Notice" xml:space="preserve"><value>Isolation, controlled restore and deletion arrive in V2.0 with the detection engine.</value></data>
+  <data name="Quarantine_Notice" xml:space="preserve"><value>Isolated files are encrypted (AES-256-GCM) and cannot run. Restoring rescans the file first and never overwrites an existing file.</value></data>
+  <data name="Quarantine_Restore" xml:space="preserve"><value>Restore</value></data>
+  <data name="Quarantine_RestoreAnyway" xml:space="preserve"><value>Restore anyway</value></data>
+  <data name="Quarantine_RestoreMessage" xml:space="preserve"><value>"{0}" will be scanned again, then put back in its original location: {1}</value></data>
+  <data name="Quarantine_RestoreTitle" xml:space="preserve"><value>Restore this file?</value></data>
+  <data name="Quarantine_RestoredTo" xml:space="preserve"><value>File restored: {0}</value></data>
+  <data name="Quarantine_StillDetectedMessage" xml:space="preserve"><value>The new scan still detects "{0}". Restoring it may expose this computer. Only continue if you are sure it is a false positive.</value></data>
+  <data name="Quarantine_StillDetectedTitle" xml:space="preserve"><value>This file is still detected</value></data>
   <data name="Quarantine_Subtitle" xml:space="preserve"><value>Files isolated by the service. The interface never accesses quarantined files directly.</value></data>
   <data name="Ransomware_Alerts" xml:space="preserve"><value>Immediate alerts</value></data>
   <data name="Ransomware_Alerts_Desc" xml:space="preserve"><value>Notification and event history.</value></data>
@@ -176,29 +199,108 @@
   <data name="Ransomware_MassChanges_Desc" xml:space="preserve"><value>Detects serial encryption or renaming.</value></data>
   <data name="Ransomware_Policies" xml:space="preserve"><value>Configurable policies</value></data>
   <data name="Ransomware_Policies_Desc" xml:space="preserve"><value>Protected folders and trusted applications.</value></data>
-  <data name="Reports_Description" xml:space="preserve"><value>Scan reports and exportable history, built only from verifiable data.</value></data>
-  <data name="Reports_Export" xml:space="preserve"><value>CSV and PDF export</value></data>
-  <data name="Reports_Export_Desc" xml:space="preserve"><value>For archiving or audit.</value></data>
-  <data name="Reports_Scans" xml:space="preserve"><value>Scan reports</value></data>
-  <data name="Reports_Scans_Desc" xml:space="preserve"><value>Details of each scan: files, errors, duration.</value></data>
-  <data name="Reports_Threats" xml:space="preserve"><value>Threat history</value></data>
-  <data name="Reports_Threats_Desc" xml:space="preserve"><value>Detections, actions and engine verdicts.</value></data>
+  <data name="Reports_Action" xml:space="preserve"><value>Action</value></data>
+  <data name="Reports_Description" xml:space="preserve"><value>Exportable scan reports and history, built only from verifiable data.</value></data>
+  <data name="Reports_DetailTitle" xml:space="preserve"><value>{0} — {1}</value></data>
+  <data name="Reports_Duration" xml:space="preserve"><value>Duration</value></data>
+  <data name="Reports_EmptyCaption" xml:space="preserve"><value>Start a scan from the Scan page: its report will appear here.</value></data>
+  <data name="Reports_EmptyTitle" xml:space="preserve"><value>No scans yet</value></data>
+  <data name="Reports_Engines" xml:space="preserve"><value>Engines used</value></data>
+  <data name="Reports_Export" xml:space="preserve"><value>Export (HTML)</value></data>
+  <data name="Reports_ExportTitle" xml:space="preserve"><value>Export report</value></data>
+  <data name="Reports_Exported" xml:space="preserve"><value>Report exported: {0}</value></data>
+  <data name="Reports_File" xml:space="preserve"><value>File</value></data>
+  <data name="Reports_Files" xml:space="preserve"><value>Files scanned</value></data>
+  <data name="Reports_FilesShort" xml:space="preserve"><value>files</value></data>
+  <data name="Reports_FilesValue" xml:space="preserve"><value>{0:N0} ({1})</value></data>
+  <data name="Reports_FindingsCount" xml:space="preserve"><value>{0} reported file(s), with the reason for each verdict.</value></data>
+  <data name="Reports_FindingsTitle" xml:space="preserve"><value>Reported files</value></data>
+  <data name="Reports_GeneratedAt" xml:space="preserve"><value>Report generated on {0}</value></data>
+  <data name="Reports_HistoryTitle" xml:space="preserve"><value>Scan history</value></data>
+  <data name="Reports_NoFindings" xml:space="preserve"><value>Nothing to report: every scanned file is clean.</value></data>
+  <data name="Reports_Reasons" xml:space="preserve"><value>Reasons</value></data>
+  <data name="Reports_RequestedBy" xml:space="preserve"><value>Requested by</value></data>
+  <data name="Reports_Results" xml:space="preserve"><value>Results</value></data>
+  <data name="Reports_ResultsValue" xml:space="preserve"><value>{0} threat(s) · {1} suspicious · {2} not scanned</value></data>
+  <data name="Reports_Signatures" xml:space="preserve"><value>Signature database</value></data>
+  <data name="Reports_Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Reports_Subtitle" xml:space="preserve"><value>Scan history and detailed reports, built only from data recorded by the service.</value></data>
+  <data name="Reports_Targets" xml:space="preserve"><value>Targets</value></data>
+  <data name="Reports_ThreatsShort" xml:space="preserve"><value>threat(s)</value></data>
+  <data name="Reports_Verdict" xml:space="preserve"><value>Verdict</value></data>
+  <data name="ScanOrigin_Manual" xml:space="preserve"><value>Manual</value></data>
+  <data name="ScanOrigin_Realtime" xml:space="preserve"><value>Real-time</value></data>
+  <data name="ScanOrigin_Scheduled" xml:space="preserve"><value>Scheduled</value></data>
+  <data name="ScanStatus_Cancelled" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="ScanStatus_Completed" xml:space="preserve"><value>Completed</value></data>
+  <data name="ScanStatus_CompletedWithWarnings" xml:space="preserve"><value>With warnings</value></data>
+  <data name="ScanStatus_Failed" xml:space="preserve"><value>Failed</value></data>
+  <data name="ScanStatus_Pending" xml:space="preserve"><value>Pending</value></data>
+  <data name="ScanStatus_Queued" xml:space="preserve"><value>Queued</value></data>
+  <data name="ScanStatus_Running" xml:space="preserve"><value>Running</value></data>
   <data name="ScanType_Custom" xml:space="preserve"><value>Custom scan</value></data>
   <data name="ScanType_Full" xml:space="preserve"><value>Full scan</value></data>
   <data name="ScanType_Quick" xml:space="preserve"><value>Quick scan</value></data>
   <data name="ScanType_RemovableDrive" xml:space="preserve"><value>Removable drive</value></data>
   <data name="ScanType_SingleFile" xml:space="preserve"><value>Single file scan</value></data>
+  <data name="Scan_Cancel" xml:space="preserve"><value>Cancel scan</value></data>
+  <data name="Scan_Cancelled" xml:space="preserve"><value>Scan cancelled</value></data>
+  <data name="Scan_CancelledDetail" xml:space="preserve"><value>Files already scanned remain in the report. The rest was not checked.</value></data>
+  <data name="Scan_ChooseTitle" xml:space="preserve"><value>Start a scan</value></data>
   <data name="Scan_Custom" xml:space="preserve"><value>Custom scan</value></data>
   <data name="Scan_Custom_Desc" xml:space="preserve"><value>Chosen folders and files, honoring exclusions.</value></data>
-  <data name="Scan_Description" xml:space="preserve"><value>On-demand scans run by the service, with live progress, cancellation and reports.</value></data>
+  <data name="Scan_Description" xml:space="preserve"><value>On-demand scans run by the UPLINE SECURITY service: signatures, SHA-256 hashes, YARA rules and heuristics. Live progress, cancellation and a detailed report.</value></data>
+  <data name="Scan_DoneClean" xml:space="preserve"><value>No threats found</value></data>
+  <data name="Scan_DoneCleanDetail" xml:space="preserve"><value>Every scanned file was checked by the required engines.</value></data>
+  <data name="Scan_DoneSuspicious" xml:space="preserve"><value>{0} suspicious file(s)</value></data>
+  <data name="Scan_DoneSuspiciousDetail" xml:space="preserve"><value>These are indicators, not proof: no suspicious file was changed. Review them in the report.</value></data>
+  <data name="Scan_DoneThreats" xml:space="preserve"><value>{0} threat(s) detected</value></data>
+  <data name="Scan_DoneThreatsDetail" xml:space="preserve"><value>Confirmed threats were handled according to your settings (automatic quarantine). See the threat center.</value></data>
+  <data name="Scan_DoneWarnings" xml:space="preserve"><value>Scan completed with warnings</value></data>
+  <data name="Scan_DoneWarningsDetail" xml:space="preserve"><value>No threat found, but {0} item(s) could not be scanned: they are not considered clean.</value></data>
+  <data name="Scan_Elapsed" xml:space="preserve"><value>Elapsed</value></data>
+  <data name="Scan_EnginesInfo" xml:space="preserve"><value>{0} of {1} engine(s) operational · signatures {2} · YARA rules {3}</value></data>
+  <data name="Scan_EnginesInfoShort" xml:space="preserve"><value>{0} of {1} engine(s) operational</value></data>
+  <data name="Scan_Errors" xml:space="preserve"><value>Not scanned</value></data>
+  <data name="Scan_Failed" xml:space="preserve"><value>The scan failed</value></data>
+  <data name="Scan_FailedDetail" xml:space="preserve"><value>See the report and the activity log for the cause.</value></data>
+  <data name="Scan_Files" xml:space="preserve"><value>Files</value></data>
   <data name="Scan_Full" xml:space="preserve"><value>Full scan</value></data>
   <data name="Scan_Full_Desc" xml:space="preserve"><value>All local drives, with CPU and memory limits.</value></data>
+  <data name="Scan_Notice" xml:space="preserve"><value>On-demand scanning only: permanent real-time protection arrives in V3.0. Keep Microsoft Defender enabled. A file is reported clean only when the required engines completed; heuristic suspicions never trigger automatic actions.</value></data>
+  <data name="Scan_PickFileTitle" xml:space="preserve"><value>Choose the file to scan</value></data>
+  <data name="Scan_PickFolderTitle" xml:space="preserve"><value>Choose folders to scan</value></data>
+  <data name="Scan_Preparing" xml:space="preserve"><value>Preparing {0}…</value></data>
+  <data name="Scan_PreparingDetail" xml:space="preserve"><value>Reading settings and exclusions.</value></data>
   <data name="Scan_Quick" xml:space="preserve"><value>Quick scan</value></data>
   <data name="Scan_Quick_Desc" xml:space="preserve"><value>Most exposed locations: startup, memory, system and user folders.</value></data>
   <data name="Scan_Removable" xml:space="preserve"><value>Removable drives</value></data>
-  <data name="Scan_Removable_Desc" xml:space="preserve"><value>USB keys and external drives.</value></data>
+  <data name="Scan_RemovableFound" xml:space="preserve"><value>Drives found: {0}</value></data>
+  <data name="Scan_RemovableNone" xml:space="preserve"><value>No removable drive connected.</value></data>
+  <data name="Scan_Removable_Desc" xml:space="preserve"><value>Connected USB keys and external drives.</value></data>
+  <data name="Scan_Running" xml:space="preserve"><value>{0} in progress</value></data>
+  <data name="Scan_RunningDetail" xml:space="preserve"><value>The service scans files at low priority. You can keep using your computer.</value></data>
   <data name="Scan_SingleFile" xml:space="preserve"><value>Single file scan</value></data>
   <data name="Scan_SingleFile_Desc" xml:space="preserve"><value>Targeted check of one file with each engine's verdict.</value></data>
+  <data name="Scan_Suspicious" xml:space="preserve"><value>Suspicious</value></data>
+  <data name="Scan_Threats" xml:space="preserve"><value>Threats</value></data>
+  <data name="Scan_ViewReport" xml:space="preserve"><value>View report</value></data>
+  <data name="Scan_ViewThreats" xml:space="preserve"><value>Threat center</value></data>
+  <data name="Scan_Volume" xml:space="preserve"><value>Volume</value></data>
+  <data name="Schedule_AdminRequired" xml:space="preserve"><value>Only an administrator can change the schedule.</value></data>
+  <data name="Schedule_Daily" xml:space="preserve"><value>Every day</value></data>
+  <data name="Schedule_Day" xml:space="preserve"><value>Day</value></data>
+  <data name="Schedule_Desc" xml:space="preserve"><value>Run by the service at this computer's local time, even with the interface closed. Postponed if a scan is already running.</value></data>
+  <data name="Schedule_Enabled" xml:space="preserve"><value>Enabled</value></data>
+  <data name="Schedule_Frequency" xml:space="preserve"><value>Frequency</value></data>
+  <data name="Schedule_Last" xml:space="preserve"><value>Last:</value></data>
+  <data name="Schedule_Next" xml:space="preserve"><value>Next run:</value></data>
+  <data name="Schedule_NotPlanned" xml:space="preserve"><value>disabled</value></data>
+  <data name="Schedule_Saved" xml:space="preserve"><value>Schedule saved.</value></data>
+  <data name="Schedule_ScanType" xml:space="preserve"><value>Scan type</value></data>
+  <data name="Schedule_Time" xml:space="preserve"><value>Time (HH:mm)</value></data>
+  <data name="Schedule_Title" xml:space="preserve"><value>Scheduled scan</value></data>
+  <data name="Schedule_Weekly" xml:space="preserve"><value>Every week</value></data>
   <data name="Settings_ConnectionState" xml:space="preserve"><value>State</value></data>
   <data name="Settings_ConnectionTitle" xml:space="preserve"><value>Service connection</value></data>
   <data name="Settings_Language" xml:space="preserve"><value>Interface language</value></data>
@@ -212,6 +314,11 @@
   <data name="Settings_SecurityTitle" xml:space="preserve"><value>Interface / service separation</value></data>
   <data name="Settings_Subtitle" xml:space="preserve"><value>Interface preferences and service connection details.</value></data>
   <data name="Settings_User" xml:space="preserve"><value>Verified user</value></data>
+  <data name="Severity_Critical" xml:space="preserve"><value>critical</value></data>
+  <data name="Severity_High" xml:space="preserve"><value>high</value></data>
+  <data name="Severity_Low" xml:space="preserve"><value>low</value></data>
+  <data name="Severity_Medium" xml:space="preserve"><value>medium</value></data>
+  <data name="Severity_Unknown" xml:space="preserve"><value>unknown</value></data>
   <data name="System_Agent" xml:space="preserve"><value>Agent</value></data>
   <data name="System_Database" xml:space="preserve"><value>Database</value></data>
   <data name="System_DatabaseOk" xml:space="preserve"><value>SQLite operational · schema {0}</value></data>
@@ -220,11 +327,19 @@
   <data name="System_Runtime" xml:space="preserve"><value>Runtime</value></data>
   <data name="System_Type" xml:space="preserve"><value>Type</value></data>
   <data name="System_Version" xml:space="preserve"><value>Version</value></data>
-  <data name="Threats_EmptyCaption" xml:space="preserve"><value>The service has not recorded any detection on this device.</value></data>
+  <data name="ThreatAction_Deleted" xml:space="preserve"><value>Deleted</value></data>
+  <data name="ThreatAction_Ignored" xml:space="preserve"><value>Ignored</value></data>
+  <data name="ThreatAction_None" xml:space="preserve"><value>No action</value></data>
+  <data name="ThreatAction_Quarantined" xml:space="preserve"><value>Quarantined</value></data>
+  <data name="ThreatAction_Restored" xml:space="preserve"><value>Restored</value></data>
+  <data name="Threats_Confidence" xml:space="preserve"><value>confidence</value></data>
+  <data name="Threats_EmptyCaption" xml:space="preserve"><value>No detection or suspicion has been recorded on this computer.</value></data>
   <data name="Threats_EmptyTitle" xml:space="preserve"><value>No threats recorded</value></data>
-  <data name="Threats_EngineNotice" xml:space="preserve"><value>The detection engine arrives in V2.0. This list shows real database records: it stays empty until an engine scans files.</value></data>
   <data name="Threats_HistoryTitle" xml:space="preserve"><value>Recorded threats</value></data>
-  <data name="Threats_Subtitle" xml:space="preserve"><value>History of threats recorded by the service.</value></data>
+  <data name="Threats_Notice" xml:space="preserve"><value>"Threat detected": match with a confirmed signature or rule. "Suspicious": heuristic indicators only, never isolated or deleted automatically.</value></data>
+  <data name="Threats_Severity" xml:space="preserve"><value>severity</value></data>
+  <data name="Threats_Subtitle" xml:space="preserve"><value>Confirmed detections and suspicious files recorded by the service.</value></data>
+  <data name="Threats_Summary" xml:space="preserve"><value>{0} confirmed detection(s) · {1} suspicion(s)</value></data>
   <data name="Updates_Description" xml:space="preserve"><value>Authenticated updates of the agent, engines, signatures and YARA rules, with rollback on failure.</value></data>
   <data name="Updates_Engines" xml:space="preserve"><value>Engines and agent</value></data>
   <data name="Updates_Engines_Desc" xml:space="preserve"><value>Controlled installation and health check.</value></data>
@@ -234,6 +349,11 @@
   <data name="Updates_Verification_Desc" xml:space="preserve"><value>ECDSA-signed manifest, compatibility, rollback.</value></data>
   <data name="Updates_Yara" xml:space="preserve"><value>YARA rules</value></data>
   <data name="Updates_Yara_Desc" xml:space="preserve"><value>Syntax validation before activation.</value></data>
+  <data name="Verdict_Clean" xml:space="preserve"><value>Clean</value></data>
+  <data name="Verdict_Detected" xml:space="preserve"><value>Threat detected</value></data>
+  <data name="Verdict_Error" xml:space="preserve"><value>Not scanned</value></data>
+  <data name="Verdict_Inconclusive" xml:space="preserve"><value>Inconclusive</value></data>
+  <data name="Verdict_Suspicious" xml:space="preserve"><value>Suspicious</value></data>
   <data name="Window_Close" xml:space="preserve"><value>Close</value></data>
   <data name="Window_Maximize" xml:space="preserve"><value>Maximize</value></data>
   <data name="Window_Minimize" xml:space="preserve"><value>Minimize</value></data>
