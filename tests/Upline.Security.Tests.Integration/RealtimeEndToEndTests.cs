@@ -135,6 +135,7 @@ public class RealtimeEndToEndTests
         var renamed = Path.Combine(watched, "archive.com");
         File.Move(staged, renamed);
         await WaitUntilAsync(() => !File.Exists(renamed), "le fichier renommé doit être isolé");
+        await agent.Get<RealtimeProtectionService>().WaitForIdleAsync(Timeout);
 
         // Un script sain modifié pour contenir la signature est isolé à sa modification.
         var script = Path.Combine(watched, "outil.bat");
@@ -143,6 +144,7 @@ public class RealtimeEndToEndTests
         Assert.True(File.Exists(script));
         await File.WriteAllBytesAsync(script, TestSamples.Eicar);
         await WaitUntilAsync(() => !File.Exists(script), "le fichier modifié doit être isolé");
+        await agent.Get<RealtimeProtectionService>().WaitForIdleAsync(Timeout);
 
         var quarantine = await client.SendAsync<List<QuarantineItem>>(Operations.QuarantineList, null, CancellationToken.None);
         Assert.Equal(2, quarantine.Count(q => q.Status == QuarantineStatus.Isolated));
@@ -165,6 +167,9 @@ public class RealtimeEndToEndTests
 
         processes.RaiseStart(4242, program);
         await WaitUntilAsync(() => !File.Exists(program), "l'exécutable détecté doit être isolé");
+
+        // Le fichier disparaît avant la fin du traitement (base, journal) : attendre que la file soit vide.
+        await agent.Get<RealtimeProtectionService>().WaitForIdleAsync(Timeout);
 
         lock (processes.Terminated)
         {
@@ -224,6 +229,7 @@ public class RealtimeEndToEndTests
         // Réactivée : la prochaine écriture du fichier déclenche l'analyse.
         await File.WriteAllBytesAsync(eicar, TestSamples.Eicar);
         await WaitUntilAsync(() => !File.Exists(eicar), "le fichier doit être isolé après réactivation");
+        await agent.Get<RealtimeProtectionService>().WaitForIdleAsync(Timeout);
 
         await using var db = agent.CreateDbContext();
         var settings = await db.AppSettings.ToListAsync();
