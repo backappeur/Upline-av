@@ -7,7 +7,7 @@
 | Analyse antivirus | Types d'analyse prévus | Prévu V2.0 — aucun bouton actif |
 | Centre des menaces | Historique des menaces | Réelles (`threats.list`), vide tant qu'aucun moteur n'existe |
 | Quarantaine | Éléments isolés | Réelles (`quarantine.list`), vide |
-| Anti-ransomware | Fonctions prévues | Prévu V4.0 |
+| Anti-ransomware | État réel de la surveillance, incidents (processus bloqués), politique de réponse, dossiers protégés, applications de confiance | Réelles (`ransomware.get`, `ransomware.configure`) |
 | Historique d'activité | Journal de l'agent : recherche, filtre par catégorie, pagination | Réelles (`logs.query`) |
 | Rapports / Mises à jour | Fonctions prévues | Prévu V2.0 |
 | Licence | Fonctions prévues | Prévu V7.0 |

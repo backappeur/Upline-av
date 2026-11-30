@@ -1,5 +1,21 @@
 # Journal des modifications
 
+## [Non publié] — Anti-ransomware
+
+### Ajouté
+- Bouclier anti-ransomware (`Upline.Security.Protection.Ransomware`), module `protection.ransomware` réellement opérationnel : il ne se déclare sain que si la session de surveillance noyau fonctionne.
+- Dossiers protégés (par défaut : Documents, Bureau, Images, Vidéos, Musique et dossiers OneDrive de chaque profil) surveillés par une session ETW temps réel sur Microsoft-Windows-Kernel-File : écritures, renommages, suppressions et créations attribués au processus émetteur.
+- Fichiers leurres masqués dans chaque dossier protégé : les modifier, renommer ou supprimer déclenche la réponse immédiatement.
+- Détection des chiffrements massifs corrélée par processus sur 60 s : signature de format détruite ou entropie quasi maximale après écriture, extension remplacée, notes de rançon, suppressions ; seuils Tolérant / Équilibré / Strict ; un indicateur fort est toujours exigé (des suppressions seules ne déclenchent rien).
+- Réponse : gel (`NtSuspendProcess`) puis arrêt de l'arbre de processus, quarantaine chiffrée de l'exécutable (sauf interpréteurs et binaires Windows), menace dans le centre des menaces, événement de sécurité détaillé, journal d'activité, notification `RansomwareBlocked`. Mode « alerte seule » et applications de confiance.
+- Opérations IPC `ransomware.get` et `ransomware.configure` (administrateur, audité) ; paramètres `ransomware.*` dans AppSettings (aucune migration).
+- Page « Anti-ransomware » : état réel, compteurs, incidents, politique, dossiers protégés, applications de confiance.
+- Simulateur inoffensif `samples/ransomware-simulator` (refuse d'agir hors d'un dossier témoin) ; test de bout en bout Windows et démonstration réelle en CI.
+
+### Limitations connues
+- Détection comportementale en mode utilisateur : les premiers fichiers touchés avant le seuil peuvent être chiffrés. Le blocage préventif de toute écriture nécessitera un minifiltre noyau.
+- Les écritures par fichiers mappés en mémoire, attribuées au processus System, ne sont pas corrélées.
+
 ## [2.1.0-signed-updates] — 2026-11-29
 
 ### Ajouté
