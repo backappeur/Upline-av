@@ -34,7 +34,7 @@ jobs:
       - name: CI only - exclude test sample folders from the runner's Defender
         shell: pwsh
         run: |
-          $dirs = @((Join-Path ([IO.Path]::GetTempPath()) 'upline-tests'), (Join-Path $env:RUNNER_TEMP 'upline-demo'))
+          $dirs = @((Join-Path ([IO.Path]::GetTempPath()) 'upline-tests'), (Join-Path $env:RUNNER_TEMP 'upline-demo'), (Join-Path $env:RUNNER_TEMP 'upline-realtime-demo'))
           foreach ($d in $dirs) { New-Item -ItemType Directory -Force $d | Out-Null }
           try { Add-MpPreference -ExclusionPath $dirs -ErrorAction Stop; "Exclusions: $($dirs -join ', ')" }
           catch { "Defender not configurable on this runner: $($_.Exception.Message)" }
@@ -77,12 +77,18 @@ jobs:
           [IO.File]::WriteAllText((Join-Path $demo 'chargeur.ps1'), $cradle)
           'UPLINE SECURITY - fichier sain.' | Set-Content (Join-Path $demo 'lisez-moi.txt')
           Get-ChildItem $demo | Format-Table Name, Length
-          $p = Start-Process -FilePath ./artifacts/Desktop/Upline.Security.Desktop.exe -ArgumentList @('--capture-screenshots', $out, '--lang', 'fr', '--demo-update', (Resolve-Path 'samples/update-feed').Path, '--demo-scan', $demo) -PassThru
+          # Dossier de démonstration temps réel : vide au départ, l'outil de capture y dépose les fichiers
+          # une fois le dossier surveillé par le service (aucune analyse n'est lancée manuellement).
+          $realtime = Join-Path $env:RUNNER_TEMP 'upline-realtime-demo'
+          $p = Start-Process -FilePath ./artifacts/Desktop/Upline.Security.Desktop.exe -ArgumentList @('--capture-screenshots', $out, '--lang', 'fr', '--demo-update', (Resolve-Path 'samples/update-feed').Path, '--demo-scan', $demo, '--demo-realtime', $realtime) -PassThru
           if (-not $p.WaitForExit(300000)) { $p.Kill(); throw 'Capture timeout' }
           Get-Content (Join-Path $out 'capture.log')
           $count = (Get-ChildItem $out -Filter *.png).Count
           "$count screenshots"
-          if ($count -lt 28) { throw 'Missing screenshots' }
+          if ($count -lt 38) { throw 'Missing screenshots' }
+          $left = Get-ChildItem (Join-Path $realtime 'Telechargements') -Name
+          "Realtime demo folder after capture: $($left -join ', ')"
+          if ($left -contains 'facture-2026.com') { throw 'Realtime protection did not isolate the EICAR test file' }
 
       - name: Restart service (stop / start)
         shell: pwsh

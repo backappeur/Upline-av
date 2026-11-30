@@ -3,7 +3,7 @@
 | Page | Contenu | Données |
 |---|---|---|
 | Tableau de bord | État de la protection, état du service, moteurs, signatures, dernière analyse, menaces, santé des 20 composants, activité récente, système | Réelles (`health.get`) |
-| Protection | 4 composants (temps réel, anti-ransomware, AMSI, supports amovibles) avec leur état | Réelles (`protection.get`) |
+| Protection | Protection en temps réel : état, interrupteur (administrateur), exécutions surveillées, compteurs, dossiers surveillés (ajout/retrait), réactions automatiques, détections récentes ; autres composants (anti-ransomware, AMSI, supports amovibles) avec leur état | Réelles (`realtime.get`, `protection.get`) |
 | Analyse antivirus | Types d'analyse prévus | Prévu V2.0 — aucun bouton actif |
 | Centre des menaces | Historique des menaces | Réelles (`threats.list`), vide tant qu'aucun moteur n'existe |
 | Quarantaine | Éléments isolés | Réelles (`quarantine.list`), vide |

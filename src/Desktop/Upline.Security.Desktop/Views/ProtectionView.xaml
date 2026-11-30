@@ -9,59 +9,301 @@
                     <TextBlock Text="{infra:Tr Nav_Protection}" Style="{StaticResource PageTitle}" />
                     <TextBlock Text="{infra:Tr Protection_Subtitle}" Style="{StaticResource PageSubtitle}" />
                 </StackPanel>
-                <Border Style="{StaticResource Badge}" HorizontalAlignment="Right" Padding="14,6"
+                <Border Style="{StaticResource Badge}" HorizontalAlignment="Right" VerticalAlignment="Top" Padding="14,6"
                         Background="{Binding LevelTone, Converter={StaticResource ToneToBrush}, ConverterParameter=soft}">
                     <TextBlock Text="{Binding LevelText}" FontWeight="SemiBold" Foreground="{Binding LevelTone, Converter={StaticResource ToneToBrush}}" />
                 </Border>
             </Grid>
             <ContentControl Content="{Binding ErrorMessage}" ContentTemplate="{StaticResource ErrorBannerTemplate}"
                             Visibility="{Binding ErrorMessage, Converter={StaticResource NullToCollapsed}}" Margin="0,0,0,16" />
-            <Border Style="{StaticResource WarningBanner}" Margin="0,0,0,18" infra:Animations.RiseIn="0">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Text="&#xE7BA;" Style="{StaticResource Icon}" Foreground="{StaticResource OrangeBrush}" VerticalAlignment="Top" Margin="0,2,12,0" />
-                    <StackPanel Grid.Column="1">
-                        <TextBlock Text="{infra:Tr Protection_NoticeTitle}" FontWeight="SemiBold" Foreground="#92400E" FontSize="13.5" />
-                        <TextBlock Text="{infra:Tr Protection_NoticeBody}" Foreground="#92400E" FontSize="12.5" TextWrapping="Wrap" Margin="0,4,0,0" />
-                    </StackPanel>
-                </Grid>
-            </Border>
 
-            <ItemsControl ItemsSource="{Binding Components}" Margin="-8,0">
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <UniformGrid Columns="2" />
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                        <Border Style="{StaticResource Card}" Margin="8" infra:Animations.RiseIn="100">
-                            <Grid>
+            <StackPanel Visibility="{Binding IsRealtimeAvailable, Converter={StaticResource BoolToVisibility}}">
+                <!-- Protection en temps réel : état réel, interrupteur, compteurs -->
+                <Border CornerRadius="18" Background="{StaticResource HeroNeutralBrush}" Padding="30,26" Margin="0,0,0,18" ClipToBounds="True" infra:Animations.RiseIn="0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Bouclier : ondes animées tant que la surveillance est active -->
+                        <Grid Width="104" Height="104" Margin="0,0,26,0" VerticalAlignment="Center">
+                            <Ellipse Stroke="#3314B8A6" StrokeThickness="2" />
+                            <Ellipse Margin="18" Stroke="#330EA5EA" StrokeThickness="2" />
+                            <Ellipse Stroke="#9914B8A6" StrokeThickness="2" RenderTransformOrigin="0.5,0.5"
+                                     Visibility="{Binding IsRealtimeOn, Converter={StaticResource BoolToVisibility}}">
+                                <Ellipse.RenderTransform>
+                                    <ScaleTransform ScaleX="0.45" ScaleY="0.45" />
+                                </Ellipse.RenderTransform>
+                                <Ellipse.Triggers>
+                                    <EventTrigger RoutedEvent="Loaded">
+                                        <BeginStoryboard>
+                                            <Storyboard RepeatBehavior="Forever">
+                                                <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleX" From="0.45" To="1" Duration="0:0:2.2" />
+                                                <DoubleAnimation Storyboard.TargetProperty="RenderTransform.ScaleY" From="0.45" To="1" Duration="0:0:2.2" />
+                                                <DoubleAnimation Storyboard.TargetProperty="Opacity" From="1" To="0" Duration="0:0:2.2" />
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </EventTrigger>
+                                </Ellipse.Triggers>
+                            </Ellipse>
+                            <Border Width="52" Height="52" CornerRadius="26"
+                                    Background="{Binding RealtimeTone, Converter={StaticResource ToneToBrush}}">
+                                <TextBlock Text="&#xEA18;" Style="{StaticResource Icon}" FontSize="22" Foreground="White" />
+                            </Border>
+                        </Grid>
+
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="{infra:Tr Realtime_Label}" FontSize="12" FontWeight="SemiBold" Foreground="#99E0F2FE" />
+                            <!-- Titre sur toute la largeur disponible : il passe à la ligne au lieu d'être coupé. -->
+                            <TextBlock Text="{Binding RealtimeTitle}" FontFamily="{StaticResource DisplayFont}" FontSize="24" FontWeight="SemiBold" Foreground="White" TextWrapping="Wrap" Margin="0,6,0,0" />
+                            <Border Style="{StaticResource Badge}" Margin="0,8,0,0" HorizontalAlignment="Left"
+                                    Background="{Binding RealtimeTone, Converter={StaticResource ToneToBrush}, ConverterParameter=soft}">
+                                <TextBlock Text="{Binding RealtimeStatusText}" FontSize="11.5" FontWeight="SemiBold" Foreground="{Binding RealtimeTone, Converter={StaticResource ToneToBrush}}" />
+                            </Border>
+                            <TextBlock Text="{Binding RealtimeDetail}" FontSize="13" Foreground="#CCE2E8F0" Margin="0,8,0,0" TextWrapping="Wrap" MaxWidth="560" HorizontalAlignment="Left" />
+                            <Grid Margin="0,14,0,0">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
-                                <Border Width="44" Height="44" CornerRadius="12" Background="{StaticResource Gray100Brush}" VerticalAlignment="Top">
-                                    <TextBlock Text="{Binding Glyph}" Style="{StaticResource Icon}" FontSize="19" Foreground="{StaticResource Gray500Brush}" />
-                                </Border>
-                                <StackPanel Grid.Column="1" Margin="16,0,0,0">
-                                    <Grid>
-                                        <TextBlock Text="{Binding Name}" Style="{StaticResource CardTitle}" />
-                                        <Border Style="{StaticResource Badge}" HorizontalAlignment="Right"
-                                                Background="{Binding Tone, Converter={StaticResource ToneToBrush}, ConverterParameter=soft}">
-                                            <TextBlock Text="{Binding StatusText}" FontSize="11.5" FontWeight="SemiBold" Foreground="{Binding Tone, Converter={StaticResource ToneToBrush}}" />
-                                        </Border>
-                                    </Grid>
-                                    <TextBlock Text="{Binding Description}" Style="{StaticResource Body}" Margin="0,6,0,0" />
-                                    <DockPanel Margin="0,12,0,0">
-                                        <TextBlock DockPanel.Dock="Left" Text="&#xE823;" Style="{StaticResource Icon}" FontSize="12" Foreground="{StaticResource Gray400Brush}" VerticalAlignment="Top" Margin="0,2,0,0" />
-                                        <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}" Margin="6,0,0,0" TextWrapping="Wrap" />
-                                    </DockPanel>
+                                <Ellipse Width="8" Height="8" VerticalAlignment="Top" Margin="0,5,8,0" Fill="{Binding ExecutionTone, Converter={StaticResource ToneToBrush}}" />
+                                <TextBlock Grid.Column="1" Text="{Binding ExecutionText}" FontSize="12.5" Foreground="#CCE2E8F0" TextWrapping="Wrap" MaxWidth="540" HorizontalAlignment="Left" />
+                            </Grid>
+                            <TextBlock Text="{Binding ActiveSinceText}" FontSize="12" Foreground="#99E2E8F0" Margin="16,4,0,0"
+                                       Visibility="{Binding IsRealtimeOn, Converter={StaticResource BoolToVisibility}}" />
+                            <Grid Margin="0,18,0,0" HorizontalAlignment="Left" IsEnabled="{Binding IsAdministrator}">
+                                <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding Enabled}" Foreground="White" FontSize="13.5" FontWeight="SemiBold">
+                                    <TextBlock Text="{infra:Tr Realtime_Toggle}" Foreground="White" />
+                                </CheckBox>
+                            </Grid>
+                            <TextBlock Text="{infra:Tr Realtime_AdminRequired}" FontSize="12" Foreground="#99E2E8F0" Margin="0,8,0,0" TextWrapping="Wrap"
+                                       Visibility="{Binding IsAdministrator, Converter={StaticResource InverseBoolToVisibility}}" />
+                        </StackPanel>
+
+                        <!-- Compteurs (session du service) -->
+                        <Border Grid.Column="2" Background="#1AFFFFFF" CornerRadius="14" Padding="20,16" MinWidth="270" Margin="24,0,0,0" VerticalAlignment="Center" BorderBrush="#26FFFFFF" BorderThickness="1">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition />
+                                    <RowDefinition />
+                                    <RowDefinition />
+                                </Grid.RowDefinitions>
+                                <StackPanel Margin="0,0,16,12">
+                                    <TextBlock Text="{infra:Tr Realtime_FilesAnalyzed}" FontSize="11" Foreground="#99E0F2FE" />
+                                    <TextBlock Text="{Binding FilesAnalyzedText}" FontSize="20" FontWeight="SemiBold" Foreground="White" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Margin="0,0,0,12">
+                                    <TextBlock Text="{infra:Tr Realtime_ThreatsBlocked}" FontSize="11" Foreground="#99E0F2FE" />
+                                    <TextBlock Text="{Binding ThreatsBlockedText}" FontSize="20" FontWeight="SemiBold" Foreground="#FCA5A5" />
+                                </StackPanel>
+                                <StackPanel Grid.Row="1" Margin="0,0,16,12">
+                                    <TextBlock Text="{infra:Tr Realtime_Suspicious}" FontSize="11" Foreground="#99E0F2FE" />
+                                    <TextBlock Text="{Binding SuspiciousText}" FontSize="20" FontWeight="SemiBold" Foreground="#FCD34D" />
+                                </StackPanel>
+                                <StackPanel Grid.Row="1" Grid.Column="1" Margin="0,0,0,12">
+                                    <TextBlock Text="{infra:Tr Realtime_NotAnalyzed}" FontSize="11" Foreground="#99E0F2FE" />
+                                    <TextBlock Text="{Binding NotAnalyzedText}" FontSize="20" FontWeight="SemiBold" Foreground="White" />
+                                </StackPanel>
+                                <StackPanel Grid.Row="2" Grid.ColumnSpan="2">
+                                    <TextBlock Text="{Binding ThreatsBlockedDetail}" FontSize="11.5" Foreground="#CCE2E8F0" />
+                                    <TextBlock Text="{Binding LastAnalysisText}" FontSize="11.5" Foreground="#99E2E8F0" Margin="0,2,0,0" />
                                 </StackPanel>
                             </Grid>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- Limites assumées -->
+                <Border Style="{StaticResource InfoBanner}" Margin="0,0,0,18" infra:Animations.RiseIn="60">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Left" Text="&#xE946;" Style="{StaticResource Icon}" Foreground="{StaticResource PrimaryBrush}" VerticalAlignment="Top" Margin="0,2,12,0" />
+                        <StackPanel>
+                            <TextBlock Text="{infra:Tr Protection_NoticeTitle}" FontWeight="SemiBold" Foreground="#075985" FontSize="13.5" />
+                            <TextBlock Text="{infra:Tr Protection_NoticeBody}" Foreground="#075985" FontSize="12.5" TextWrapping="Wrap" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <Grid Margin="0,0,0,18">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.15*" />
+                        <ColumnDefinition Width="18" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Dossiers surveillés -->
+                    <Border Style="{StaticResource Card}" VerticalAlignment="Top" infra:Animations.RiseIn="120">
+                        <StackPanel>
+                            <TextBlock Text="{infra:Tr Realtime_FoldersTitle}" Style="{StaticResource CardTitle}" />
+                            <TextBlock Text="{infra:Tr Realtime_FoldersCaption}" Style="{StaticResource Caption}" Margin="0,4,0,8" TextWrapping="Wrap" />
+                            <ItemsControl ItemsSource="{Binding WatchedFolders}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Padding="0,9" BorderBrush="{StaticResource Gray100Brush}" BorderThickness="0,0,0,1">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border Width="34" Height="34" CornerRadius="10" Margin="0,0,12,0" VerticalAlignment="Top" Background="{StaticResource Gray100Brush}">
+                                                    <TextBlock Text="&#xE8B7;" Style="{StaticResource Icon}" FontSize="15" Foreground="{StaticResource Gray500Brush}" />
+                                                </Border>
+                                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Path}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Gray900Brush}" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Style="{StaticResource Caption}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis">
+                                                        <Run Text="{Binding KindText, Mode=OneWay}" /><Run Text="{Binding Error, Mode=OneWay, StringFormat=' · {0}', TargetNullValue=''}" />
+                                                    </TextBlock>
+                                                </StackPanel>
+                                                <Border Grid.Column="2" Style="{StaticResource Badge}" VerticalAlignment="Center" Margin="10,0,0,0"
+                                                        Background="{Binding Tone, Converter={StaticResource ToneToBrush}, ConverterParameter=soft}">
+                                                    <TextBlock Text="{Binding StatusText}" FontSize="11.5" FontWeight="SemiBold" Foreground="{Binding Tone, Converter={StaticResource ToneToBrush}}" />
+                                                </Border>
+                                                <Button Grid.Column="3" Style="{StaticResource RowButton}" Margin="8,0,0,0" VerticalAlignment="Center" Padding="8,5"
+                                                        Command="{Binding RemoveCommand}" ToolTip="{infra:Tr Realtime_RemoveFolder}"
+                                                        Visibility="{Binding IsCustom, Converter={StaticResource BoolToVisibility}}"
+                                                        IsEnabled="{Binding DataContext.IsAdministrator, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                                                    <TextBlock Text="&#xE711;" Style="{StaticResource Icon}" FontSize="11" />
+                                                </Button>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Grid Margin="0,14,0,0" IsEnabled="{Binding IsAdministrator}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox Style="{StaticResource FieldBox}" Text="{Binding NewFolder, UpdateSourceTrigger=PropertyChanged}" />
+                                <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Command="{Binding BrowseCommand}" Margin="8,0,0,0">
+                                    <TextBlock Text="{infra:Tr Updates_Browse}" />
+                                </Button>
+                                <Button Grid.Column="2" Style="{StaticResource SecondaryButton}" Command="{Binding AddFolderCommand}" Margin="8,0,0,0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE710;" Style="{StaticResource Icon}" FontSize="11" Margin="0,0,6,0" />
+                                        <TextBlock Text="{infra:Tr Realtime_AddFolder}" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Options -->
+                    <Border Grid.Column="2" Style="{StaticResource Card}" VerticalAlignment="Top" infra:Animations.RiseIn="180">
+                        <StackPanel>
+                            <TextBlock Text="{infra:Tr Realtime_OptionsTitle}" Style="{StaticResource CardTitle}" />
+                            <StackPanel IsEnabled="{Binding IsAdministrator}">
+                                <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding AutoQuarantine}" Margin="0,16,0,0">
+                                    <TextBlock Text="{infra:Tr Realtime_AutoQuarantine}" FontWeight="SemiBold" Foreground="{StaticResource Gray900Brush}" />
+                                </CheckBox>
+                                <TextBlock Text="{infra:Tr Realtime_AutoQuarantineCaption}" Style="{StaticResource Caption}" Margin="50,4,0,0" TextWrapping="Wrap" />
+                                <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding TerminateProcesses}" Margin="0,16,0,0">
+                                    <TextBlock Text="{infra:Tr Realtime_Terminate}" FontWeight="SemiBold" Foreground="{StaticResource Gray900Brush}" />
+                                </CheckBox>
+                                <TextBlock Text="{infra:Tr Realtime_TerminateCaption}" Style="{StaticResource Caption}" Margin="50,4,0,0" TextWrapping="Wrap" />
+                                <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ScanAllFiles}" Margin="0,16,0,0">
+                                    <TextBlock Text="{infra:Tr Realtime_ScanAll}" FontWeight="SemiBold" Foreground="{StaticResource Gray900Brush}" />
+                                </CheckBox>
+                                <TextBlock Text="{infra:Tr Realtime_ScanAllCaption}" Style="{StaticResource Caption}" Margin="50,4,0,0" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <Button Style="{StaticResource PrimaryButton}" Command="{Binding SaveSettingsCommand}" HorizontalAlignment="Left" Margin="0,18,0,0"
+                                    IsEnabled="{Binding HasChanges}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE74E;" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,8,0" />
+                                    <TextBlock Text="{infra:Tr Realtime_Apply}" />
+                                </StackPanel>
+                            </Button>
+                            <TextBlock Text="{Binding SettingsMessage}" FontSize="12.5" Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{Binding SettingsTone, Converter={StaticResource ToneToBrush}}"
+                                       Visibility="{Binding SettingsMessage, Converter={StaticResource NullToCollapsed}}" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- Détections récentes en temps réel -->
+                <Border Style="{StaticResource Card}" Margin="0,0,0,18" infra:Animations.RiseIn="240">
+                    <StackPanel>
+                        <TextBlock Text="{infra:Tr Realtime_RecentTitle}" Style="{StaticResource CardTitle}" />
+                        <StackPanel Orientation="Horizontal" Margin="0,18,0,10" Visibility="{Binding DetectionsCount, Converter={StaticResource ZeroToVisible}}">
+                            <Border Width="40" Height="40" CornerRadius="20" Background="{StaticResource TealSoftBrush}">
+                                <TextBlock Text="&#xE73E;" Style="{StaticResource Icon}" FontSize="16" Foreground="{StaticResource TealBrush}" />
+                            </Border>
+                            <TextBlock Text="{infra:Tr Realtime_RecentEmpty}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                        </StackPanel>
+                        <ItemsControl ItemsSource="{Binding RecentDetections}" Margin="0,8,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{StaticResource Gray200Brush}" BorderThickness="0,1,0,0" Padding="0,12">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border Width="40" Height="40" CornerRadius="12" VerticalAlignment="Top" Margin="0,0,14,0"
+                                                    Background="{Binding VerdictTone, Converter={StaticResource ToneToBrush}, ConverterParameter=soft}">
+                                                <TextBlock Text="&#xEA18;" Style="{StaticResource Icon}" FontSize="17" Foreground="{Binding VerdictTone, Converter={StaticResource ToneToBrush}}" />
+                                            </Border>
+                                            <StackPanel Grid.Column="1">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding ThreatName}" FontWeight="SemiBold" Foreground="{StaticResource Gray900Brush}" VerticalAlignment="Center" />
+                                                    <Border Style="{StaticResource Badge}" Margin="10,0,0,0" Background="{Binding VerdictTone, Converter={StaticResource ToneToBrush}, ConverterParameter=soft}">
+                                                        <TextBlock Text="{Binding VerdictText}" FontSize="11" FontWeight="SemiBold" Foreground="{Binding VerdictTone, Converter={StaticResource ToneToBrush}}" />
+                                                    </Border>
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding Path}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" Margin="0,3,0,0" />
+                                                <TextBlock Style="{StaticResource Caption}" Margin="0,3,0,0">
+                                                    <Run Text="{Binding Time, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding OriginText, Mode=OneWay}" FontWeight="SemiBold" />
+                                                </TextBlock>
+                                            </StackPanel>
+                                            <Border Grid.Column="2" Style="{StaticResource Badge}" VerticalAlignment="Top" Background="{Binding ActionTone, Converter={StaticResource ToneToBrush}, ConverterParameter=soft}">
+                                                <TextBlock Text="{Binding ActionText}" FontSize="11.5" FontWeight="SemiBold" Foreground="{Binding ActionTone, Converter={StaticResource ToneToBrush}}" />
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- Autres composants de protection (état réel calculé par le service) -->
+            <TextBlock Text="{infra:Tr Protection_OthersTitle}" Style="{StaticResource CardTitle}" Margin="0,0,0,4" />
+            <ItemsControl ItemsSource="{Binding Components}" Margin="-8,0">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="3" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource Card}" Margin="8" infra:Animations.RiseIn="300">
+                            <StackPanel>
+                                <Grid>
+                                    <Border Width="40" Height="40" CornerRadius="12" Background="{StaticResource Gray100Brush}" HorizontalAlignment="Left">
+                                        <TextBlock Text="{Binding Glyph}" Style="{StaticResource Icon}" FontSize="17" Foreground="{StaticResource Gray500Brush}" />
+                                    </Border>
+                                    <Border Style="{StaticResource Badge}" HorizontalAlignment="Right" VerticalAlignment="Top"
+                                            Background="{Binding Tone, Converter={StaticResource ToneToBrush}, ConverterParameter=soft}">
+                                        <TextBlock Text="{Binding StatusText}" FontSize="11.5" FontWeight="SemiBold" Foreground="{Binding Tone, Converter={StaticResource ToneToBrush}}" />
+                                    </Border>
+                                </Grid>
+                                <TextBlock Text="{Binding Name}" Style="{StaticResource CardTitle}" Margin="0,12,0,0" />
+                                <TextBlock Text="{Binding Description}" Style="{StaticResource Body}" Margin="0,6,0,0" />
+                                <DockPanel Margin="0,12,0,0">
+                                    <TextBlock DockPanel.Dock="Left" Text="&#xE823;" Style="{StaticResource Icon}" FontSize="12" Foreground="{StaticResource Gray400Brush}" VerticalAlignment="Top" Margin="0,2,0,0" />
+                                    <TextBlock Text="{Binding Detail}" Style="{StaticResource Caption}" Margin="6,0,0,0" TextWrapping="Wrap" />
+                                </DockPanel>
+                            </StackPanel>
                         </Border>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>

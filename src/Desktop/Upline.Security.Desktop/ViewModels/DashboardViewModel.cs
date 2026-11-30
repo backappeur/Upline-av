@@ -27,6 +27,10 @@ public sealed partial class DashboardViewModel(AgentConnection connection, Actio
     [ObservableProperty]
     public partial Tone ProtectionTone { get; set; } = Tone.Neutral;
 
+    /// <summary>Icône du bouclier : coche si la protection en temps réel est active, avertissement si elle ne l'est pas.</summary>
+    [ObservableProperty]
+    public partial string ShieldGlyph { get; set; } = "\uE946";
+
     [ObservableProperty]
     public partial string ServiceStatus { get; set; } = "—";
 
@@ -83,7 +87,7 @@ public sealed partial class DashboardViewModel(AgentConnection connection, Actio
 
     public override void OnNotification(LocalNotification notification)
     {
-        if (notification.EventType is NotificationTypes.EngineHealthChanged or NotificationTypes.ProtectionStateChanged or NotificationTypes.ScanStarted or NotificationTypes.ScanCompleted)
+        if (notification?.EventType is NotificationTypes.EngineHealthChanged or NotificationTypes.ProtectionStateChanged or NotificationTypes.ScanStarted or NotificationTypes.ScanCompleted or NotificationTypes.ThreatDetected)
         {
             _ = RefreshAsync();
         }
@@ -99,11 +103,23 @@ public sealed partial class DashboardViewModel(AgentConnection connection, Actio
     {
         var culture = L.Culture;
 
-        (ProtectionTitle, ProtectionDescription, ProtectionTone) = r.ProtectionLevel switch
+        // V3.0 : l'état principal est celui de la protection en temps réel, tel que mesuré par le service.
+        var realtime = r.Modules.FirstOrDefault(m => m.ModuleId == "protection.realtime" && m.PlannedRelease is null);
+        (ProtectionTitle, ProtectionDescription, ProtectionTone) = (r.ProtectionLevel, realtime?.Status) switch
         {
-            ProtectionLevel.Active => (L["Dashboard_ProtectionActive"], L["Dashboard_ProtectionActiveDesc"], Tone.Success),
-            ProtectionLevel.Partial => (L["Dashboard_ProtectionPartial"], L["Dashboard_ProtectionPartialDesc"], Tone.Warning),
+            (ProtectionLevel.Active, _) => (L["Dashboard_ProtectionActive"], L["Dashboard_ProtectionActiveDesc"], Tone.Success),
+            (_, ModuleStatus.Healthy) => (L["Dashboard_RealtimeActive"], L["Dashboard_RealtimeActiveDesc"], Tone.Success),
+            (_, ModuleStatus.Degraded) => (L["Dashboard_RealtimeDegraded"], L.Format("Dashboard_RealtimeDegradedDesc", realtime!.Message), Tone.Warning),
+            (_, ModuleStatus.Disabled) => (L["Dashboard_RealtimeDisabled"], L["Dashboard_RealtimeDisabledDesc"], Tone.Warning),
+            (_, ModuleStatus.Faulted) => (L["Dashboard_RealtimeFaulted"], L.Format("Dashboard_RealtimeFaultedDesc", realtime!.Message), Tone.Danger),
+            (ProtectionLevel.Partial, _) => (L["Dashboard_ProtectionPartial"], L["Dashboard_ProtectionPartialDesc"], Tone.Warning),
             _ => (L["Dashboard_ProtectionNotAvailable"], L["Dashboard_ProtectionNotAvailableDesc"], Tone.Neutral),
+        };
+        ShieldGlyph = ProtectionTone switch
+        {
+            Tone.Success => "\uE73E",
+            Tone.Warning or Tone.Danger => "\uE7BA",
+            _ => "\uE946",
         };
 
         ServiceStatus = L["Dashboard_ServiceRunning"];

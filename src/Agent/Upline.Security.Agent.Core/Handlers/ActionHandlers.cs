@@ -1,6 +1,7 @@
 using Upline.Security.Agent.Communication.Server;
 using Upline.Security.Contracts.Ipc;
 using Upline.Security.Contracts.Ipc.Payloads;
+using Upline.Security.Contracts.Protection;
 using Upline.Security.Contracts.Quarantine;
 using Upline.Security.Contracts.Scanning;
 using Upline.Security.Contracts.Updates;
@@ -117,21 +118,64 @@ public sealed class QuarantineDeleteHandler(IEnumerable<IQuarantineService> quar
     }
 }
 
-public sealed class ProtectionUpdateHandler : IRequestHandler
+public sealed class ProtectionUpdateHandler(IEnumerable<IRealtimeProtection> realtime) : IRequestHandler
 {
     public string Operation => Operations.ProtectionUpdate;
 
-    public Task<HandlerResult> HandleAsync(RequestContext context, CancellationToken cancellationToken)
+    public async Task<HandlerResult> HandleAsync(RequestContext context, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(context);
         var request = context.GetPayload<ProtectionUpdateRequest>();
         if (!Enum.IsDefined(request.Component))
         {
-            return Task.FromResult(HandlerResult.Fail(ErrorCodes.InvalidPayload, "Composant inconnu."));
+            return HandlerResult.Fail(ErrorCodes.InvalidPayload, "Composant inconnu.");
         }
 
-        // Aucun composant de protection n'est implémenté en V1.0 : impossible de l'activer.
-        return Task.FromResult(HandlerResult.NotAvailable($"Protection {request.Component}", request.Component == Contracts.Protection.ProtectionComponent.RealtimeFileMonitoring ? "V3.0" : "V4.0"));
+        // Seule la protection en temps réel (V3.0) est implémentée ; les autres composants restent impossibles à activer.
+        var service = realtime.FirstOrDefault();
+        if (request.Component != ProtectionComponent.RealtimeFileMonitoring || service is null)
+        {
+            return HandlerResult.NotAvailable($"Protection {request.Component}", request.Component == ProtectionComponent.RealtimeFileMonitoring ? "V3.0" : "V4.0");
+        }
+
+        var current = await service.GetStatusAsync(cancellationToken).ConfigureAwait(false);
+        return HandlerResult.Ok(await service.ConfigureAsync(current.Settings with { Enabled = request.Enabled }, context.Client.UserName, cancellationToken).ConfigureAwait(false));
+    }
+}
+
+/// <summary>realtime.get : état réel de la protection en temps réel (dossiers, compteurs, détections récentes).</summary>
+public sealed class RealtimeGetHandler(IEnumerable<IRealtimeProtection> realtime) : IRequestHandler
+{
+    public string Operation => Operations.RealtimeGet;
+
+    public async Task<HandlerResult> HandleAsync(RequestContext context, CancellationToken cancellationToken)
+    {
+        var service = realtime.FirstOrDefault();
+        return service is null
+            ? HandlerResult.NotAvailable("Protection en temps réel", "V3.0")
+            : HandlerResult.Ok(await service.GetStatusAsync(cancellationToken).ConfigureAwait(false));
+    }
+}
+
+/// <summary>realtime.configure : activation et options de la protection en temps réel (administrateur).</summary>
+public sealed class RealtimeConfigureHandler(IEnumerable<IRealtimeProtection> realtime) : IRequestHandler
+{
+    public string Operation => Operations.RealtimeConfigure;
+
+    public async Task<HandlerResult> HandleAsync(RequestContext context, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        var request = context.GetPayload<RealtimeSettingsDto>();
+        var errors = request.Validate();
+        if (errors.Count > 0)
+        {
+            return HandlerResult.Fail(ErrorCodes.InvalidPayload, string.Join(" ", errors));
+        }
+
+        var service = realtime.FirstOrDefault();
+        return service is null
+            ? HandlerResult.NotAvailable("Protection en temps réel", "V3.0")
+            : HandlerResult.Ok(await service.ConfigureAsync(request, context.Client.UserName, cancellationToken).ConfigureAwait(false));
     }
 }
 

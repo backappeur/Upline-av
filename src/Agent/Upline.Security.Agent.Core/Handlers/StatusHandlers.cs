@@ -127,7 +127,7 @@ public sealed class ThreatsListHandler(IDashboardRepository dashboard) : IReques
         }
 
         var (items, total) = await dashboard.GetThreatsAsync(page.Page, page.PageSize, cancellationToken).ConfigureAwait(false);
-        var dtos = items.Select(t => new ThreatSummaryDto(t.Id, t.DetectedAt, t.ThreatName, t.Category, t.Severity, t.Status, t.FilePath, t.ConfidenceScore, t.ActionTaken.ToString())).ToList();
+        var dtos = items.Select(t => new ThreatSummaryDto(t.Id, t.DetectedAt, t.ThreatName, t.Category, t.Severity, t.Status, t.FilePath, t.ConfidenceScore, t.ActionTaken.ToString(), t.Source.ToString())).ToList();
         return HandlerResult.Ok(new PagedResult<ThreatSummaryDto>(dtos, total, page.Page, page.PageSize));
     }
 }

@@ -11,6 +11,7 @@
     <ProjectReference Include="../../Scanning/Upline.Security.Scanner.Core/Upline.Security.Scanner.Core.csproj" />
     <ProjectReference Include="../../Scanning/Upline.Security.Scanner.Scheduler/Upline.Security.Scanner.Scheduler.csproj" />
     <ProjectReference Include="../../Protection/Upline.Security.Protection.Quarantine/Upline.Security.Protection.Quarantine.csproj" />
+    <ProjectReference Include="../../Protection/Upline.Security.Protection.Realtime/Upline.Security.Protection.Realtime.csproj" />
     <ProjectReference Include="../../Updates/Upline.Security.Updates.Core/Upline.Security.Updates.Core.csproj" />
   </ItemGroup>
   <ItemGroup>

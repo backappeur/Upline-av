@@ -276,7 +276,7 @@ public sealed partial class ScanViewModel : PageViewModel
     }
 }
 
-public sealed record ThreatItem(string Time, string Name, string VerdictText, Tone VerdictTone, string Severity, string Path, string Confidence, string ActionText, Tone ActionTone);
+public sealed record ThreatItem(string Time, string Name, string VerdictText, Tone VerdictTone, string Severity, string Path, string Confidence, string ActionText, Tone ActionTone, string SourceText = "");
 
 /// <summary>Centre des menaces : détections et soupçons réellement enregistrés par le service (threats.list).</summary>
 public sealed partial class ThreatCenterViewModel(AgentConnection connection) : PageViewModel(connection)
@@ -313,7 +313,8 @@ public sealed partial class ThreatCenterViewModel(AgentConnection connection) : 
                 t.FilePath,
                 t.ConfidenceScore.ToString("P0", L.Culture),
                 Verdicts.Action(t.ActionTaken),
-                t.ActionTaken == "Quarantined" ? Tone.Success : Tone.Neutral));
+                t.ActionTaken == "Quarantined" ? Tone.Success : Tone.Neutral,
+                L.Get("ThreatSource_" + t.Source)));
         }
 
         var detected = result.Items.Count(t => t.Status == DetectionStatus.Detected);

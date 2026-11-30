@@ -10,6 +10,9 @@ public enum ModuleStatus
     /// <summary>Module absent ou non implémenté dans cette version.</summary>
     Unavailable = 4,
     Faulted = 5,
+
+    /// <summary>Module implémenté et sain, mais désactivé volontairement par un administrateur (V3.0).</summary>
+    Disabled = 6,
 }
 
 public enum ModuleCategory

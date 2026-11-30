@@ -90,8 +90,12 @@
             </Border>
             <StackPanel Grid.Column="1">
                 <Grid>
-                    <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Gray900Brush}" />
-                    <TextBlock Text="{Binding Time}" Style="{StaticResource Caption}" HorizontalAlignment="Right" />
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource Gray900Brush}" TextWrapping="Wrap" />
+                    <TextBlock Grid.Column="1" Text="{Binding Time}" Style="{StaticResource Caption}" Margin="10,1,0,0" VerticalAlignment="Top" />
                 </Grid>
                 <TextBlock Text="{Binding Message}" Style="{StaticResource Caption}" Margin="0,2,0,0" />
             </StackPanel>

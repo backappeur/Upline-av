@@ -52,6 +52,7 @@ public static class ToneMapper
         ModuleStatus.Starting => Tone.Info,
         ModuleStatus.Degraded => Tone.Warning,
         ModuleStatus.Faulted => Tone.Danger,
+        ModuleStatus.Disabled => Tone.Warning,
         _ => Tone.Neutral,
     };
 }

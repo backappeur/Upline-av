@@ -36,6 +36,7 @@ public class OperationAuthorizerTests
     [InlineData(Operations.QuarantineDelete)]
     [InlineData(Operations.ProtectionUpdate)]
     [InlineData(Operations.UpdatesApply)]
+    [InlineData(Operations.RealtimeConfigure)]
     public void Sensitive_operations_are_admin_only(string operation)
     {
         Assert.True(OperationCatalog.TryGet(operation, out var descriptor));

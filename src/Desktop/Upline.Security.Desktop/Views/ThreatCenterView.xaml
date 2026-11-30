@@ -58,7 +58,7 @@
                                             </StackPanel>
                                             <TextBlock Text="{Binding Path}" Style="{StaticResource Caption}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" Margin="0,3,0,0" />
                                             <TextBlock Style="{StaticResource Caption}" Margin="0,3,0,0">
-                                                <Run Text="{Binding Time, Mode=OneWay}" /><Run Text=" · " /><Run Text="{infra:Tr Threats_Severity}" /><Run Text=" " /><Run Text="{Binding Severity, Mode=OneWay}" /><Run Text=" · " /><Run Text="{infra:Tr Threats_Confidence}" /><Run Text=" " /><Run Text="{Binding Confidence, Mode=OneWay}" />
+                                                <Run Text="{Binding Time, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding SourceText, Mode=OneWay}" FontWeight="SemiBold" /><Run Text=" · " /><Run Text="{infra:Tr Threats_Severity}" /><Run Text=" " /><Run Text="{Binding Severity, Mode=OneWay}" /><Run Text=" · " /><Run Text="{infra:Tr Threats_Confidence}" /><Run Text=" " /><Run Text="{Binding Confidence, Mode=OneWay}" />
                                             </TextBlock>
                                         </StackPanel>
                                         <Border Grid.Column="2" Style="{StaticResource Badge}" VerticalAlignment="Top" Background="{Binding ActionTone, Converter={StaticResource ToneToBrush}, ConverterParameter=soft}">

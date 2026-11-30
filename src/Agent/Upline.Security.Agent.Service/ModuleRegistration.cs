@@ -14,7 +14,9 @@ using Upline.Security.Detection.Scoring;
 using Upline.Security.Detection.Signatures;
 using Upline.Security.Detection.Yara;
 using Upline.Security.Platform.Windows;
+using Upline.Security.Contracts.Protection;
 using Upline.Security.Protection.Quarantine;
+using Upline.Security.Protection.Realtime;
 using Upline.Security.Scanner.Core;
 using Upline.Security.Scanner.FileSystem;
 using Upline.Security.Scanner.Scheduler;
@@ -36,8 +38,9 @@ public static class ModuleRegistration
         services.AddSingleton<ISecurityModule, PlatformWindowsModule>();
         services.AddUplineAntivirusEngine();
 
+        services.AddUplineRealtimeProtection();
+
         // Modules déclarés, non implémentés à ce stade : ils se déclarent "Unavailable".
-        services.AddSingleton<ISecurityModule, Protection.Realtime.RealtimeProtectionModule>();
         services.AddSingleton<ISecurityModule, Protection.Ransomware.RansomwareShieldModule>();
         services.AddSingleton<ISecurityModule, Protection.Realtime.RemovableDriveProtectionModule>();
         services.AddSingleton<ISecurityModule, Platform.Events.PlatformEventsModule>();
@@ -118,6 +121,25 @@ public static class ModuleRegistration
         services.AddSingleton<IUpdateService>(sp => sp.GetRequiredService<UpdateService>());
         services.AddSingleton<ISecurityModule>(sp => sp.GetRequiredService<UpdateService>());
         services.AddSingleton<ISecurityModule, UpdateVerificationModule>();
+        return services;
+    }
+
+    /// <summary>
+    /// Protection en temps réel V3.0 : surveillance des fichiers créés, modifiés ou renommés dans les
+    /// dossiers à risque, analyse des exécutables au démarrage des processus, quarantaine immédiate.
+    /// </summary>
+    public static IServiceCollection AddUplineRealtimeProtection(this IServiceCollection services)
+    {
+        services.TryAddSingleton(_ => UnsupportedProcessStartSource.ForCurrentPlatform());
+        services.AddSingleton(sp =>
+        {
+            var options = sp.GetRequiredService<Configuration.AgentOptions>();
+            var paths = sp.GetRequiredService<UplinePaths>();
+            return new RealtimeEnvironment(options.RealtimeDefaultRoots ?? RealtimeEnvironment.WindowsDefaultRoots(), [paths.Root, paths.Quarantine]);
+        });
+        services.AddSingleton<RealtimeProtectionService>();
+        services.AddSingleton<IRealtimeProtection>(sp => sp.GetRequiredService<RealtimeProtectionService>());
+        services.AddSingleton<ISecurityModule>(sp => sp.GetRequiredService<RealtimeProtectionService>());
         return services;
     }
 

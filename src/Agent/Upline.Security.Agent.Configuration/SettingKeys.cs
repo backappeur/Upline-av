@@ -13,6 +13,11 @@ public static class SettingKeys
     public const string UpdatesSource = "updates.source";
     public const string UpdatesCheckIntervalHours = "updates.checkIntervalHours";
     public const string UpdatesLastCheckAt = "updates.lastCheckAt";
+    public const string RealtimeEnabled = "realtime.enabled";
+    public const string RealtimeAutoQuarantine = "realtime.autoQuarantine";
+    public const string RealtimeTerminateProcesses = "realtime.terminateProcesses";
+    public const string RealtimeScanAllFiles = "realtime.scanAllFiles";
+    public const string RealtimeExtraPaths = "realtime.extraPaths";
 
     public static IReadOnlyDictionary<string, SettingDefinition> Definitions { get; } =
         new SettingDefinition[]
@@ -24,6 +29,11 @@ public static class SettingKeys
             new(UpdatesCheckIntervalHours, "6", "Intervalle de recherche automatique des mises à jour (heures).", v => IntRange(v, 1, 168)),
             new(UpdatesLastCheckAt, string.Empty, "Date de la dernière recherche de mises à jour (UTC, interne).", Timestamp),
             new(ScanAutoQuarantine, "true", "Mise en quarantaine automatique des détections confirmées (jamais des soupçons).", Boolean),
+            new(RealtimeEnabled, "true", "Protection en temps réel (fichiers créés, modifiés ou exécutés).", Boolean),
+            new(RealtimeAutoQuarantine, "true", "Quarantaine immédiate des détections confirmées en temps réel.", Boolean),
+            new(RealtimeTerminateProcesses, "true", "Arrêt d'un processus dont l'exécutable est détecté au démarrage.", Boolean),
+            new(RealtimeScanAllFiles, "false", "Analyse en temps réel de tous les fichiers (sinon : types à risque uniquement).", Boolean),
+            new(RealtimeExtraPaths, string.Empty, "Dossiers surveillés en plus des emplacements par défaut (chemins absolus séparés par '|').", PathList),
         }.ToDictionary(d => d.Key, StringComparer.Ordinal);
 
     private static string? IntRange(string value, int min, int max) =>
@@ -40,6 +50,17 @@ public static class SettingKeys
         value.Length == 0 || DateTime.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out _)
             ? null
             : "Date ISO 8601 attendue.";
+
+    private static string? PathList(string value)
+    {
+        if (value.Length == 0)
+        {
+            return null;
+        }
+
+        var paths = value.Split('|');
+        return new Contracts.Protection.RealtimeSettingsDto(ExtraPaths: paths).Validate() is { Count: > 0 } errors ? string.Join(" ", errors) : null;
+    }
 
     private static string? Boolean(string value) =>
         value is "true" or "false" ? null : "Valeur attendue : true ou false.";
