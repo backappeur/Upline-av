@@ -24,6 +24,8 @@
   <data name="Category_Scanning" xml:space="preserve"><value>Analyse</value></data>
   <data name="Category_Updates" xml:space="preserve"><value>Mises à jour</value></data>
   <data name="Common_Cancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="Common_Delete" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="Common_Edit" xml:space="preserve"><value>Modifier</value></data>
   <data name="Common_Never" xml:space="preserve"><value>Jamais</value></data>
   <data name="Common_None" xml:space="preserve"><value>Aucune</value></data>
   <data name="Common_Refresh" xml:space="preserve"><value>Actualiser</value></data>
@@ -90,6 +92,48 @@
   <data name="Event_ServiceError" xml:space="preserve"><value>Erreur du service</value></data>
   <data name="Event_SuspiciousFile" xml:space="preserve"><value>Fichier suspect</value></data>
   <data name="Event_ThreatDetected" xml:space="preserve"><value>Menace détectée</value></data>
+  <data name="Exclusions_Add" xml:space="preserve"><value>Exclure</value></data>
+  <data name="Exclusions_AddDesc" xml:space="preserve"><value>La valeur est vérifiée par le service avant d'être enregistrée ; l'ajout est inscrit au journal d'activité.</value></data>
+  <data name="Exclusions_AddTitle" xml:space="preserve"><value>Ajouter une exclusion</value></data>
+  <data name="Exclusions_Added" xml:space="preserve"><value>Exclusion ajoutée. Elle s'applique dès la prochaine analyse.</value></data>
+  <data name="Exclusions_AddedBy" xml:space="preserve"><value>Ajoutée par {0} le {1}</value></data>
+  <data name="Exclusions_AdminNotice" xml:space="preserve"><value>Lecture seule : seul un administrateur peut ajouter, désactiver ou supprimer une exclusion.</value></data>
+  <data name="Exclusions_AdminRequired" xml:space="preserve"><value>Seul un administrateur peut modifier les exclusions.</value></data>
+  <data name="Exclusions_Browse" xml:space="preserve"><value>Parcourir…</value></data>
+  <data name="Exclusions_Disabled" xml:space="preserve"><value>Désactivée</value></data>
+  <data name="Exclusions_DisabledMessage" xml:space="preserve"><value>Exclusion désactivée : l'élément est de nouveau analysé.</value></data>
+  <data name="Exclusions_EmptyCaption" xml:space="preserve"><value>Tous les fichiers des emplacements analysés sont vérifiés.</value></data>
+  <data name="Exclusions_EmptyTitle" xml:space="preserve"><value>Aucune exclusion</value></data>
+  <data name="Exclusions_Enabled" xml:space="preserve"><value>Exclusion active</value></data>
+  <data name="Exclusions_EnabledMessage" xml:space="preserve"><value>Exclusion réactivée.</value></data>
+  <data name="Exclusions_Extensions" xml:space="preserve"><value>extensions</value></data>
+  <data name="Exclusions_Hashes" xml:space="preserve"><value>empreintes SHA-256</value></data>
+  <data name="Exclusions_HintExtension" xml:space="preserve"><value>Extension (ex. .log, .bak)</value></data>
+  <data name="Exclusions_HintFile" xml:space="preserve"><value>Fichier (chemin absolu)</value></data>
+  <data name="Exclusions_HintFolder" xml:space="preserve"><value>Dossier (chemin absolu, tout son contenu est exclu)</value></data>
+  <data name="Exclusions_HintHash" xml:space="preserve"><value>Empreinte SHA-256 (64 caractères hexadécimaux)</value></data>
+  <data name="Exclusions_Kind" xml:space="preserve"><value>Type</value></data>
+  <data name="Exclusions_KindExtension" xml:space="preserve"><value>Extension</value></data>
+  <data name="Exclusions_KindFile" xml:space="preserve"><value>Fichier</value></data>
+  <data name="Exclusions_KindFolder" xml:space="preserve"><value>Dossier</value></data>
+  <data name="Exclusions_KindHash" xml:space="preserve"><value>Empreinte SHA-256</value></data>
+  <data name="Exclusions_ListTitle" xml:space="preserve"><value>Exclusions configurées</value></data>
+  <data name="Exclusions_Notice" xml:space="preserve"><value>Les exclusions sont appliquées par le service à toutes les analyses (rapide, complète, personnalisée, planifiée). Les modifications prennent effet à l'analyse suivante.</value></data>
+  <data name="Exclusions_Paths" xml:space="preserve"><value>dossiers et fichiers</value></data>
+  <data name="Exclusions_PickFile" xml:space="preserve"><value>Fichier à exclure</value></data>
+  <data name="Exclusions_PickFolder" xml:space="preserve"><value>Dossier à exclure</value></data>
+  <data name="Exclusions_Reason" xml:space="preserve"><value>Motif (facultatif)</value></data>
+  <data name="Exclusions_RemoveMessage" xml:space="preserve"><value>« {0} » sera de nouveau analysé par UPLINE SECURITY.</value></data>
+  <data name="Exclusions_RemoveTitle" xml:space="preserve"><value>Supprimer l'exclusion ?</value></data>
+  <data name="Exclusions_Removed" xml:space="preserve"><value>Exclusion supprimée.</value></data>
+  <data name="Exclusions_RiskBody" xml:space="preserve"><value>Un fichier exclu n'est jamais analysé : n'excluez que des éléments de confiance (faux positif confirmé, dossier de données volumineux). Les racines de lecteur, les dossiers système et les extensions exécutables (.exe, .dll, .ps1…) sont refusés.</value></data>
+  <data name="Exclusions_RiskTitle" xml:space="preserve"><value>Chaque exclusion réduit la protection</value></data>
+  <data name="Exclusions_Scope" xml:space="preserve"><value>S'applique à</value></data>
+  <data name="Exclusions_ScopeAll" xml:space="preserve"><value>Toutes les protections</value></data>
+  <data name="Exclusions_ScopeRealtime" xml:space="preserve"><value>Temps réel uniquement</value></data>
+  <data name="Exclusions_ScopeScan" xml:space="preserve"><value>Analyses uniquement</value></data>
+  <data name="Exclusions_Subtitle" xml:space="preserve"><value>Dossiers, fichiers, extensions et empreintes que le moteur d'analyse ignore.</value></data>
+  <data name="Exclusions_Total" xml:space="preserve"><value>exclusions</value></data>
   <data name="History_AllCategories" xml:space="preserve"><value>Toutes les catégories</value></data>
   <data name="History_Empty" xml:space="preserve"><value>Aucun événement ne correspond à ces critères.</value></data>
   <data name="History_PageOf" xml:space="preserve"><value>Page {0} sur {1} · {2} événement(s)</value></data>
@@ -144,6 +188,7 @@
   <data name="Module_updates.verification" xml:space="preserve"><value>Vérification des mises à jour</value></data>
   <data name="Nav_About" xml:space="preserve"><value>À propos</value></data>
   <data name="Nav_Dashboard" xml:space="preserve"><value>Tableau de bord</value></data>
+  <data name="Nav_Exclusions" xml:space="preserve"><value>Exclusions</value></data>
   <data name="Nav_History" xml:space="preserve"><value>Historique d'activité</value></data>
   <data name="Nav_License" xml:space="preserve"><value>Licence</value></data>
   <data name="Nav_Protection" xml:space="preserve"><value>Protection</value></data>
@@ -151,6 +196,7 @@
   <data name="Nav_Ransomware" xml:space="preserve"><value>Anti-ransomware</value></data>
   <data name="Nav_Reports" xml:space="preserve"><value>Rapports</value></data>
   <data name="Nav_Scan" xml:space="preserve"><value>Analyse antivirus</value></data>
+  <data name="Nav_Schedule" xml:space="preserve"><value>Planification</value></data>
   <data name="Nav_Settings" xml:space="preserve"><value>Paramètres</value></data>
   <data name="Nav_Threats" xml:space="preserve"><value>Centre des menaces</value></data>
   <data name="Nav_Updates" xml:space="preserve"><value>Mises à jour</value></data>
@@ -287,19 +333,43 @@
   <data name="Scan_ViewReport" xml:space="preserve"><value>Voir le rapport</value></data>
   <data name="Scan_ViewThreats" xml:space="preserve"><value>Centre des menaces</value></data>
   <data name="Scan_Volume" xml:space="preserve"><value>Volume</value></data>
+  <data name="Schedule_ActiveCount" xml:space="preserve"><value>analyses planifiées actives</value></data>
+  <data name="Schedule_Add" xml:space="preserve"><value>Planifier</value></data>
+  <data name="Schedule_AddTitle" xml:space="preserve"><value>Nouvelle analyse planifiée</value></data>
+  <data name="Schedule_Added" xml:space="preserve"><value>Analyse planifiée ajoutée.</value></data>
+  <data name="Schedule_AdminNotice" xml:space="preserve"><value>Vous consultez la planification en lecture seule. Ouvrez UPLINE SECURITY en tant qu'administrateur pour ajouter, modifier ou supprimer une analyse planifiée.</value></data>
   <data name="Schedule_AdminRequired" xml:space="preserve"><value>Seul un administrateur peut modifier la planification.</value></data>
   <data name="Schedule_Daily" xml:space="preserve"><value>Tous les jours</value></data>
   <data name="Schedule_Day" xml:space="preserve"><value>Jour</value></data>
+  <data name="Schedule_DeleteMessage" xml:space="preserve"><value>{0}, {1}. Cette analyse ne sera plus lancée automatiquement. Une analyse déjà en cours n'est pas interrompue.</value></data>
+  <data name="Schedule_DeleteTitle" xml:space="preserve"><value>Supprimer l'analyse planifiée ?</value></data>
+  <data name="Schedule_Deleted" xml:space="preserve"><value>Analyse planifiée supprimée.</value></data>
   <data name="Schedule_Desc" xml:space="preserve"><value>Exécutée par le service à l'heure locale de ce poste, même sans interface ouverte. Reportée si une analyse est déjà en cours.</value></data>
+  <data name="Schedule_DisabledMessage" xml:space="preserve"><value>Analyse planifiée désactivée.</value></data>
+  <data name="Schedule_EditTitle" xml:space="preserve"><value>Modifier l'analyse planifiée</value></data>
+  <data name="Schedule_EmptyCaption" xml:space="preserve"><value>Ajoutez une analyse rapide quotidienne ou une analyse complète hebdomadaire pour vérifier régulièrement ce poste.</value></data>
+  <data name="Schedule_EmptyTitle" xml:space="preserve"><value>Aucune analyse planifiée</value></data>
   <data name="Schedule_Enabled" xml:space="preserve"><value>Activée</value></data>
+  <data name="Schedule_EnabledMessage" xml:space="preserve"><value>Analyse planifiée activée.</value></data>
+  <data name="Schedule_EveryDayAt" xml:space="preserve"><value>Tous les jours à {0}</value></data>
+  <data name="Schedule_EveryWeekAt" xml:space="preserve"><value>Chaque {0} à {1}</value></data>
   <data name="Schedule_Frequency" xml:space="preserve"><value>Fréquence</value></data>
   <data name="Schedule_Last" xml:space="preserve"><value>Dernière :</value></data>
+  <data name="Schedule_ListTitle" xml:space="preserve"><value>Analyses planifiées</value></data>
   <data name="Schedule_Next" xml:space="preserve"><value>Prochaine exécution :</value></data>
+  <data name="Schedule_NextGlobal" xml:space="preserve"><value>Prochaine analyse planifiée</value></data>
+  <data name="Schedule_NoneActive" xml:space="preserve"><value>Aucune analyse planifiée active</value></data>
   <data name="Schedule_NotPlanned" xml:space="preserve"><value>désactivée</value></data>
+  <data name="Schedule_Notice" xml:space="preserve"><value>Si le poste était éteint à l'heure prévue, l'analyse manquée est lancée au démarrage suivant du service (jusqu'à 7 jours de retard). Les exclusions configurées s'appliquent aussi aux analyses planifiées.</value></data>
   <data name="Schedule_Saved" xml:space="preserve"><value>Planification enregistrée.</value></data>
   <data name="Schedule_ScanType" xml:space="preserve"><value>Type d'analyse</value></data>
+  <data name="Schedule_StatusActive" xml:space="preserve"><value>Active</value></data>
+  <data name="Schedule_StatusDisabled" xml:space="preserve"><value>Désactivée</value></data>
+  <data name="Schedule_Subtitle" xml:space="preserve"><value>Analyses rapides ou complètes lancées automatiquement par le service, à heure fixe.</value></data>
   <data name="Schedule_Time" xml:space="preserve"><value>Heure (HH:mm)</value></data>
   <data name="Schedule_Title" xml:space="preserve"><value>Analyse planifiée</value></data>
+  <data name="Schedule_Weekdays" xml:space="preserve"><value>Du lundi au vendredi</value></data>
+  <data name="Schedule_WeekdaysAt" xml:space="preserve"><value>Du lundi au vendredi à {0}</value></data>
   <data name="Schedule_Weekly" xml:space="preserve"><value>Chaque semaine</value></data>
   <data name="Settings_ConnectionState" xml:space="preserve"><value>État</value></data>
   <data name="Settings_ConnectionTitle" xml:space="preserve"><value>Connexion au service</value></data>

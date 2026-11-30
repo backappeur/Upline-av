@@ -16,7 +16,7 @@ public sealed class ScreenshotCapture(Window window, ShellViewModel shell, Agent
 {
     private static readonly string[] Pages =
     [
-        "dashboard", "protection", "scan", "threats", "quarantine", "ransomware",
+        "dashboard", "protection", "scan", "schedule", "exclusions", "threats", "quarantine", "ransomware",
         "history", "reports", "updates", "license", "settings", "about",
     ];
 
@@ -48,11 +48,12 @@ public sealed class ScreenshotCapture(Window window, ShellViewModel shell, Agent
 
             if (demoScanDirectory is not null)
             {
+                index = await CaptureDemoScheduleAndExclusionsAsync(index, log);
                 index = await CaptureDemoScanAsync(index, log);
             }
 
             LocalizationManager.Instance.SetCulture(CultureInfo.GetCultureInfo("en-US"));
-            foreach (var page in new[] { "dashboard", "scan", "threats", "reports", "updates" })
+            foreach (var page in new[] { "dashboard", "scan", "schedule", "exclusions", "threats", "reports", "updates" })
             {
                 await CaptureAsync(page, $"{index++:00}-{page}-en.png", log);
             }
@@ -68,6 +69,67 @@ public sealed class ScreenshotCapture(Window window, ShellViewModel shell, Agent
             await File.WriteAllLinesAsync(Path.Combine(outputDirectory, "capture.log"), log);
             Application.Current.Shutdown(0);
         }
+    }
+
+    /// <summary>
+    /// Démonstration réelle de la planification et des exclusions : deux analyses planifiées et trois
+    /// exclusions sont créées par le service (Named Pipe), puis une extension exécutable est refusée.
+    /// L'analyse de démonstration qui suit prouve que le sous-dossier exclu n'est pas analysé.
+    /// </summary>
+    private async Task<int> CaptureDemoScheduleAndExclusionsAsync(int index, List<string> log)
+    {
+        shell.Navigate("schedule");
+        await Task.Delay(1500);
+        if (shell.CurrentPage is ScheduleViewModel schedule)
+        {
+            schedule.SelectedScanType = schedule.ScanTypes.First(t => t.Value == Contracts.Scanning.ScanType.Quick);
+            schedule.SelectedFrequency = schedule.Frequencies.First(f => f.Value == Contracts.Ipc.Payloads.ScheduleFrequency.Weekdays);
+            schedule.Time = "08:00";
+            await schedule.SubmitAsync();
+            log.Add($"schedule create weekdays: {schedule.Message}");
+            schedule.SelectedScanType = schedule.ScanTypes.First(t => t.Value == Contracts.Scanning.ScanType.Full);
+            schedule.SelectedFrequency = schedule.Frequencies.First(f => f.Value == Contracts.Ipc.Payloads.ScheduleFrequency.Weekly);
+            schedule.SelectedDay = schedule.Days.First(d => d.Value == DayOfWeek.Friday);
+            schedule.Time = "21:30";
+            await schedule.SubmitAsync();
+            log.Add($"schedule create weekly full: {schedule.Message}");
+            await Task.Delay(1200);
+            await SnapAsync($"{index++:00}-schedule-configured-fr.png", log);
+        }
+
+        shell.Navigate("exclusions");
+        await Task.Delay(1500);
+        if (shell.CurrentPage is ExclusionsViewModel exclusions)
+        {
+            async Task AddAsync(ExclusionInputKind kind, string value, string reason)
+            {
+                exclusions.SelectedKind = exclusions.Kinds.First(k => k.Value == kind);
+                exclusions.Value = value;
+                exclusions.Reason = reason;
+                await exclusions.AddAsync();
+                log.Add($"exclusion add {kind} {value}: {exclusions.Message}");
+            }
+
+            var cleanFile = Path.Combine(demoScanDirectory!, "lisez-moi.txt");
+            var hash = File.Exists(cleanFile) ? Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(cleanFile))) : new string('0', 64);
+            await AddAsync(ExclusionInputKind.Folder, Path.Combine(demoScanDirectory!, "exclu"), "Dossier de démonstration exclu");
+            await AddAsync(ExclusionInputKind.Extension, ".bak", "Sauvegardes locales volumineuses");
+            await AddAsync(ExclusionInputKind.Sha256, hash, "Fichier de confiance (lisez-moi.txt)");
+            await Task.Delay(1200);
+            await SnapAsync($"{index++:00}-exclusions-configured-fr.png", log);
+
+            // Refus réel par le service : extension exécutable.
+            exclusions.SelectedKind = exclusions.Kinds.First(k => k.Value == ExclusionInputKind.Extension);
+            exclusions.Value = ".exe";
+            exclusions.Reason = string.Empty;
+            await exclusions.AddAsync();
+            log.Add($"exclusion refused: {exclusions.Message}");
+            await Task.Delay(600);
+            await SnapAsync($"{index++:00}-exclusions-refused-fr.png", log);
+            exclusions.Value = string.Empty;
+        }
+
+        return index;
     }
 
     /// <summary>

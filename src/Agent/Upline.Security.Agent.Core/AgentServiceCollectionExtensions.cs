@@ -71,10 +71,20 @@ public static class AgentServiceCollectionExtensions
         services.AddSingleton<IRequestHandler, ScansReportHandler>();
         services.AddSingleton<IRequestHandler, ScheduleGetHandler>();
         services.AddSingleton<IRequestHandler, ScheduleUpdateHandler>();
+        services.AddSingleton<IRequestHandler, ScheduleCreateHandler>();
+        services.AddSingleton<IRequestHandler, ScheduleDeleteHandler>();
+        services.AddSingleton<IRequestHandler, ExclusionsListHandler>();
+        services.AddSingleton<IRequestHandler, ExclusionsAddHandler>();
+        services.AddSingleton<IRequestHandler, ExclusionsUpdateHandler>();
+        services.AddSingleton<IRequestHandler, ExclusionsRemoveHandler>();
 
         // Adaptateurs de persistance et de diffusion utilisés par le scanner, la quarantaine et le planificateur.
         services.AddSingleton<IScanStore, ScanStore>();
         services.AddSingleton<IScanSettingsProvider, ScanSettingsProvider>();
+
+        // Exclusions : une seule source pour l'analyse et la protection en temps réel (IExclusionProvider).
+        services.AddSingleton<ExclusionService>();
+        services.AddSingleton<Contracts.Scanning.IExclusionProvider>(sp => sp.GetRequiredService<ExclusionService>());
         services.AddSingleton<IScanEventSink, ScanEventSink>();
         services.AddSingleton<IQuarantineStore, QuarantineStore>();
         services.AddSingleton<IScheduleStore, ScheduleStore>();

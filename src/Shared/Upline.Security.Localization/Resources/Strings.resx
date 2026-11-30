@@ -24,6 +24,8 @@
   <data name="Category_Scanning" xml:space="preserve"><value>Scanning</value></data>
   <data name="Category_Updates" xml:space="preserve"><value>Updates</value></data>
   <data name="Common_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Common_Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Common_Edit" xml:space="preserve"><value>Edit</value></data>
   <data name="Common_Never" xml:space="preserve"><value>Never</value></data>
   <data name="Common_None" xml:space="preserve"><value>None</value></data>
   <data name="Common_Refresh" xml:space="preserve"><value>Refresh</value></data>
@@ -90,6 +92,48 @@
   <data name="Event_ServiceError" xml:space="preserve"><value>Service error</value></data>
   <data name="Event_SuspiciousFile" xml:space="preserve"><value>Suspicious file</value></data>
   <data name="Event_ThreatDetected" xml:space="preserve"><value>Threat detected</value></data>
+  <data name="Exclusions_Add" xml:space="preserve"><value>Exclude</value></data>
+  <data name="Exclusions_AddDesc" xml:space="preserve"><value>The service validates the value before saving it; the change is recorded in the activity log.</value></data>
+  <data name="Exclusions_AddTitle" xml:space="preserve"><value>Add an exclusion</value></data>
+  <data name="Exclusions_Added" xml:space="preserve"><value>Exclusion added. It applies from the next scan.</value></data>
+  <data name="Exclusions_AddedBy" xml:space="preserve"><value>Added by {0} on {1}</value></data>
+  <data name="Exclusions_AdminNotice" xml:space="preserve"><value>Read-only: only an administrator can add, disable or delete an exclusion.</value></data>
+  <data name="Exclusions_AdminRequired" xml:space="preserve"><value>Only an administrator can change exclusions.</value></data>
+  <data name="Exclusions_Browse" xml:space="preserve"><value>Browse…</value></data>
+  <data name="Exclusions_Disabled" xml:space="preserve"><value>Disabled</value></data>
+  <data name="Exclusions_DisabledMessage" xml:space="preserve"><value>Exclusion disabled: the item is scanned again.</value></data>
+  <data name="Exclusions_EmptyCaption" xml:space="preserve"><value>Every file in scanned locations is checked.</value></data>
+  <data name="Exclusions_EmptyTitle" xml:space="preserve"><value>No exclusion</value></data>
+  <data name="Exclusions_Enabled" xml:space="preserve"><value>Exclusion active</value></data>
+  <data name="Exclusions_EnabledMessage" xml:space="preserve"><value>Exclusion enabled.</value></data>
+  <data name="Exclusions_Extensions" xml:space="preserve"><value>extensions</value></data>
+  <data name="Exclusions_Hashes" xml:space="preserve"><value>SHA-256 hashes</value></data>
+  <data name="Exclusions_HintExtension" xml:space="preserve"><value>Extension (e.g. .log, .bak)</value></data>
+  <data name="Exclusions_HintFile" xml:space="preserve"><value>File (absolute path)</value></data>
+  <data name="Exclusions_HintFolder" xml:space="preserve"><value>Folder (absolute path, all its content is excluded)</value></data>
+  <data name="Exclusions_HintHash" xml:space="preserve"><value>SHA-256 hash (64 hexadecimal characters)</value></data>
+  <data name="Exclusions_Kind" xml:space="preserve"><value>Type</value></data>
+  <data name="Exclusions_KindExtension" xml:space="preserve"><value>Extension</value></data>
+  <data name="Exclusions_KindFile" xml:space="preserve"><value>File</value></data>
+  <data name="Exclusions_KindFolder" xml:space="preserve"><value>Folder</value></data>
+  <data name="Exclusions_KindHash" xml:space="preserve"><value>SHA-256 hash</value></data>
+  <data name="Exclusions_ListTitle" xml:space="preserve"><value>Configured exclusions</value></data>
+  <data name="Exclusions_Notice" xml:space="preserve"><value>Exclusions are applied by the service to every scan (quick, full, custom, scheduled). Changes take effect from the next scan.</value></data>
+  <data name="Exclusions_Paths" xml:space="preserve"><value>folders and files</value></data>
+  <data name="Exclusions_PickFile" xml:space="preserve"><value>File to exclude</value></data>
+  <data name="Exclusions_PickFolder" xml:space="preserve"><value>Folder to exclude</value></data>
+  <data name="Exclusions_Reason" xml:space="preserve"><value>Reason (optional)</value></data>
+  <data name="Exclusions_RemoveMessage" xml:space="preserve"><value>“{0}” will be scanned again by UPLINE SECURITY.</value></data>
+  <data name="Exclusions_RemoveTitle" xml:space="preserve"><value>Delete exclusion?</value></data>
+  <data name="Exclusions_Removed" xml:space="preserve"><value>Exclusion deleted.</value></data>
+  <data name="Exclusions_RiskBody" xml:space="preserve"><value>An excluded file is never scanned: only exclude trusted items (confirmed false positive, large data folder). Drive roots, system folders and executable extensions (.exe, .dll, .ps1…) are refused.</value></data>
+  <data name="Exclusions_RiskTitle" xml:space="preserve"><value>Every exclusion reduces protection</value></data>
+  <data name="Exclusions_Scope" xml:space="preserve"><value>Applies to</value></data>
+  <data name="Exclusions_ScopeAll" xml:space="preserve"><value>All protections</value></data>
+  <data name="Exclusions_ScopeRealtime" xml:space="preserve"><value>Real-time only</value></data>
+  <data name="Exclusions_ScopeScan" xml:space="preserve"><value>Scans only</value></data>
+  <data name="Exclusions_Subtitle" xml:space="preserve"><value>Folders, files, extensions and hashes ignored by the scan engine.</value></data>
+  <data name="Exclusions_Total" xml:space="preserve"><value>exclusions</value></data>
   <data name="History_AllCategories" xml:space="preserve"><value>All categories</value></data>
   <data name="History_Empty" xml:space="preserve"><value>No event matches these criteria.</value></data>
   <data name="History_PageOf" xml:space="preserve"><value>Page {0} of {1} · {2} event(s)</value></data>
@@ -144,6 +188,7 @@
   <data name="Module_updates.verification" xml:space="preserve"><value>Update verification</value></data>
   <data name="Nav_About" xml:space="preserve"><value>About</value></data>
   <data name="Nav_Dashboard" xml:space="preserve"><value>Dashboard</value></data>
+  <data name="Nav_Exclusions" xml:space="preserve"><value>Exclusions</value></data>
   <data name="Nav_History" xml:space="preserve"><value>Activity History</value></data>
   <data name="Nav_License" xml:space="preserve"><value>License</value></data>
   <data name="Nav_Protection" xml:space="preserve"><value>Protection</value></data>
@@ -151,6 +196,7 @@
   <data name="Nav_Ransomware" xml:space="preserve"><value>Anti-ransomware</value></data>
   <data name="Nav_Reports" xml:space="preserve"><value>Reports</value></data>
   <data name="Nav_Scan" xml:space="preserve"><value>Antivirus Scan</value></data>
+  <data name="Nav_Schedule" xml:space="preserve"><value>Scheduling</value></data>
   <data name="Nav_Settings" xml:space="preserve"><value>Settings</value></data>
   <data name="Nav_Threats" xml:space="preserve"><value>Threat Center</value></data>
   <data name="Nav_Updates" xml:space="preserve"><value>Updates</value></data>
@@ -287,19 +333,43 @@
   <data name="Scan_ViewReport" xml:space="preserve"><value>View report</value></data>
   <data name="Scan_ViewThreats" xml:space="preserve"><value>Threat center</value></data>
   <data name="Scan_Volume" xml:space="preserve"><value>Volume</value></data>
+  <data name="Schedule_ActiveCount" xml:space="preserve"><value>active scheduled scans</value></data>
+  <data name="Schedule_Add" xml:space="preserve"><value>Schedule</value></data>
+  <data name="Schedule_AddTitle" xml:space="preserve"><value>New scheduled scan</value></data>
+  <data name="Schedule_Added" xml:space="preserve"><value>Scheduled scan added.</value></data>
+  <data name="Schedule_AdminNotice" xml:space="preserve"><value>You are viewing the schedule read-only. Run UPLINE SECURITY as administrator to add, edit or delete a scheduled scan.</value></data>
   <data name="Schedule_AdminRequired" xml:space="preserve"><value>Only an administrator can change the schedule.</value></data>
   <data name="Schedule_Daily" xml:space="preserve"><value>Every day</value></data>
   <data name="Schedule_Day" xml:space="preserve"><value>Day</value></data>
+  <data name="Schedule_DeleteMessage" xml:space="preserve"><value>{0}, {1}. This scan will no longer start automatically. A scan already running is not interrupted.</value></data>
+  <data name="Schedule_DeleteTitle" xml:space="preserve"><value>Delete scheduled scan?</value></data>
+  <data name="Schedule_Deleted" xml:space="preserve"><value>Scheduled scan deleted.</value></data>
   <data name="Schedule_Desc" xml:space="preserve"><value>Run by the service at this computer's local time, even with the interface closed. Postponed if a scan is already running.</value></data>
+  <data name="Schedule_DisabledMessage" xml:space="preserve"><value>Scheduled scan disabled.</value></data>
+  <data name="Schedule_EditTitle" xml:space="preserve"><value>Edit scheduled scan</value></data>
+  <data name="Schedule_EmptyCaption" xml:space="preserve"><value>Add a daily quick scan or a weekly full scan to check this computer regularly.</value></data>
+  <data name="Schedule_EmptyTitle" xml:space="preserve"><value>No scheduled scan</value></data>
   <data name="Schedule_Enabled" xml:space="preserve"><value>Enabled</value></data>
+  <data name="Schedule_EnabledMessage" xml:space="preserve"><value>Scheduled scan enabled.</value></data>
+  <data name="Schedule_EveryDayAt" xml:space="preserve"><value>Every day at {0}</value></data>
+  <data name="Schedule_EveryWeekAt" xml:space="preserve"><value>Every {0} at {1}</value></data>
   <data name="Schedule_Frequency" xml:space="preserve"><value>Frequency</value></data>
   <data name="Schedule_Last" xml:space="preserve"><value>Last:</value></data>
+  <data name="Schedule_ListTitle" xml:space="preserve"><value>Scheduled scans</value></data>
   <data name="Schedule_Next" xml:space="preserve"><value>Next run:</value></data>
+  <data name="Schedule_NextGlobal" xml:space="preserve"><value>Next scheduled scan</value></data>
+  <data name="Schedule_NoneActive" xml:space="preserve"><value>No active scheduled scan</value></data>
   <data name="Schedule_NotPlanned" xml:space="preserve"><value>disabled</value></data>
+  <data name="Schedule_Notice" xml:space="preserve"><value>If the computer was off at the scheduled time, the missed scan runs when the service next starts (up to 7 days late). Configured exclusions also apply to scheduled scans.</value></data>
   <data name="Schedule_Saved" xml:space="preserve"><value>Schedule saved.</value></data>
   <data name="Schedule_ScanType" xml:space="preserve"><value>Scan type</value></data>
+  <data name="Schedule_StatusActive" xml:space="preserve"><value>Active</value></data>
+  <data name="Schedule_StatusDisabled" xml:space="preserve"><value>Disabled</value></data>
+  <data name="Schedule_Subtitle" xml:space="preserve"><value>Quick or full scans started automatically by the service at a fixed time.</value></data>
   <data name="Schedule_Time" xml:space="preserve"><value>Time (HH:mm)</value></data>
   <data name="Schedule_Title" xml:space="preserve"><value>Scheduled scan</value></data>
+  <data name="Schedule_Weekdays" xml:space="preserve"><value>Monday to Friday</value></data>
+  <data name="Schedule_WeekdaysAt" xml:space="preserve"><value>Monday to Friday at {0}</value></data>
   <data name="Schedule_Weekly" xml:space="preserve"><value>Every week</value></data>
   <data name="Settings_ConnectionState" xml:space="preserve"><value>State</value></data>
   <data name="Settings_ConnectionTitle" xml:space="preserve"><value>Service connection</value></data>
