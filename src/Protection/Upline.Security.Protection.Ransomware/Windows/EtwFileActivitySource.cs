@@ -29,6 +29,7 @@ public sealed class EtwFileActivitySource(string sessionName) : IFileActivitySou
     private readonly ConcurrentDictionary<ulong, string> _openFiles = new();
     private TraceEventSession? _session;
     private Thread? _thread;
+    private Timer? _flushTimer;
     private Func<string, bool> _isInScope = _ => false;
     private Action<FileActivityEvent> _onEvent = _ => { };
 
@@ -72,6 +73,10 @@ public sealed class EtwFileActivitySource(string sessionName) : IFileActivitySou
                 Name = "UPLINE anti-ransomware ETW",
             };
             _thread.Start();
+
+            // Les tampons temps réel ne sont livrés qu'une fois pleins ou chaque seconde : un vidage
+            // forcé toutes les 200 ms réduit le délai entre l'écriture d'un fichier et la réaction.
+            _flushTimer = new Timer(_ => FlushQuietly(session), null, TimeSpan.FromMilliseconds(200), TimeSpan.FromMilliseconds(200));
         }
         catch
         {
@@ -83,6 +88,8 @@ public sealed class EtwFileActivitySource(string sessionName) : IFileActivitySou
 
     public void Stop()
     {
+        _flushTimer?.Dispose();
+        _flushTimer = null;
         var session = _session;
         _session = null;
         if (session is not null)
@@ -104,6 +111,19 @@ public sealed class EtwFileActivitySource(string sessionName) : IFileActivitySou
     }
 
     public void Dispose() => Stop();
+
+    private static void FlushQuietly(TraceEventSession session)
+    {
+        try
+        {
+            session.Flush();
+        }
+#pragma warning disable CA1031 // Vidage opportuniste : une session en cours d'arrêt est ignorée.
+        catch (Exception)
+#pragma warning restore CA1031
+        {
+        }
+    }
 
     private static void Process(TraceEventSession session)
     {

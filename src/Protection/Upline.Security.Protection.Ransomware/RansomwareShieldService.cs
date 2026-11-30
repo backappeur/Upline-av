@@ -27,7 +27,7 @@ public sealed partial class RansomwareShieldService : ISecurityModule, IRansomwa
     public const string ThreatNameBehavior = "Behavior:Win32/Ransomware.MassEncryption";
     public const string ThreatNameDecoy = "Behavior:Win32/Ransomware.DecoyTampering";
 
-    private static readonly TimeSpan WriteSettleDelay = TimeSpan.FromMilliseconds(600);
+    private static readonly TimeSpan WriteSettleDelay = TimeSpan.FromMilliseconds(400);
 
     private static readonly HashSet<string> CriticalProcesses = new(StringComparer.OrdinalIgnoreCase)
     {
