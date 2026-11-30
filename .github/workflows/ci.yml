@@ -34,7 +34,7 @@ jobs:
       - name: CI only - exclude test sample folders from the runner's Defender
         shell: pwsh
         run: |
-          $dirs = @((Join-Path ([IO.Path]::GetTempPath()) 'upline-tests'), (Join-Path $env:RUNNER_TEMP 'upline-demo'))
+          $dirs = @((Join-Path ([IO.Path]::GetTempPath()) 'upline-tests'), (Join-Path $env:RUNNER_TEMP 'upline-demo'), (Join-Path $env:RUNNER_TEMP 'upline-demo-ransomware'))
           foreach ($d in $dirs) { New-Item -ItemType Directory -Force $d | Out-Null }
           try { Add-MpPreference -ExclusionPath $dirs -ErrorAction Stop; "Exclusions: $($dirs -join ', ')" }
           catch { "Defender not configurable on this runner: $($_.Exception.Message)" }
@@ -77,12 +77,27 @@ jobs:
           [IO.File]::WriteAllText((Join-Path $demo 'chargeur.ps1'), $cradle)
           'UPLINE SECURITY - fichier sain.' | Set-Content (Join-Path $demo 'lisez-moi.txt')
           Get-ChildItem $demo | Format-Table Name, Length
-          $p = Start-Process -FilePath ./artifacts/Desktop/Upline.Security.Desktop.exe -ArgumentList @('--capture-screenshots', $out, '--lang', 'fr', '--demo-update', (Resolve-Path 'samples/update-feed').Path, '--demo-scan', $demo) -PassThru
-          if (-not $p.WaitForExit(300000)) { $p.Kill(); throw 'Capture timeout' }
+          # Dossier de test anti-ransomware : copies de documents factices, fichier témoin exigé par le
+          # simulateur inoffensif (samples/ransomware-simulator), qui refuse d'agir ailleurs.
+          $rw = Join-Path $env:RUNNER_TEMP 'upline-demo-ransomware'
+          New-Item -ItemType Directory -Force $rw | Out-Null
+          'Dossier de test anti-ransomware UPLINE SECURITY.' | Set-Content (Join-Path $rw 'UPLINE-SIMULATION.txt')
+          for ($i = 1; $i -le 40; $i++) {
+            $rand = [Security.Cryptography.RandomNumberGenerator]::GetBytes(20000)
+            switch ($i % 3) {
+              0 { [IO.File]::WriteAllBytes((Join-Path $rw ("facture-{0:00}.pdf" -f $i)), [byte[]]([Text.Encoding]::ASCII.GetBytes("%PDF-1.7`n") + $rand)) }
+              1 { [IO.File]::WriteAllBytes((Join-Path $rw ("contrat-{0:00}.docx" -f $i)), [byte[]](@(0x50,0x4B,0x03,0x04) + $rand)) }
+              2 { Set-Content (Join-Path $rw ("notes-{0:00}.txt" -f $i)) (("Compte rendu de reunion numero $i. " * 300)) }
+            }
+          }
+          $p = Start-Process -FilePath ./artifacts/Desktop/Upline.Security.Desktop.exe -ArgumentList @('--capture-screenshots', $out, '--lang', 'fr', '--demo-update', (Resolve-Path 'samples/update-feed').Path, '--demo-scan', $demo, '--demo-ransomware', $rw, '--demo-ransomware-script', (Resolve-Path 'samples/ransomware-simulator/simulate-ransomware.ps1').Path) -PassThru
+          if (-not $p.WaitForExit(420000)) { $p.Kill(); throw 'Capture timeout' }
           Get-Content (Join-Path $out 'capture.log')
           $count = (Get-ChildItem $out -Filter *.png).Count
           "$count screenshots"
-          if ($count -lt 28) { throw 'Missing screenshots' }
+          if ($count -lt 36) { throw 'Missing screenshots' }
+          "Ransomware demo folder after the attack:"
+          Get-ChildItem $rw | Format-Table Name, Length
 
       - name: Restart service (stop / start)
         shell: pwsh

@@ -20,6 +20,12 @@ public sealed class ScreenshotCapture(Window window, ShellViewModel shell, Agent
         "history", "reports", "updates", "license", "settings", "about",
     ];
 
+    /// <summary>Dossier de test protégé pour la démonstration anti-ransomware (contient UPLINE-SIMULATION.txt).</summary>
+    public string? DemoRansomwareDirectory { get; init; }
+
+    /// <summary>Simulateur de rançongiciel inoffensif (samples/ransomware-simulator).</summary>
+    public string? DemoRansomwareScript { get; init; }
+
     public async Task RunAsync()
     {
         Directory.CreateDirectory(outputDirectory);
@@ -51,8 +57,13 @@ public sealed class ScreenshotCapture(Window window, ShellViewModel shell, Agent
                 index = await CaptureDemoScanAsync(index, log);
             }
 
+            if (DemoRansomwareDirectory is not null && DemoRansomwareScript is not null)
+            {
+                index = await CaptureDemoRansomwareAsync(index, log);
+            }
+
             LocalizationManager.Instance.SetCulture(CultureInfo.GetCultureInfo("en-US"));
-            foreach (var page in new[] { "dashboard", "scan", "threats", "reports", "updates" })
+            foreach (var page in new[] { "dashboard", "scan", "threats", "reports", "updates", "ransomware" })
             {
                 await CaptureAsync(page, $"{index++:00}-{page}-en.png", log);
             }
@@ -153,6 +164,81 @@ public sealed class ScreenshotCapture(Window window, ShellViewModel shell, Agent
         }
 
         await CaptureAsync("dashboard", $"{index++:00}-dashboard-after-update-fr.png", log);
+        return index;
+    }
+
+    /// <summary>
+    /// Démonstration réelle anti-ransomware : le dossier de test préparé par la CI est ajouté aux dossiers
+    /// protégés, puis le simulateur inoffensif (chiffrement AES + renommage en série) y est lancé.
+    /// Le service doit détecter et arrêter le processus : les captures montrent l'incident réel.
+    /// </summary>
+    private async Task<int> CaptureDemoRansomwareAsync(int index, List<string> log)
+    {
+        shell.Navigate("ransomware");
+        await Task.Delay(1500);
+        if (shell.CurrentPage is not RansomwareViewModel page)
+        {
+            log.Add("ransomware page not available");
+            return index;
+        }
+
+        page.SetFolders([.. page.Folders.Select(f => f.Path), DemoRansomwareDirectory!]);
+        page.Enabled = true;
+        await page.SaveAsync();
+        log.Add($"ransomware settings: {page.SettingsMessage} status={page.StatusTitle} / {page.StatusDetail}");
+        await Task.Delay(2500);
+        await page.RefreshAsync();
+        await Task.Delay(1200);
+        await SnapAsync($"{index++:00}-ransomware-protected-fr.png", log);
+
+        using var simulator = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("powershell.exe")
+        {
+            ArgumentList = { "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", DemoRansomwareScript!, "-Target", DemoRansomwareDirectory! },
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardOutput = true,
+        });
+        if (simulator is null)
+        {
+            log.Add("simulator not started");
+            return index;
+        }
+
+        var output = simulator.StandardOutput.ReadToEndAsync();
+        var exited = await Task.Run(() => simulator.WaitForExit(60_000));
+        log.Add($"simulator pid={simulator.Id} exited={exited} code={(exited ? simulator.ExitCode : -1)}");
+        log.Add("simulator output: " + (await output).Replace(Environment.NewLine, " | ", StringComparison.Ordinal));
+        var encrypted = Directory.GetFiles(DemoRansomwareDirectory!, "*.upline-locked").Length;
+        var remaining = Directory.GetFiles(DemoRansomwareDirectory!).Length;
+        log.Add($"files encrypted={encrypted} total={remaining}");
+
+        var deadline = DateTime.UtcNow.AddSeconds(15);
+        do
+        {
+            await page.RefreshAsync();
+            await Task.Delay(500);
+        }
+        while (page.Incidents.Count == 0 && DateTime.UtcNow < deadline);
+
+        log.Add($"ransomware incidents={page.Incidents.Count} blocked={page.BlockedCount} events={page.EventsCount} alert={page.AlertMessage}");
+        await Task.Delay(1200);
+        FindScrollViewer(window)?.ScrollToTop();
+        await SnapAsync($"{index++:00}-ransomware-blocked-fr.png", log);
+        if (FindScrollViewer(window) is { } scroller)
+        {
+            scroller.ScrollToVerticalOffset(520);
+            await Task.Delay(900);
+            await SnapAsync($"{index++:00}-ransomware-incident-fr.png", log);
+            scroller.ScrollToEnd();
+            await Task.Delay(900);
+            await SnapAsync($"{index++:00}-ransomware-settings-fr.png", log);
+        }
+
+        foreach (var other in new[] { "threats", "history", "protection", "dashboard" })
+        {
+            await CaptureAsync(other, $"{index++:00}-{other}-after-ransomware-fr.png", log);
+        }
+
         return index;
     }
 
