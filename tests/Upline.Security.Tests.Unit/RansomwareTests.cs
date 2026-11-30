@@ -248,6 +248,16 @@ public sealed class RansomwareShieldServiceTests : IDisposable
         }
 
         var incident = await _sink.WaitAsync();
+
+        // Événements encore en file après l'arrêt : aucun second incident pour ce processus.
+        for (var i = 0; i < 12; i++)
+        {
+            _source.Raise(new FileActivityEvent(777, FileActivityKind.Written, Path.Combine(_folder, $"facture-{i}.pdf"), null, DateTime.UtcNow));
+        }
+
+        await Task.Delay(1500);
+        Assert.Single(_sink.Incidents);
+        Assert.Equal("chiffreur", incident.ProcessName);
         Assert.Equal(777, incident.ProcessId);
         Assert.True(incident.ProcessStopped);
         Assert.Contains(777, _processes.Suspended);

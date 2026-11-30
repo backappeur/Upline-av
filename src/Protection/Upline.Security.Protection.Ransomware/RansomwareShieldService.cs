@@ -584,8 +584,8 @@ public sealed partial class RansomwareShieldService : ISecurityModule, IRansomwa
                 : "Mode alerte seule : aucun processus arrêté.");
         }
 
-        _analyzer.Forget(detection.ProcessId);
-        _identities.TryRemove(detection.ProcessId, out _);
+        // L'état « signalé » est conservé (10 min) : les événements encore en file pour ce processus
+        // arrêté ne doivent pas produire un second incident.
 
         var incident = new RansomwareIncidentDto(
             Guid.CreateVersion7(),
