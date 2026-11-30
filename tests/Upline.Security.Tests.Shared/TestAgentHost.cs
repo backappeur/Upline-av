@@ -1,6 +1,7 @@
 using System.IO.Pipes;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Upline.Security.Agent.Communication.Client;
@@ -9,6 +10,7 @@ using Upline.Security.Agent.Configuration;
 using Upline.Security.Agent.Core;
 using Upline.Security.Agent.Service;
 using Upline.Security.Data.Local;
+using Upline.Security.Protection.Ransomware;
 
 namespace Upline.Security.Tests.Shared;
 
@@ -61,6 +63,10 @@ public sealed class TestAgentHost : IAsyncDisposable
 
         builder.Services.AddUplineAgentCore(options);
         builder.Services.AddUplineModules();
+
+        // Anti-ransomware : aucun dossier personnel protégé par défaut (pas de leurres chez le développeur),
+        // session ETW propre à l'instance. Les tests qui l'exercent configurent leurs propres dossiers.
+        builder.Services.Replace(ServiceDescriptor.Singleton(new RansomwareEnvironment([dataRoot], "UplineSecurity-Test-" + pipeName, () => [])));
         configure?.Invoke(builder.Services);
         var host = builder.Build();
         await host.StartAsync();

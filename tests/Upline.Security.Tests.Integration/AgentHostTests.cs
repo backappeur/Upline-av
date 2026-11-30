@@ -66,11 +66,16 @@ public class AgentHostTests
         Assert.Equal(OperatingSystem.IsWindows() ? ModuleStatus.Healthy : ModuleStatus.Unavailable, byId["detection.yara"].Status);
 
         // Aucune protection permanente n'est présentée comme opérationnelle avant sa version.
-        foreach (var id in new[] { "protection.realtime", "protection.ransomware", "protection.removable", "platform.amsi" })
+        foreach (var id in new[] { "protection.realtime", "protection.removable", "platform.amsi" })
         {
             Assert.Equal(ModuleStatus.Unavailable, byId[id].Status);
             Assert.NotNull(byId[id].PlannedRelease);
         }
+
+        // Anti-ransomware : implémenté, mais jamais « sain » sans surveillance noyau réelle. L'hôte de test ne
+        // protège aucun dossier (désactivé) ; hors Windows, la surveillance ETW est indisponible et dite comme telle.
+        Assert.Null(byId["protection.ransomware"].PlannedRelease);
+        Assert.Equal(OperatingSystem.IsWindows() ? ModuleStatus.Degraded : ModuleStatus.Unavailable, byId["protection.ransomware"].Status);
     }
 
     [Fact]

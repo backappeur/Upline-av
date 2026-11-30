@@ -195,3 +195,31 @@ public sealed class UpdatesConfigureHandler(IEnumerable<IUpdateService> updates)
             : HandlerResult.Ok(await service.ConfigureAsync(request, context.Client.UserName, cancellationToken).ConfigureAwait(false));
     }
 }
+
+public sealed class RansomwareGetHandler(IEnumerable<Contracts.Protection.IRansomwareShield> shields) : IRequestHandler
+{
+    public string Operation => Operations.RansomwareGet;
+
+    public async Task<HandlerResult> HandleAsync(RequestContext context, CancellationToken cancellationToken)
+    {
+        var shield = shields.FirstOrDefault();
+        return shield is null
+            ? HandlerResult.NotAvailable("Protection anti-ransomware", "V3.0")
+            : HandlerResult.Ok(await shield.GetOverviewAsync(cancellationToken).ConfigureAwait(false));
+    }
+}
+
+public sealed class RansomwareConfigureHandler(IEnumerable<Contracts.Protection.IRansomwareShield> shields) : IRequestHandler
+{
+    public string Operation => Operations.RansomwareConfigure;
+
+    public async Task<HandlerResult> HandleAsync(RequestContext context, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        var request = context.GetPayload<Contracts.Protection.RansomwareSettingsDto>();
+        var shield = shields.FirstOrDefault();
+        return shield is null
+            ? HandlerResult.NotAvailable("Configuration anti-ransomware", "V3.0")
+            : HandlerResult.Ok(await shield.ConfigureAsync(request, context.Client.UserName, cancellationToken).ConfigureAwait(false));
+    }
+}
