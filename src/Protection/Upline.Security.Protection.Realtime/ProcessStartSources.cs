@@ -50,6 +50,7 @@ public sealed partial class WmiProcessStartSource : IProcessStartSource
     private readonly Lock _gate = new();
     private ManagementEventWatcher? _watcher;
     private Action<ProcessStartEvent>? _callback;
+    private volatile bool _polling;
 
     public bool IsSupported => true;
 
@@ -61,22 +62,47 @@ public sealed partial class WmiProcessStartSource : IProcessStartSource
         lock (_gate)
         {
             StopCore();
-            try
+            _callback = onStart;
+
+            // 1. Trace noyau : notification immédiate, mais la session « NT Kernel Logger » peut être
+            //    indisponible (serveurs, machines virtuelles, autre outil qui l'occupe).
+            if (TryStartWatcher("SELECT ProcessID, ProcessName FROM Win32_ProcessStartTrace", out var traceError))
             {
-                _callback = onStart;
-                _watcher = new ManagementEventWatcher(new WqlEventQuery("SELECT ProcessID, ProcessName FROM Win32_ProcessStartTrace"));
-                _watcher.EventArrived += OnEventArrived;
-                _watcher.Start();
-                IsRunning = true;
+                _polling = false;
                 message = "Exécutions surveillées (WMI Win32_ProcessStartTrace).";
                 return true;
             }
-            catch (Exception ex) when (ex is ManagementException or UnauthorizedAccessException or COMException or PlatformNotSupportedException)
+
+            // 2. Repli : création d'instance Win32_Process, interrogée chaque seconde par WMI.
+            if (TryStartWatcher("SELECT * FROM __InstanceCreationEvent WITHIN 1 WHERE TargetInstance ISA 'Win32_Process'", out var pollingError))
             {
-                StopCore();
-                message = $"Surveillance des exécutions indisponible : {ex.Message}";
-                return false;
+                _polling = true;
+                message = $"Exécutions surveillées (WMI Win32_Process, interrogation chaque seconde : un programme très bref peut échapper à l'analyse). Trace noyau indisponible : {traceError}";
+                return true;
             }
+
+            _callback = null;
+            message = $"Surveillance des exécutions indisponible : {traceError} / {pollingError}";
+            return false;
+        }
+    }
+
+    private bool TryStartWatcher(string query, out string? error)
+    {
+        try
+        {
+            _watcher = new ManagementEventWatcher(new WqlEventQuery(query));
+            _watcher.EventArrived += OnEventArrived;
+            _watcher.Start();
+            IsRunning = true;
+            error = null;
+            return true;
+        }
+        catch (Exception ex) when (ex is ManagementException or UnauthorizedAccessException or COMException or PlatformNotSupportedException)
+        {
+            StopCore();
+            error = ex.Message.Trim();
+            return false;
         }
     }
 
@@ -156,6 +182,15 @@ public sealed partial class WmiProcessStartSource : IProcessStartSource
     {
         try
         {
+            if (_polling)
+            {
+                using var process = (ManagementBaseObject)e.NewEvent["TargetInstance"];
+                var processId = Convert.ToInt32(process["ProcessId"], System.Globalization.CultureInfo.InvariantCulture);
+                var image = process["ExecutablePath"] as string ?? GetImagePath(processId);
+                _callback?.Invoke(new ProcessStartEvent(processId, process["Name"] as string ?? string.Empty, image));
+                return;
+            }
+
             var pid = Convert.ToInt32(e.NewEvent["ProcessID"], System.Globalization.CultureInfo.InvariantCulture);
             var name = e.NewEvent["ProcessName"] as string ?? string.Empty;
             _callback?.Invoke(new ProcessStartEvent(pid, name, GetImagePath(pid)));

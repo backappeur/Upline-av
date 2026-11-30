@@ -56,18 +56,21 @@
 
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
                             <TextBlock Text="{infra:Tr Realtime_Label}" FontSize="12" FontWeight="SemiBold" Foreground="#99E0F2FE" />
-                            <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                                <TextBlock Text="{Binding RealtimeTitle}" FontFamily="{StaticResource DisplayFont}" FontSize="24" FontWeight="SemiBold" Foreground="White" TextWrapping="Wrap" />
-                                <Border Style="{StaticResource Badge}" Margin="12,0,0,0" VerticalAlignment="Center"
-                                        Background="{Binding RealtimeTone, Converter={StaticResource ToneToBrush}, ConverterParameter=soft}">
-                                    <TextBlock Text="{Binding RealtimeStatusText}" FontSize="11.5" FontWeight="SemiBold" Foreground="{Binding RealtimeTone, Converter={StaticResource ToneToBrush}}" />
-                                </Border>
-                            </StackPanel>
+                            <!-- Titre sur toute la largeur disponible : il passe à la ligne au lieu d'être coupé. -->
+                            <TextBlock Text="{Binding RealtimeTitle}" FontFamily="{StaticResource DisplayFont}" FontSize="24" FontWeight="SemiBold" Foreground="White" TextWrapping="Wrap" Margin="0,6,0,0" />
+                            <Border Style="{StaticResource Badge}" Margin="0,8,0,0" HorizontalAlignment="Left"
+                                    Background="{Binding RealtimeTone, Converter={StaticResource ToneToBrush}, ConverterParameter=soft}">
+                                <TextBlock Text="{Binding RealtimeStatusText}" FontSize="11.5" FontWeight="SemiBold" Foreground="{Binding RealtimeTone, Converter={StaticResource ToneToBrush}}" />
+                            </Border>
                             <TextBlock Text="{Binding RealtimeDetail}" FontSize="13" Foreground="#CCE2E8F0" Margin="0,8,0,0" TextWrapping="Wrap" MaxWidth="560" HorizontalAlignment="Left" />
-                            <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
-                                <Ellipse Width="8" Height="8" VerticalAlignment="Center" Margin="0,0,8,0" Fill="{Binding ExecutionTone, Converter={StaticResource ToneToBrush}}" />
-                                <TextBlock Text="{Binding ExecutionText}" FontSize="12.5" Foreground="#CCE2E8F0" TextWrapping="Wrap" MaxWidth="540" />
-                            </StackPanel>
+                            <Grid Margin="0,14,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Ellipse Width="8" Height="8" VerticalAlignment="Top" Margin="0,5,8,0" Fill="{Binding ExecutionTone, Converter={StaticResource ToneToBrush}}" />
+                                <TextBlock Grid.Column="1" Text="{Binding ExecutionText}" FontSize="12.5" Foreground="#CCE2E8F0" TextWrapping="Wrap" MaxWidth="540" HorizontalAlignment="Left" />
+                            </Grid>
                             <TextBlock Text="{Binding ActiveSinceText}" FontSize="12" Foreground="#99E2E8F0" Margin="16,4,0,0"
                                        Visibility="{Binding IsRealtimeOn, Converter={StaticResource BoolToVisibility}}" />
                             <Grid Margin="0,18,0,0" HorizontalAlignment="Left" IsEnabled="{Binding IsAdministrator}">
@@ -80,7 +83,7 @@
                         </StackPanel>
 
                         <!-- Compteurs (session du service) -->
-                        <Border Grid.Column="2" Background="#1AFFFFFF" CornerRadius="14" Padding="20,16" MinWidth="270" VerticalAlignment="Center" BorderBrush="#26FFFFFF" BorderThickness="1">
+                        <Border Grid.Column="2" Background="#1AFFFFFF" CornerRadius="14" Padding="20,16" MinWidth="270" Margin="24,0,0,0" VerticalAlignment="Center" BorderBrush="#26FFFFFF" BorderThickness="1">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />

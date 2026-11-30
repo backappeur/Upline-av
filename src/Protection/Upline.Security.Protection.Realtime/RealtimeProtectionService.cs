@@ -254,6 +254,10 @@ public sealed partial class RealtimeProtectionService(
         _roots = roots;
         _executionActive = processes.TryStart(OnProcessStarted, out var executionMessage);
         _executionMessage = executionMessage;
+        if (!_executionActive && processes.IsSupported)
+        {
+            LogExecutionUnavailable(logger, executionMessage);
+        }
 
         var token = _cts.Token;
         var tasks = new List<Task> { Task.Run(() => SchedulerLoopAsync(token), CancellationToken.None) };
@@ -681,6 +685,9 @@ public sealed partial class RealtimeProtectionService(
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Protection en temps réel : {State}")]
     private static partial void LogStateChanged(ILogger logger, RealtimeState state);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Temps réel : {Message}")]
+    private static partial void LogExecutionUnavailable(ILogger logger, string message);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Protection en temps réel reconfigurée par {Actor} : {State}")]
     private static partial void LogConfigured(ILogger logger, string actor, RealtimeState state);

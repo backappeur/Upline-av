@@ -10,7 +10,7 @@ heuristique, corrélation).
 | Événement | Mécanisme | Délai d'analyse |
 |---|---|---|
 | Fichier créé, modifié ou renommé | `FileSystemWatcher` récursif sur chaque dossier surveillé (tampon de 64 Ko) | Après 0,7 s sans nouvelle écriture sur le fichier (stabilisation) |
-| Programme lancé | WMI `Win32_ProcessStartTrace` ; chemin de l'image lu par `QueryFullProcessImageName` | Immédiat |
+| Programme lancé | WMI `Win32_ProcessStartTrace` ; chemin de l'image lu par `QueryFullProcessImageName`. Repli si la trace noyau est indisponible : `__InstanceCreationEvent` sur `Win32_Process`, interrogé chaque seconde | Immédiat (repli : ≤ 1 s) |
 
 Dossiers surveillés par défaut (Windows) : `C:\Users` (Téléchargements, Bureau, Documents,
 AppData et Temp de tous les profils), `C:\ProgramData` et `C:\Windows\Temp`. Un administrateur
@@ -59,7 +59,7 @@ Chaque détection est enregistrée dans `ThreatEvents` avec la source `Realtime`
   malveillant peut donc s'exécuter quelques instants avant d'être arrêté.
 - Lors d'un afflux massif d'événements, Windows peut en perdre (débordement du tampon) : ils sont
   comptés, la protection passe en « Partielle » pendant 5 minutes et une analyse rapide est conseillée.
-- La surveillance des exécutions nécessite le service en LocalSystem (WMI).
+- La surveillance des exécutions nécessite le service en LocalSystem (WMI). En mode repli (interrogation chaque seconde), un programme qui se termine en moins d'une seconde peut échapper à l'analyse de son exécution ; la raison du repli est affichée et journalisée.
 - **Microsoft Defender doit rester activé.** UPLINE SECURITY ne le modifie jamais.
 
 ## Réglages (administrateur)
