@@ -50,6 +50,7 @@ public class PipeSecurityTests
     [InlineData(Operations.QuarantineDelete)]
     [InlineData(Operations.ProtectionUpdate)]
     [InlineData(Operations.UpdatesApply)]
+    [InlineData(Operations.RealtimeConfigure)]
     public async Task Standard_user_cannot_run_sensitive_operations(string operation)
     {
         await using var agent = await TestAgentHost.StartAsync(identity: TestAgentHost.StandardUser);

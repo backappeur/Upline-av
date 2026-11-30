@@ -1,5 +1,22 @@
 # Journal des modifications
 
+## [3.0.0-realtime] — 2026-11-30
+
+### Ajouté
+- Protection en temps réel (`protection.realtime`) : surveillance récursive des emplacements à risque (profils utilisateurs, ProgramData, Temp de Windows) et de dossiers ajoutés par un administrateur ; analyse des fichiers créés, modifiés ou renommés après stabilisation de l'écriture ; analyse de chaque programme lancé (WMI `Win32_ProcessStartTrace`).
+- Quarantaine immédiate des détections confirmées et arrêt du processus détecté au démarrage (options, actives par défaut) ; soupçons signalés sans action ; fichiers restaurés par un administrateur laissés en place.
+- File d'analyse bornée avec fils de priorité basse, nouvel essai des fichiers verrouillés, cache des fichiers sains invalidé à chaque mise à jour des bases, comptage des événements perdus.
+- États réels Active / Partielle / Désactivée / En échec ; nouveau statut de module `Disabled` ; un module `Degraded` reste compté comme protection active, avec sa raison.
+- Opérations IPC `realtime.get` et `realtime.configure` ; `protection.update` opérationnel pour la protection en temps réel ; `ThreatSummaryDto.Source` et `ThreatEventNotification.Source/Trigger`.
+- Paramètres `realtime.enabled`, `realtime.autoQuarantine`, `realtime.terminateProcesses`, `realtime.scanAllFiles`, `realtime.extraPaths` (audités).
+- Interface : page Protection refondue (interrupteur, compteurs, dossiers surveillés, réactions automatiques, détections récentes, limites), tableau de bord centré sur l'état du temps réel, source « Temps réel » dans le Centre des menaces, journal d'activité.
+- 35 tests (filtre, réglages, état de protection, scénarios de bout en bout : création, modification, renommage, exécution, désactivation, redémarrage du service, dossier absent, exclusions, restauration).
+
+### Limitations connues
+- Mode utilisateur, sans pilote minifiltre noyau : l'analyse a lieu juste après l'écriture ou le démarrage, sans bloquer l'opération à l'avance.
+- Les événements perdus lors d'un afflux massif sont comptés et signalés, pas rattrapés automatiquement (une analyse rapide est conseillée).
+- Microsoft Defender doit rester activé.
+
 ## [2.1.0-signed-updates] — 2026-11-29
 
 ### Ajouté

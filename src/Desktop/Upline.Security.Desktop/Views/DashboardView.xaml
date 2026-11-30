@@ -63,7 +63,7 @@
                                         </LinearGradientBrush>
                                     </Path.Fill>
                                 </Path>
-                                <TextBlock Canvas.Left="31" Canvas.Top="33" Text="&#xE946;" FontFamily="{StaticResource IconFont}" FontSize="38" Foreground="White" />
+                                <TextBlock Canvas.Left="31" Canvas.Top="33" Text="{Binding ShieldGlyph}" FontFamily="{StaticResource IconFont}" FontSize="38" Foreground="White" />
                             </Canvas>
                         </Viewbox>
                     </Grid>

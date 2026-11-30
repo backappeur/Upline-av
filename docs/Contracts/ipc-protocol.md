@@ -22,7 +22,7 @@
 | `health.get` | Lecture | — | `HealthReport` (+ `DetectionContent`, `ActiveScan`) | ✅ |
 | `protection.get` | Lecture | — | `ProtectionState` | ✅ |
 | `logs.query` | Lecture | `LogsQueryRequest` | `PagedResult<ActivityLogEntryDto>` | ✅ |
-| `threats.list` | Lecture | `PageRequest` | `PagedResult<ThreatSummaryDto>` (+ `ActionTaken`) | ✅ |
+| `threats.list` | Lecture | `PageRequest` | `PagedResult<ThreatSummaryDto>` (+ `ActionTaken`, `Source` : `Scan` ou `Realtime`) | ✅ |
 | `quarantine.list` | Lecture | — | `QuarantineItem[]` | ✅ |
 | `scan.progress` | Lecture | `ScanIdRequest` | `ScanProgress` | ✅ |
 | `scans.list` | Lecture | `PageRequest` | `PagedResult<ScanHistoryItemDto>` | ✅ V2.0 |
@@ -35,7 +35,9 @@
 | `quarantine.restore` | Administration | `QuarantineItemRequest(ItemId, Force)` | `QuarantineOperationResult` (`RequiresConfirmation` si toujours détecté) | ✅ V2.0 |
 | `quarantine.delete` | Administration | `QuarantineItemRequest` | `QuarantineOperationResult` | ✅ V2.0 |
 | `schedule.update` | Administration | `ScheduledScanUpdateRequest` | `ScheduledScanDto` | ✅ V2.0 |
-| `protection.update` | Administration | `ProtectionUpdateRequest` | — | ⏳ V3.0/V4.0 |
+| `protection.update` | Administration | `ProtectionUpdateRequest` | `RealtimeStatusDto` (temps réel) ; `FEATURE_NOT_AVAILABLE` pour les autres composants | ✅ V3.0 (temps réel) / ⏳ V4.0 |
+| `realtime.get` | Lecture | — | `RealtimeStatusDto` (état, dossiers, exécutions, compteurs, détections récentes) | ✅ V3.0 |
+| `realtime.configure` | Administration | `RealtimeSettingsDto(Enabled, AutoQuarantine, TerminateProcesses, ScanAllFiles, ExtraPaths)` | `RealtimeStatusDto` | ✅ V3.0 |
 | `updates.apply` | Administration | `UpdateApplyRequest` | `UpdateResult` (+ détail de chaque étape du pipeline) | ✅ V2.1 |
 | `updates.configure` | Administration | `UpdateSettingsDto(Source, Automatic, CheckIntervalHours)` | `UpdateSettingsDto` | ✅ V2.1 |
 

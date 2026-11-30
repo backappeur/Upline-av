@@ -47,7 +47,8 @@ Règles vérifiées par les tests (`tests/Upline.Security.Tests.Security/Archite
 | Upline.Security.Detection.Contracts | net10.0 | `IDetectionEngine`, `ScanContext`, `DetectionResult`, `DetectionStatus`, `ThreatSeverity` |
 | Detection.Core / Signatures / Yara / Heuristics / Scoring | net10.0 | Modules déclarés, `Unavailable` (V2.0) |
 | Scanner.Core / FileSystem / Scheduler | net10.0 | Modules déclarés, `Unavailable` (V2.0) |
-| Protection.Realtime / Ransomware / Quarantine | net10.0 | Modules déclarés, `Unavailable` (V3.0 / V4.0 / V2.0) |
+| Protection.Realtime | net10.0 | **Réel (V3.0)** : surveillance des dossiers (FileSystemWatcher), des exécutions (WMI), file avec stabilisation, quarantaine immédiate. Voir [Protection](../Protection/temps-reel.md) |
+| Protection.Ransomware / Quarantine | net10.0 | Module déclaré `Unavailable` (V4.0) / quarantaine réelle (V2.0) |
 | Platform.Windows | net10.0 | **Réel** : version/édition Windows (registre), ACL des répertoires de données |
 | Platform.Events / AMSI / SecurityCenter | net10.0 | Modules déclarés, `Unavailable` (V3.0 / V4.0) |
 | Data.Models / Data.Local / Data.Repositories | net10.0 | Entités, `UplineDbContext` + migrations, repositories |

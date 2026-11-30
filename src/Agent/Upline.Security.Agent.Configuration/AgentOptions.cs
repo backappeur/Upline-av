@@ -18,6 +18,12 @@ public sealed class AgentOptions
     /// <summary>Applique les ACL restrictives aux répertoires de données (Windows).</summary>
     public bool HardenDataDirectories { get; set; } = true;
 
+    /// <summary>
+    /// Dossiers surveillés par défaut par la protection en temps réel. Null = emplacements à risque
+    /// de Windows (profils utilisateurs, ProgramData, Temp de Windows) ; liste vide = aucun (tests).
+    /// </summary>
+    public IReadOnlyList<string>? RealtimeDefaultRoots { get; set; }
+
     public UplinePaths ResolvePaths() =>
         new(string.IsNullOrWhiteSpace(DataRoot) ? UplinePaths.DefaultRoot() : DataRoot);
 

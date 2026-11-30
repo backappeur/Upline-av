@@ -131,7 +131,8 @@ public sealed record ThreatSummaryDto(
     DetectionStatus Status,
     string FilePath,
     double ConfidenceScore,
-    string ActionTaken = "None");
+    string ActionTaken = "None",
+    string Source = "Scan");
 
 public sealed record ScanIdRequest(Guid ScanId);
 
@@ -240,8 +241,25 @@ public sealed record ScheduledScanUpdateRequest(Guid Id, ScheduleFrequency Frequ
 /// <summary>Bases et règles de détection installées.</summary>
 public sealed record DetectionContentDto(string? SignaturesVersion, int SignatureCount, DateTime? SignaturesPublishedAt, string? YaraRulesVersion, int YaraRuleCount);
 
-/// <summary>Notification de menace (événement ThreatDetected / ThreatQuarantined).</summary>
-public sealed record ThreatEventNotification(Guid ScanId, Guid ThreatId, string FilePath, string ThreatName, DetectionStatus Status, ThreatSeverity Severity, double ConfidenceScore, bool Quarantined, Guid? QuarantineItemId);
+/// <summary>
+/// Notification de menace (événement ThreatDetected / ThreatQuarantined). <c>Source</c> vaut « Scan »
+/// ou « Realtime » ; pour le temps réel, <c>ScanId</c> est vide et <c>Trigger</c> indique l'événement.
+/// </summary>
+public sealed record ThreatEventNotification(
+    Guid ScanId,
+    Guid ThreatId,
+    string FilePath,
+    string ThreatName,
+    DetectionStatus Status,
+    ThreatSeverity Severity,
+    double ConfidenceScore,
+    bool Quarantined,
+    Guid? QuarantineItemId,
+    string Source = "Scan",
+    RealtimeTrigger? Trigger = null);
+
+/// <summary>Changement d'état de la protection en temps réel (événement ProtectionStateChanged).</summary>
+public sealed record RealtimeStateChangedEvent(RealtimeState Previous, RealtimeState Current, string Message);
 
 /// <summary>Notification de fin d'analyse.</summary>
 public sealed record ScanCompletedNotification(ScanProgress Progress, DetectionStatus Verdict, long DurationMs, string? Notes);

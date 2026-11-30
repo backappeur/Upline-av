@@ -23,7 +23,7 @@ public class ArchitectureTests
             "health.get", "scan.start", "scan.cancel", "scan.progress", "threats.list", "quarantine.list",
             "quarantine.restore", "quarantine.delete", "protection.get", "protection.update", "updates.check",
             "updates.apply", "logs.query", "scans.list", "scans.report", "schedule.get", "schedule.update",
-            "updates.get", "updates.configure",
+            "updates.get", "updates.configure", "realtime.get", "realtime.configure",
         ];
         Assert.Equal(expected.Order(), OperationCatalog.All.Keys.Order());
     }

@@ -12,62 +12,6 @@ using Upline.Security.Localization;
 
 namespace Upline.Security.Desktop.ViewModels;
 
-public sealed record ProtectionComponentItem(string Glyph, string Name, string Description, string StatusText, Tone Tone, string Detail, string? PlannedRelease);
-
-/// <summary>Protection : état réel de chaque composant (protection.get).</summary>
-public sealed partial class ProtectionViewModel(AgentConnection connection) : PageViewModel(connection)
-{
-    public ObservableCollection<ProtectionComponentItem> Components { get; } = [];
-
-    [ObservableProperty]
-    public partial string LevelText { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial Tone LevelTone { get; set; } = Tone.Neutral;
-
-    public override void OnNotification(LocalNotification notification)
-    {
-        if (notification.EventType is NotificationTypes.ProtectionStateChanged or NotificationTypes.EngineHealthChanged)
-        {
-            _ = RefreshAsync();
-        }
-    }
-
-    protected override async Task LoadAsync(CancellationToken cancellationToken)
-    {
-        var state = await Connection.SendAsync<ProtectionState>(Operations.ProtectionGet, null, cancellationToken);
-        LevelText = L["ProtectionLevel_" + state.Level];
-        LevelTone = state.Level switch
-        {
-            Contracts.Protection.ProtectionLevel.Active => Tone.Success,
-            Contracts.Protection.ProtectionLevel.Partial => Tone.Warning,
-            _ => Tone.Neutral,
-        };
-
-        Components.Clear();
-        foreach (var c in state.Components)
-        {
-            var glyph = c.Component switch
-            {
-                Contracts.Protection.ProtectionComponent.RealtimeFileMonitoring => "",
-                Contracts.Protection.ProtectionComponent.RansomwareShield => "",
-                Contracts.Protection.ProtectionComponent.Amsi => "",
-                _ => "",
-            };
-            var statusText = c.IsEnabled ? L["Protection_StatusOn"] : L["Protection_StatusOff"];
-            var detail = c.PlannedRelease is not null && !c.IsEnabled ? L.Format("Module_PlannedFor", c.PlannedRelease) : c.Message;
-            Components.Add(new ProtectionComponentItem(
-                glyph,
-                L["Component_" + c.Component],
-                L["ComponentDesc_" + c.Component],
-                statusText,
-                c.IsEnabled ? Tone.Success : Tone.Neutral,
-                detail,
-                c.PlannedRelease));
-        }
-    }
-}
-
 /// <summary>Historique d'activité : logs.query avec recherche, filtre et pagination côté service.</summary>
 public sealed partial class ActivityHistoryViewModel : PageViewModel
 {

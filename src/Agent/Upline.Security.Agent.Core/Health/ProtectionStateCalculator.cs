@@ -7,6 +7,8 @@ namespace Upline.Security.Agent.Core.Health;
 /// <summary>
 /// Dérive l'état de protection exclusivement de la santé réelle des modules.
 /// Une protection n'est "Active" que si son module ET les moteurs de détection requis sont sains.
+/// Un module « Degraded » fonctionne avec une couverture réduite : il reste compté comme actif,
+/// avec son message d'avertissement. « Disabled » (désactivé par un administrateur) ne l'est jamais.
 /// </summary>
 public static class ProtectionStateCalculator
 {
@@ -31,11 +33,12 @@ public static class ProtectionStateCalculator
         {
             byId.TryGetValue(pair.Value, out var module);
             var status = module?.Status ?? ModuleStatus.Unavailable;
-            var enabled = status == ModuleStatus.Healthy && detectionReady;
+            var running = status is ModuleStatus.Healthy or ModuleStatus.Degraded;
+            var enabled = running && detectionReady;
             var message = module is null
                 ? "Module absent."
-                : enabled ? "Opérationnel."
-                : status == ModuleStatus.Healthy ? "Moteurs de détection indisponibles."
+                : enabled ? (status == ModuleStatus.Healthy ? "Opérationnel." : module.Message)
+                : running ? "Moteurs de détection indisponibles."
                 : module.Message;
             return new ProtectionComponentState(pair.Key, pair.Value, status, enabled, message, module?.PlannedRelease);
         }).ToList();

@@ -65,8 +65,13 @@ public class AgentHostTests
         // YARA : opérationnel seulement là où libyara est livrée (Windows x64), sinon indisponible et dit comme tel.
         Assert.Equal(OperatingSystem.IsWindows() ? ModuleStatus.Healthy : ModuleStatus.Unavailable, byId["detection.yara"].Status);
 
-        // Aucune protection permanente n'est présentée comme opérationnelle avant sa version.
-        foreach (var id in new[] { "protection.realtime", "protection.ransomware", "protection.removable", "platform.amsi" })
+        // V3.0 : la protection en temps réel est implémentée. Sans aucun dossier à surveiller (hôte de test
+        // sans emplacement par défaut), elle se déclare en échec au lieu de se présenter comme active.
+        Assert.Null(byId["protection.realtime"].PlannedRelease);
+        Assert.Equal(ModuleStatus.Faulted, byId["protection.realtime"].Status);
+
+        // Aucune autre protection permanente n'est présentée comme opérationnelle avant sa version.
+        foreach (var id in new[] { "protection.ransomware", "protection.removable", "platform.amsi" })
         {
             Assert.Equal(ModuleStatus.Unavailable, byId[id].Status);
             Assert.NotNull(byId[id].PlannedRelease);
@@ -119,8 +124,11 @@ public class AgentHostTests
         await using var agent = await TestAgentHost.StartAsync(identity: TestAgentHost.Administrator);
         await using var client = await agent.ConnectAsync();
 
-        var protection = await client.SendRawAsync(Operations.ProtectionUpdate, new ProtectionUpdateRequest(ProtectionComponent.RealtimeFileMonitoring, true), CancellationToken.None);
-        Assert.Equal(ErrorCodes.FeatureNotAvailable, protection.ErrorCode);
+        foreach (var component in new[] { ProtectionComponent.RansomwareShield, ProtectionComponent.Amsi, ProtectionComponent.RemovableDrives })
+        {
+            var protection = await client.SendRawAsync(Operations.ProtectionUpdate, new ProtectionUpdateRequest(component, true), CancellationToken.None);
+            Assert.Equal(ErrorCodes.FeatureNotAvailable, protection.ErrorCode);
+        }
     }
 
     [Fact]

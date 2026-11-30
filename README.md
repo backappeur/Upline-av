@@ -2,11 +2,12 @@
 
 **Plus clair, plus rapide, plus sûr.** — Antivirus et plateforme de protection des endpoints Windows, édité par **UPLINE DIGITAL**.
 
-> **État actuel : V2.1 Signed Updates.** Le moteur antivirus analyse réellement les fichiers **à la demande
-> et selon la planification** (signatures, SHA-256, YARA, heuristique), isole les menaces confirmées dans une
-> quarantaine chiffrée et produit des rapports. Sa base de signatures et ses règles YARA se mettent à jour par un
-> pipeline vérifié (manifeste signé, SHA-256, autocontrôle, retour arrière automatique). **Il n'y a pas encore de protection permanente en temps réel**
-> (V3.0) : l'interface l'indique clairement. Gardez Microsoft Defender activé.
+> **État actuel : V3.0 Realtime Protection.** Le moteur antivirus analyse les fichiers **en temps réel**
+> (création, modification, renommage et exécution) ainsi qu'à la demande et selon la planification (signatures,
+> SHA-256, YARA, heuristique), isole immédiatement les menaces confirmées dans une quarantaine chiffrée et produit
+> des rapports. Sa base de signatures et ses règles YARA se mettent à jour par un pipeline vérifié. La protection
+> en temps réel fonctionne en mode utilisateur (sans pilote noyau) : ses limites sont affichées dans l'interface et
+> décrites dans [docs/Protection](docs/Protection/temps-reel.md). Gardez Microsoft Defender activé.
 
 ## État des fonctionnalités
 
@@ -14,16 +15,16 @@
 |---|---|---|
 | Service Windows autonome | ✅ V1.0 | `Upline.Security.Agent.exe`, LocalSystem, démarrage automatique différé, redémarrage en cas d'échec ; fonctionne sans interface. |
 | Base SQLite + migrations EF Core | ✅ V1.0 / V2.0 | 24 tables, migrations `InitialFoundation` et `V2AntivirusEngine`, contraintes d'intégrité. |
-| Named Pipe sécurisé | ✅ V1.0 / V2.0 | ACL restrictive, accès réseau refusé, identité Windows du client, liste blanche de 19 opérations, audit. |
+| Named Pipe sécurisé | ✅ V1.0 / V2.0 | ACL restrictive, accès réseau refusé, identité Windows du client, liste blanche de 21 opérations, audit. |
 | Contenus de détection signés | ✅ V2.0 | Base de signatures et règles YARA signées ECDSA P-256 ; une copie altérée est refusée et remplacée par la copie intégrée. |
 | Moteurs de détection | ✅ V2.0 | SHA-256 et motifs d'octets (requis), YARA (libyara 4.1.1, Windows x64), heuristique (PE, scripts, rançongiciels), corrélation expliquée. |
 | Scanner à la demande | ✅ V2.0 | Rapide, complète, personnalisée, fichier, support amovible connecté ; exclusions ; priorité basse ; annulation. |
 | Quarantaine | ✅ V2.0 | Chiffrement AES-256-GCM, vérification d'intégrité, restauration contrôlée (nouvelle analyse, confirmation si toujours détecté, jamais d'écrasement), suppression définitive, historique. |
 | Planification et rapports | ✅ V2.0 | Analyse quotidienne ou hebdomadaire (rapide par défaut le dimanche 12:30), historique, rapport détaillé exportable en HTML. |
 | Interface WPF (FR/EN) | ✅ V2.0 | Pages Analyse, Menaces, Quarantaine, Rapports et planification fonctionnelles, animations. |
-| Tests | ✅ 254 tests | Dont mises à jour signées (paquet altéré, empreinte, compatibilité, clé inconnue, manifeste expiré, retour arrière), analyses de bout en bout avec le fichier de test EICAR (reconstitué à l'exécution, aucun malware réel). |
+| Tests | ✅ 289 tests | Dont mises à jour signées (paquet altéré, empreinte, compatibilité, clé inconnue, manifeste expiré, retour arrière), analyses de bout en bout avec le fichier de test EICAR (reconstitué à l'exécution, aucun malware réel). |
 | Mises à jour authentifiées | ✅ V2.1 | Base de signatures et règles YARA depuis un dossier (hors ligne) ou un serveur HTTPS : manifeste signé avec expiration, signature et SHA-256 de chaque paquet, compatibilité et refus des retours en arrière, installation contrôlée, autocontrôle EICAR en mémoire, retour arrière automatique, historique, mode automatique. Mises à jour de l'agent et des moteurs : listées, jamais installées (installateur signé à venir). Voir [docs/Updates](docs/Updates/update-feed.md). |
-| Protection temps réel | ⏳ V3.0 | |
+| Protection temps réel | ✅ V3.0 | Fichiers créés, modifiés ou renommés dans les dossiers à risque (profils utilisateurs, ProgramData, Temp) et programmes lancés (WMI) ; quarantaine immédiate, arrêt du processus détecté, dossiers supplémentaires, exclusions, interrupteur administrateur, compteurs et détections récentes. Mode utilisateur : analyse juste après l'opération, sans la bloquer à l'avance. Voir [docs/Protection](docs/Protection/temps-reel.md). |
 | Anti-ransomware, AMSI, Security Center, analyse auto. des supports USB | ⏳ V4.0 | |
 
 ### Règles de détection appliquées

@@ -30,7 +30,7 @@
   <data name="Common_Save" xml:space="preserve"><value>Enregistrer</value></data>
   <data name="ComponentDesc_Amsi" xml:space="preserve"><value>Inspection des scripts PowerShell, VBScript et macros via l'interface AMSI de Windows.</value></data>
   <data name="ComponentDesc_RansomwareShield" xml:space="preserve"><value>Détection de modifications massives et de comportements anormaux sur vos documents.</value></data>
-  <data name="ComponentDesc_RealtimeFileMonitoring" xml:space="preserve"><value>Analyse des fichiers créés ou modifiés, via les mécanismes Windows supportés.</value></data>
+  <data name="ComponentDesc_RealtimeFileMonitoring" xml:space="preserve"><value>Analyse des fichiers créés, modifiés ou exécutés et quarantaine immédiate.</value></data>
   <data name="ComponentDesc_RemovableDrives" xml:space="preserve"><value>Analyse des clés USB et disques externes à leur connexion.</value></data>
   <data name="Component_Amsi" xml:space="preserve"><value>Analyse des scripts (AMSI)</value></data>
   <data name="Component_RansomwareShield" xml:space="preserve"><value>Bouclier anti-ransomware</value></data>
@@ -56,10 +56,18 @@
   <data name="Dashboard_ProtectionActiveDesc" xml:space="preserve"><value>Tous les composants de protection sont opérationnels.</value></data>
   <data name="Dashboard_ProtectionLabel" xml:space="preserve"><value>ÉTAT DE LA PROTECTION</value></data>
   <data name="Dashboard_ProtectionNotAvailable" xml:space="preserve"><value>Analyse à la demande active</value></data>
-  <data name="Dashboard_ProtectionNotAvailableDesc" xml:space="preserve"><value>Le moteur antivirus analyse vos fichiers à la demande et selon la planification. La protection permanente en temps réel (V3.0) n'est pas encore disponible : gardez Microsoft Defender activé.</value></data>
+  <data name="Dashboard_ProtectionNotAvailableDesc" xml:space="preserve"><value>Le moteur antivirus analyse vos fichiers à la demande et selon la planification. La protection en temps réel n'est pas disponible sur ce service : gardez Microsoft Defender activé.</value></data>
   <data name="Dashboard_ProtectionPartial" xml:space="preserve"><value>Protection partielle</value></data>
   <data name="Dashboard_ProtectionPartialDesc" xml:space="preserve"><value>Certains composants de protection sont opérationnels, d'autres non. Consultez la page Protection.</value></data>
   <data name="Dashboard_QuickScan" xml:space="preserve"><value>Analyse rapide</value></data>
+  <data name="Dashboard_RealtimeActive" xml:space="preserve"><value>Protection en temps réel active</value></data>
+  <data name="Dashboard_RealtimeActiveDesc" xml:space="preserve"><value>Les fichiers créés, modifiés ou exécutés sont analysés automatiquement et les menaces confirmées isolées immédiatement. Bouclier anti-ransomware et AMSI arrivent en V4.0 : gardez Microsoft Defender activé.</value></data>
+  <data name="Dashboard_RealtimeDegraded" xml:space="preserve"><value>Protection en temps réel partielle</value></data>
+  <data name="Dashboard_RealtimeDegradedDesc" xml:space="preserve"><value>{0} Consultez la page Protection.</value></data>
+  <data name="Dashboard_RealtimeDisabled" xml:space="preserve"><value>Protection en temps réel désactivée</value></data>
+  <data name="Dashboard_RealtimeDisabledDesc" xml:space="preserve"><value>Un administrateur l'a désactivée : seules les analyses à la demande et planifiées protègent ce poste. Réactivez-la depuis la page Protection.</value></data>
+  <data name="Dashboard_RealtimeFaulted" xml:space="preserve"><value>Protection en temps réel en échec</value></data>
+  <data name="Dashboard_RealtimeFaultedDesc" xml:space="preserve"><value>{0} Lancez une analyse rapide et consultez la page Protection.</value></data>
   <data name="Dashboard_RecentActivity" xml:space="preserve"><value>Activité récente</value></data>
   <data name="Dashboard_ServiceLabel" xml:space="preserve"><value>SERVICE WINDOWS</value></data>
   <data name="Dashboard_ServiceRunning" xml:space="preserve"><value>En cours d'exécution</value></data>
@@ -85,6 +93,10 @@
   <data name="Event_AgentStopped" xml:space="preserve"><value>Service arrêté</value></data>
   <data name="Event_EngineHealthChanged" xml:space="preserve"><value>Changement d'état d'un module</value></data>
   <data name="Event_ProtectionStateChanged" xml:space="preserve"><value>État de protection modifié</value></data>
+  <data name="Event_RealtimeEventsLost" xml:space="preserve"><value>Événements temps réel perdus</value></data>
+  <data name="Event_RealtimeStateChanged" xml:space="preserve"><value>Protection en temps réel modifiée</value></data>
+  <data name="Event_RealtimeSuspiciousFile" xml:space="preserve"><value>Fichier suspect (temps réel)</value></data>
+  <data name="Event_RealtimeThreatBlocked" xml:space="preserve"><value>Menace bloquée en temps réel</value></data>
   <data name="Event_ScanCompleted" xml:space="preserve"><value>Analyse terminée</value></data>
   <data name="Event_ScanStarted" xml:space="preserve"><value>Analyse démarrée</value></data>
   <data name="Event_ServiceError" xml:space="preserve"><value>Erreur du service</value></data>
@@ -114,6 +126,7 @@
   <data name="LogCategory_Service" xml:space="preserve"><value>Service</value></data>
   <data name="LogCategory_Update" xml:space="preserve"><value>Mises à jour</value></data>
   <data name="ModuleStatus_Degraded" xml:space="preserve"><value>Dégradé</value></data>
+  <data name="ModuleStatus_Disabled" xml:space="preserve"><value>Désactivé</value></data>
   <data name="ModuleStatus_Faulted" xml:space="preserve"><value>En erreur</value></data>
   <data name="ModuleStatus_Healthy" xml:space="preserve"><value>Opérationnel</value></data>
   <data name="ModuleStatus_Starting" xml:space="preserve"><value>Démarrage</value></data>
@@ -164,8 +177,9 @@
   <data name="ProtectionLevel_Active" xml:space="preserve"><value>Protection active</value></data>
   <data name="ProtectionLevel_NotAvailable" xml:space="preserve"><value>Protection non active</value></data>
   <data name="ProtectionLevel_Partial" xml:space="preserve"><value>Protection partielle</value></data>
-  <data name="Protection_NoticeBody" xml:space="preserve"><value>Un composant n'est affiché comme activé que si son module et les moteurs de détection sont réellement opérationnels. La future protection temps réel en mode utilisateur n'offrira pas les garanties d'un pilote minifiltre noyau ; sa couverture sera mesurée et documentée. Microsoft Defender doit rester activé.</value></data>
-  <data name="Protection_NoticeTitle" xml:space="preserve"><value>Aucune protection n'est active dans la version Foundation</value></data>
+  <data name="Protection_NoticeBody" xml:space="preserve"><value>UPLINE SECURITY analyse chaque fichier juste après son écriture et chaque programme juste après son démarrage, puis isole immédiatement une menace confirmée. Sans pilote minifiltre noyau, l'opération ne peut pas être bloquée à l'avance, et un afflux massif d'événements peut en faire manquer certains (ils sont comptés et signalés). Microsoft Defender doit rester activé.</value></data>
+  <data name="Protection_NoticeTitle" xml:space="preserve"><value>Protection en mode utilisateur : ce qu'elle fait, et ses limites</value></data>
+  <data name="Protection_OthersTitle" xml:space="preserve"><value>Autres protections</value></data>
   <data name="Protection_StatusOff" xml:space="preserve"><value>Non disponible</value></data>
   <data name="Protection_StatusOn" xml:space="preserve"><value>Activé</value></data>
   <data name="Protection_Subtitle" xml:space="preserve"><value>État réel de chaque mécanisme de protection, calculé par le service.</value></data>
@@ -199,6 +213,61 @@
   <data name="Ransomware_MassChanges_Desc" xml:space="preserve"><value>Détection de chiffrements ou renommages en série.</value></data>
   <data name="Ransomware_Policies" xml:space="preserve"><value>Politiques configurables</value></data>
   <data name="Ransomware_Policies_Desc" xml:space="preserve"><value>Dossiers protégés et applications de confiance.</value></data>
+  <data name="RealtimeState_Active" xml:space="preserve"><value>Active</value></data>
+  <data name="RealtimeState_Degraded" xml:space="preserve"><value>Partielle</value></data>
+  <data name="RealtimeState_Disabled" xml:space="preserve"><value>Désactivée</value></data>
+  <data name="RealtimeState_Faulted" xml:space="preserve"><value>En échec</value></data>
+  <data name="RealtimeState_Starting" xml:space="preserve"><value>Démarrage</value></data>
+  <data name="RealtimeTitle_Active" xml:space="preserve"><value>Votre poste est surveillé en temps réel</value></data>
+  <data name="RealtimeTitle_Degraded" xml:space="preserve"><value>Surveillance en temps réel partielle</value></data>
+  <data name="RealtimeTitle_Disabled" xml:space="preserve"><value>Protection en temps réel désactivée</value></data>
+  <data name="RealtimeTitle_Faulted" xml:space="preserve"><value>La protection en temps réel ne fonctionne pas</value></data>
+  <data name="RealtimeTitle_Starting" xml:space="preserve"><value>Démarrage de la surveillance</value></data>
+  <data name="RealtimeTrigger_Created" xml:space="preserve"><value>À la création</value></data>
+  <data name="RealtimeTrigger_Executed" xml:space="preserve"><value>À l'exécution</value></data>
+  <data name="RealtimeTrigger_ExecutedBy" xml:space="preserve"><value>À l'exécution ({0})</value></data>
+  <data name="RealtimeTrigger_Modified" xml:space="preserve"><value>À la modification</value></data>
+  <data name="RealtimeTrigger_Renamed" xml:space="preserve"><value>Au renommage</value></data>
+  <data name="Realtime_ActiveDesc" xml:space="preserve"><value>Les fichiers créés, modifiés ou renommés dans les dossiers surveillés et chaque programme lancé sont analysés automatiquement. Une menace confirmée est isolée immédiatement.</value></data>
+  <data name="Realtime_ActiveSince" xml:space="preserve"><value>Active depuis le {0}</value></data>
+  <data name="Realtime_AddFolder" xml:space="preserve"><value>Ajouter</value></data>
+  <data name="Realtime_AdminRequired" xml:space="preserve"><value>Seul un administrateur peut modifier la protection en temps réel.</value></data>
+  <data name="Realtime_Apply" xml:space="preserve"><value>Appliquer</value></data>
+  <data name="Realtime_AutoQuarantine" xml:space="preserve"><value>Quarantaine immédiate</value></data>
+  <data name="Realtime_AutoQuarantineCaption" xml:space="preserve"><value>Une détection confirmée est chiffrée dans la quarantaine dès sa découverte. Un fichier suspect est seulement signalé ; rien n'est jamais supprimé.</value></data>
+  <data name="Realtime_BrowseTitle" xml:space="preserve"><value>Dossier à surveiller en temps réel</value></data>
+  <data name="Realtime_DisabledDesc" xml:space="preserve"><value>Un administrateur a désactivé la surveillance : les nouveaux fichiers ne sont plus analysés automatiquement. Les analyses à la demande et planifiées restent disponibles.</value></data>
+  <data name="Realtime_EventsDropped" xml:space="preserve"><value>dont {0} événement(s) perdu(s) lors d'un afflux</value></data>
+  <data name="Realtime_ExecutionOff" xml:space="preserve"><value>Exécutions non surveillées : {0}</value></data>
+  <data name="Realtime_ExecutionOn" xml:space="preserve"><value>Exécutions surveillées : chaque programme lancé est analysé à son démarrage.</value></data>
+  <data name="Realtime_FilesAnalyzed" xml:space="preserve"><value>Fichiers analysés</value></data>
+  <data name="Realtime_FolderActive" xml:space="preserve"><value>Surveillé</value></data>
+  <data name="Realtime_FolderCustom" xml:space="preserve"><value>Ajouté par un administrateur</value></data>
+  <data name="Realtime_FolderDefault" xml:space="preserve"><value>Emplacement à risque par défaut</value></data>
+  <data name="Realtime_FolderError" xml:space="preserve"><value>Non surveillé</value></data>
+  <data name="Realtime_FolderIdle" xml:space="preserve"><value>Inactif</value></data>
+  <data name="Realtime_FolderPending" xml:space="preserve"><value>À appliquer</value></data>
+  <data name="Realtime_FoldersCaption" xml:space="preserve"><value>Sous-dossiers compris. Les dossiers d'UPLINE SECURITY et la quarantaine ne sont jamais analysés.</value></data>
+  <data name="Realtime_FoldersTitle" xml:space="preserve"><value>Dossiers surveillés</value></data>
+  <data name="Realtime_Label" xml:space="preserve"><value>PROTECTION EN TEMPS RÉEL</value></data>
+  <data name="Realtime_LastAnalysis" xml:space="preserve"><value>Dernière analyse à {0}</value></data>
+  <data name="Realtime_NoAnalysisYet" xml:space="preserve"><value>Aucun fichier analysé depuis le démarrage</value></data>
+  <data name="Realtime_NotAnalyzed" xml:space="preserve"><value>Non analysés</value></data>
+  <data name="Realtime_NotAnalyzedDetail" xml:space="preserve"><value>Fichiers verrouillés, trop volumineux ou illisibles</value></data>
+  <data name="Realtime_OptionsTitle" xml:space="preserve"><value>Réactions automatiques</value></data>
+  <data name="Realtime_RecentEmpty" xml:space="preserve"><value>Aucune menace détectée en temps réel.</value></data>
+  <data name="Realtime_RecentTitle" xml:space="preserve"><value>Détections en temps réel récentes</value></data>
+  <data name="Realtime_RemoveFolder" xml:space="preserve"><value>Retirer ce dossier</value></data>
+  <data name="Realtime_Saved" xml:space="preserve"><value>Réglages appliqués par le service.</value></data>
+  <data name="Realtime_SavedDisabled" xml:space="preserve"><value>Réglages enregistrés : la protection en temps réel est désactivée.</value></data>
+  <data name="Realtime_ScanAll" xml:space="preserve"><value>Analyser tous les types de fichiers</value></data>
+  <data name="Realtime_ScanAllCaption" xml:space="preserve"><value>Désactivé : seuls les types capables de porter du code sont analysés (exécutables, scripts, documents à macros, raccourcis, archives). Les exécutions sont toujours analysées.</value></data>
+  <data name="Realtime_Suspicious" xml:space="preserve"><value>Fichiers suspects</value></data>
+  <data name="Realtime_Terminate" xml:space="preserve"><value>Arrêter le programme détecté</value></data>
+  <data name="Realtime_TerminateCaption" xml:space="preserve"><value>Si un programme lancé est une menace confirmée, son processus est arrêté avant l'isolement du fichier.</value></data>
+  <data name="Realtime_ThreatsBlocked" xml:space="preserve"><value>Menaces bloquées</value></data>
+  <data name="Realtime_Toggle" xml:space="preserve"><value>Protection en temps réel</value></data>
+  <data name="Realtime_TotalBlocked" xml:space="preserve"><value>Depuis le démarrage du service · {0} au total</value></data>
   <data name="Reports_Action" xml:space="preserve"><value>Action</value></data>
   <data name="Reports_Description" xml:space="preserve"><value>Rapports d'analyse et historiques exportables, construits uniquement à partir de données vérifiables.</value></data>
   <data name="Reports_DetailTitle" xml:space="preserve"><value>{0} du {1}</value></data>
@@ -332,6 +401,10 @@
   <data name="ThreatAction_None" xml:space="preserve"><value>Aucune action</value></data>
   <data name="ThreatAction_Quarantined" xml:space="preserve"><value>En quarantaine</value></data>
   <data name="ThreatAction_Restored" xml:space="preserve"><value>Restauré</value></data>
+  <data name="ThreatSource_Amsi" xml:space="preserve"><value>AMSI</value></data>
+  <data name="ThreatSource_Ransomware" xml:space="preserve"><value>Anti-ransomware</value></data>
+  <data name="ThreatSource_Realtime" xml:space="preserve"><value>Temps réel</value></data>
+  <data name="ThreatSource_Scan" xml:space="preserve"><value>Analyse</value></data>
   <data name="Threats_Confidence" xml:space="preserve"><value>confiance</value></data>
   <data name="Threats_EmptyCaption" xml:space="preserve"><value>Aucune détection ni aucun soupçon n'a été enregistré sur ce poste.</value></data>
   <data name="Threats_EmptyTitle" xml:space="preserve"><value>Aucune menace enregistrée</value></data>
