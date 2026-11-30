@@ -23,7 +23,7 @@ public class ArchitectureTests
             "health.get", "scan.start", "scan.cancel", "scan.progress", "threats.list", "quarantine.list",
             "quarantine.restore", "quarantine.delete", "protection.get", "protection.update", "updates.check",
             "updates.apply", "logs.query", "scans.list", "scans.report", "schedule.get", "schedule.update",
-            "updates.get", "updates.configure",
+            "updates.get", "updates.configure", "ransomware.get", "ransomware.configure",
         ];
         Assert.Equal(expected.Order(), OperationCatalog.All.Keys.Order());
     }
@@ -31,7 +31,7 @@ public class ArchitectureTests
     [Fact]
     public void Notification_types_match_specification()
     {
-        Assert.Equal(13, NotificationTypes.All.Count);
+        Assert.Equal(14, NotificationTypes.All.Count);
         Assert.Equal(NotificationTypes.All.Count, NotificationTypes.All.Distinct().Count());
     }
 

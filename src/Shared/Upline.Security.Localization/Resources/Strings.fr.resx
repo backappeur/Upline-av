@@ -29,7 +29,7 @@
   <data name="Common_Refresh" xml:space="preserve"><value>Actualiser</value></data>
   <data name="Common_Save" xml:space="preserve"><value>Enregistrer</value></data>
   <data name="ComponentDesc_Amsi" xml:space="preserve"><value>Inspection des scripts PowerShell, VBScript et macros via l'interface AMSI de Windows.</value></data>
-  <data name="ComponentDesc_RansomwareShield" xml:space="preserve"><value>Détection de modifications massives et de comportements anormaux sur vos documents.</value></data>
+  <data name="ComponentDesc_RansomwareShield" xml:space="preserve"><value>Surveillance noyau des dossiers protégés, détection des chiffrements massifs et arrêt du processus responsable.</value></data>
   <data name="ComponentDesc_RealtimeFileMonitoring" xml:space="preserve"><value>Analyse des fichiers créés ou modifiés, via les mécanismes Windows supportés.</value></data>
   <data name="ComponentDesc_RemovableDrives" xml:space="preserve"><value>Analyse des clés USB et disques externes à leur connexion.</value></data>
   <data name="Component_Amsi" xml:space="preserve"><value>Analyse des scripts (AMSI)</value></data>
@@ -85,6 +85,8 @@
   <data name="Event_AgentStopped" xml:space="preserve"><value>Service arrêté</value></data>
   <data name="Event_EngineHealthChanged" xml:space="preserve"><value>Changement d'état d'un module</value></data>
   <data name="Event_ProtectionStateChanged" xml:space="preserve"><value>État de protection modifié</value></data>
+  <data name="Event_RansomwareAlert" xml:space="preserve"><value>Alerte rançongiciel</value></data>
+  <data name="Event_RansomwareBlocked" xml:space="preserve"><value>Rançongiciel bloqué</value></data>
   <data name="Event_ScanCompleted" xml:space="preserve"><value>Analyse terminée</value></data>
   <data name="Event_ScanStarted" xml:space="preserve"><value>Analyse démarrée</value></data>
   <data name="Event_ServiceError" xml:space="preserve"><value>Erreur du service</value></data>
@@ -190,15 +192,62 @@
   <data name="Quarantine_StillDetectedMessage" xml:space="preserve"><value>La nouvelle analyse détecte toujours « {0} ». Le restaurer peut exposer ce poste. Ne continuez que si vous êtes certain qu'il s'agit d'un faux positif.</value></data>
   <data name="Quarantine_StillDetectedTitle" xml:space="preserve"><value>Ce fichier est toujours détecté</value></data>
   <data name="Quarantine_Subtitle" xml:space="preserve"><value>Fichiers isolés par le service. L'interface n'accède jamais directement aux fichiers en quarantaine.</value></data>
-  <data name="Ransomware_Alerts" xml:space="preserve"><value>Alertes immédiates</value></data>
-  <data name="Ransomware_Alerts_Desc" xml:space="preserve"><value>Notification et historique des événements.</value></data>
-  <data name="Ransomware_Behavior" xml:space="preserve"><value>Surveillance comportementale</value></data>
-  <data name="Ransomware_Behavior_Desc" xml:space="preserve"><value>Corrélation des événements de fichiers par processus.</value></data>
-  <data name="Ransomware_Description" xml:space="preserve"><value>Surveillance comportementale des documents pour repérer les activités typiques des rançongiciels, sans bloquer les applications légitimes sur un seul indicateur.</value></data>
-  <data name="Ransomware_MassChanges" xml:space="preserve"><value>Modifications massives</value></data>
-  <data name="Ransomware_MassChanges_Desc" xml:space="preserve"><value>Détection de chiffrements ou renommages en série.</value></data>
-  <data name="Ransomware_Policies" xml:space="preserve"><value>Politiques configurables</value></data>
-  <data name="Ransomware_Policies_Desc" xml:space="preserve"><value>Dossiers protégés et applications de confiance.</value></data>
+  <data name="RansomwareAction_AlertOnly" xml:space="preserve"><value>Alerter seulement</value></data>
+  <data name="RansomwareAction_Block" xml:space="preserve"><value>Bloquer le processus et isoler son exécutable</value></data>
+  <data name="RansomwareIndicator_DecoyTouched" xml:space="preserve"><value>Leurre altéré</value></data>
+  <data name="RansomwareIndicator_DocumentDeleted" xml:space="preserve"><value>Documents supprimés</value></data>
+  <data name="RansomwareIndicator_EncryptedContent" xml:space="preserve"><value>Contenu chiffré</value></data>
+  <data name="RansomwareIndicator_ExtensionChanged" xml:space="preserve"><value>Extension remplacée</value></data>
+  <data name="RansomwareIndicator_RansomNote" xml:space="preserve"><value>Note de rançon</value></data>
+  <data name="RansomwareSensitivity_Aggressive" xml:space="preserve"><value>Stricte (4 fichiers)</value></data>
+  <data name="RansomwareSensitivity_Balanced" xml:space="preserve"><value>Équilibrée (8 fichiers) — recommandée</value></data>
+  <data name="RansomwareSensitivity_Permissive" xml:space="preserve"><value>Tolérante (15 fichiers)</value></data>
+  <data name="Ransomware_Action" xml:space="preserve"><value>Réponse</value></data>
+  <data name="Ransomware_ActionAlert" xml:space="preserve"><value>Alerte</value></data>
+  <data name="Ransomware_ActionBlocked" xml:space="preserve"><value>Bloqué</value></data>
+  <data name="Ransomware_AddApp" xml:space="preserve"><value>Ajouter une application</value></data>
+  <data name="Ransomware_AddFolder" xml:space="preserve"><value>Ajouter un dossier</value></data>
+  <data name="Ransomware_AddSuggested" xml:space="preserve"><value>Ajouter les dossiers personnels</value></data>
+  <data name="Ransomware_AdminRequired" xml:space="preserve"><value>La modification des paramètres anti-ransomware nécessite un administrateur (interface lancée en mode élevé).</value></data>
+  <data name="Ransomware_AlertBlocked" xml:space="preserve"><value>Rançongiciel bloqué : {0} a été arrêté après avoir altéré {1} fichier(s) protégé(s).</value></data>
+  <data name="Ransomware_AlertDetected" xml:space="preserve"><value>Comportement de rançongiciel détecté : {0} a altéré {1} fichier(s) protégé(s) (non arrêté).</value></data>
+  <data name="Ransomware_Decoys" xml:space="preserve"><value>Fichiers leurres</value></data>
+  <data name="Ransomware_DecoysCaption" xml:space="preserve"><value>Deux fichiers masqués par dossier protégé. Les modifier, renommer ou supprimer déclenche la réponse immédiatement.</value></data>
+  <data name="Ransomware_Enabled" xml:space="preserve"><value>Activée</value></data>
+  <data name="Ransomware_FeatureBlock" xml:space="preserve"><value>Blocage du responsable</value></data>
+  <data name="Ransomware_FeatureBlock_Desc" xml:space="preserve"><value>Le processus est gelé puis arrêté avec ses processus enfants ; son exécutable est mis en quarantaine.</value></data>
+  <data name="Ransomware_FeatureDetection" xml:space="preserve"><value>Chiffrements massifs</value></data>
+  <data name="Ransomware_FeatureDetection_Desc" xml:space="preserve"><value>Contenu devenu aléatoire, format de fichier détruit, extensions remplacées, notes de rançon : corrélés par processus sur 60 secondes.</value></data>
+  <data name="Ransomware_FeatureFolders" xml:space="preserve"><value>Dossiers protégés</value></data>
+  <data name="Ransomware_FeatureFolders_Desc" xml:space="preserve"><value>Chaque écriture, renommage ou suppression y est attribué au processus qui l'effectue (traçage noyau ETW). Des fichiers leurres y signalent toute attaque.</value></data>
+  <data name="Ransomware_FolderMissing" xml:space="preserve"><value>Dossier introuvable sur ce poste.</value></data>
+  <data name="Ransomware_FoldersCaption" xml:space="preserve"><value>Documents, photos et autres dossiers dont les fichiers sont surveillés.</value></data>
+  <data name="Ransomware_FoldersEmpty" xml:space="preserve"><value>Aucun dossier protégé : ajoutez au moins un dossier.</value></data>
+  <data name="Ransomware_FoldersTitle" xml:space="preserve"><value>Dossiers protégés</value></data>
+  <data name="Ransomware_IncidentSummary" xml:space="preserve"><value>{0} fichier(s) protégé(s) altéré(s) · score {1:0}</value></data>
+  <data name="Ransomware_IncidentsCaption" xml:space="preserve"><value>Processus dont le comportement a été reconnu comme celui d'un rançongiciel.</value></data>
+  <data name="Ransomware_IncidentsTitle" xml:space="preserve"><value>Incidents</value></data>
+  <data name="Ransomware_Limits" xml:space="preserve"><value>Le blocage intervient dès que le comportement est confirmé : les tout premiers fichiers touchés peuvent déjà être chiffrés. Conservez des sauvegardes hors ligne. Le blocage préventif de toute écriture nécessitera un pilote noyau (prévu).</value></data>
+  <data name="Ransomware_MonitoringSince" xml:space="preserve"><value>Surveillance noyau depuis :</value></data>
+  <data name="Ransomware_NoIncident" xml:space="preserve"><value>Aucune activité de rançongiciel détectée.</value></data>
+  <data name="Ransomware_PickApp" xml:space="preserve"><value>Choisir une application de confiance (.exe)</value></data>
+  <data name="Ransomware_PickFolder" xml:space="preserve"><value>Choisir les dossiers à protéger</value></data>
+  <data name="Ransomware_PolicyCaption" xml:space="preserve"><value>Ce que fait UPLINE SECURITY lorsqu'un comportement de rançongiciel est confirmé.</value></data>
+  <data name="Ransomware_PolicyTitle" xml:space="preserve"><value>Politique de réponse</value></data>
+  <data name="Ransomware_Sensitivity" xml:space="preserve"><value>Sensibilité</value></data>
+  <data name="Ransomware_SettingsSaved" xml:space="preserve"><value>Paramètres anti-ransomware enregistrés et appliqués par le service.</value></data>
+  <data name="Ransomware_StatBlocked" xml:space="preserve"><value>processus bloqués</value></data>
+  <data name="Ransomware_StatDecoys" xml:space="preserve"><value>fichiers leurres</value></data>
+  <data name="Ransomware_StatEvents" xml:space="preserve"><value>opérations analysées</value></data>
+  <data name="Ransomware_StatFolders" xml:space="preserve"><value>dossiers protégés</value></data>
+  <data name="Ransomware_StatusActive" xml:space="preserve"><value>Protection anti-ransomware active</value></data>
+  <data name="Ransomware_StatusDisabled" xml:space="preserve"><value>Protection anti-ransomware désactivée</value></data>
+  <data name="Ransomware_StatusFaulted" xml:space="preserve"><value>Protection anti-ransomware en défaut</value></data>
+  <data name="Ransomware_StatusUnavailable" xml:space="preserve"><value>Protection anti-ransomware indisponible</value></data>
+  <data name="Ransomware_Subtitle" xml:space="preserve"><value>Dossiers protégés, détection des chiffrements massifs et blocage automatique du processus responsable.</value></data>
+  <data name="Ransomware_TrustedCaption" xml:space="preserve"><value>Jamais bloquées (logiciel de sauvegarde, outil de chiffrement légitime…).</value></data>
+  <data name="Ransomware_TrustedEmpty" xml:space="preserve"><value>Aucune application de confiance.</value></data>
+  <data name="Ransomware_TrustedTitle" xml:space="preserve"><value>Applications de confiance</value></data>
   <data name="Reports_Action" xml:space="preserve"><value>Action</value></data>
   <data name="Reports_Description" xml:space="preserve"><value>Rapports d'analyse et historiques exportables, construits uniquement à partir de données vérifiables.</value></data>
   <data name="Reports_DetailTitle" xml:space="preserve"><value>{0} du {1}</value></data>

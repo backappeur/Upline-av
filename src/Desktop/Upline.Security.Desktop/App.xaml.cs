@@ -16,6 +16,8 @@ namespace Upline.Security.Desktop;
 ///   --capture-screenshots DIR  mode outil : capture chaque page en PNG puis quitte (documentation/CI) ;
 ///   --demo-scan DIR            avec le mode capture : analyse réellement DIR et capture les résultats.
 ///   --demo-update DIR          avec le mode capture : installe réellement les mises à jour signées de DIR.
+///   --demo-ransomware DIR      avec le mode capture : protège DIR (dossier de test) et y lance le simulateur
+///                              de rançongiciel --demo-ransomware-script FILE, puis capture le blocage réel.
 /// Variable UPLINE_ALLOW_CONSOLE_AGENT=1 : accepte un agent lancé en console (développement uniquement).
 /// </summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1001", Justification = "Ressources libérées dans OnExit, fin de vie de l'application.")]
@@ -57,7 +59,13 @@ public partial class App : Application
         {
             var demo = GetArg(args, "--demo-scan");
             var demoUpdate = GetArg(args, "--demo-update");
-            _ = new ScreenshotCapture(window, shell, _connection, Path.GetFullPath(captureDir), demo is null ? null : Path.GetFullPath(demo), demoUpdate is null ? null : Path.GetFullPath(demoUpdate)).RunAsync();
+            var demoRansomware = GetArg(args, "--demo-ransomware");
+            var demoRansomwareScript = GetArg(args, "--demo-ransomware-script");
+            _ = new ScreenshotCapture(window, shell, _connection, Path.GetFullPath(captureDir), demo is null ? null : Path.GetFullPath(demo), demoUpdate is null ? null : Path.GetFullPath(demoUpdate))
+            {
+                DemoRansomwareDirectory = demoRansomware is null ? null : Path.GetFullPath(demoRansomware),
+                DemoRansomwareScript = demoRansomwareScript is null ? null : Path.GetFullPath(demoRansomwareScript),
+            }.RunAsync();
         }
     }
 

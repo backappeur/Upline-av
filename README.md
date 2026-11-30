@@ -14,7 +14,7 @@
 |---|---|---|
 | Service Windows autonome | ✅ V1.0 | `Upline.Security.Agent.exe`, LocalSystem, démarrage automatique différé, redémarrage en cas d'échec ; fonctionne sans interface. |
 | Base SQLite + migrations EF Core | ✅ V1.0 / V2.0 | 24 tables, migrations `InitialFoundation` et `V2AntivirusEngine`, contraintes d'intégrité. |
-| Named Pipe sécurisé | ✅ V1.0 / V2.0 | ACL restrictive, accès réseau refusé, identité Windows du client, liste blanche de 19 opérations, audit. |
+| Named Pipe sécurisé | ✅ V1.0 / V2.0 | ACL restrictive, accès réseau refusé, identité Windows du client, liste blanche de 21 opérations, audit. |
 | Contenus de détection signés | ✅ V2.0 | Base de signatures et règles YARA signées ECDSA P-256 ; une copie altérée est refusée et remplacée par la copie intégrée. |
 | Moteurs de détection | ✅ V2.0 | SHA-256 et motifs d'octets (requis), YARA (libyara 4.1.1, Windows x64), heuristique (PE, scripts, rançongiciels), corrélation expliquée. |
 | Scanner à la demande | ✅ V2.0 | Rapide, complète, personnalisée, fichier, support amovible connecté ; exclusions ; priorité basse ; annulation. |
@@ -23,8 +23,9 @@
 | Interface WPF (FR/EN) | ✅ V2.0 | Pages Analyse, Menaces, Quarantaine, Rapports et planification fonctionnelles, animations. |
 | Tests | ✅ 254 tests | Dont mises à jour signées (paquet altéré, empreinte, compatibilité, clé inconnue, manifeste expiré, retour arrière), analyses de bout en bout avec le fichier de test EICAR (reconstitué à l'exécution, aucun malware réel). |
 | Mises à jour authentifiées | ✅ V2.1 | Base de signatures et règles YARA depuis un dossier (hors ligne) ou un serveur HTTPS : manifeste signé avec expiration, signature et SHA-256 de chaque paquet, compatibilité et refus des retours en arrière, installation contrôlée, autocontrôle EICAR en mémoire, retour arrière automatique, historique, mode automatique. Mises à jour de l'agent et des moteurs : listées, jamais installées (installateur signé à venir). Voir [docs/Updates](docs/Updates/update-feed.md). |
+| Anti-ransomware | ✅ | Dossiers protégés surveillés par le traçage noyau ETW (chaque opération attribuée à son processus), fichiers leurres, détection des chiffrements massifs (format détruit, entropie, extensions remplacées, notes de rançon), gel puis arrêt du processus responsable et quarantaine de son exécutable. Voir [docs/Ransomware](docs/Ransomware/anti-ransomware.md). |
 | Protection temps réel | ⏳ V3.0 | |
-| Anti-ransomware, AMSI, Security Center, analyse auto. des supports USB | ⏳ V4.0 | |
+| AMSI, Security Center, analyse auto. des supports USB | ⏳ V4.0 | |
 
 ### Règles de détection appliquées
 - Un fichier n'est déclaré **sain** que si tous les moteurs requis ont terminé ; sinon il est « non concluant » ou « non analysé », jamais sain.

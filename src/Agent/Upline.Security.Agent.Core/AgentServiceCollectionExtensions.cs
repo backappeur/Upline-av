@@ -71,6 +71,8 @@ public static class AgentServiceCollectionExtensions
         services.AddSingleton<IRequestHandler, ScansReportHandler>();
         services.AddSingleton<IRequestHandler, ScheduleGetHandler>();
         services.AddSingleton<IRequestHandler, ScheduleUpdateHandler>();
+        services.AddSingleton<IRequestHandler, RansomwareGetHandler>();
+        services.AddSingleton<IRequestHandler, RansomwareConfigureHandler>();
 
         // Adaptateurs de persistance et de diffusion utilisés par le scanner, la quarantaine et le planificateur.
         services.AddSingleton<IScanStore, ScanStore>();
@@ -84,6 +86,8 @@ public static class AgentServiceCollectionExtensions
         services.AddSingleton<Updates.Core.IUpdateStore, UpdateStore>();
         services.AddSingleton<Updates.Core.IUpdateSettingsStore, UpdateSettingsStore>();
         services.AddSingleton<Updates.Core.IUpdateEventSink, UpdateEventSink>();
+        services.AddSingleton<Protection.Ransomware.IRansomwareSettingsStore, RansomwareSettingsStore>();
+        services.AddSingleton<Protection.Ransomware.IRansomwareIncidentSink, RansomwareIncidentSink>();
 
         services.AddHostedService<AgentWorker>();
         return services;

@@ -12,6 +12,7 @@ UPLINE SECURITY est un logiciel propriétaire d'UPLINE DIGITAL. Il utilise les c
 | Serilog.Settings.Configuration | 10.0.1 | Apache-2.0 | Journalisation |
 | Serilog.Sinks.File / Console / EventLog | 7.0.0 / 6.1.1 / 4.0.0 | Apache-2.0 | Journalisation |
 | CommunityToolkit.Mvvm | 8.4.2 | MIT | MVVM |
+| Microsoft.Diagnostics.Tracing.TraceEvent | 3.1.28 | MIT | Session ETW temps réel (anti-ransomware) |
 | xunit.v3 (tests uniquement, non redistribué) | 4.0.3 | Apache-2.0 | Tests |
 
 ## Composants envisagés (non intégrés)

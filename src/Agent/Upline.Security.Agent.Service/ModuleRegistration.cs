@@ -14,7 +14,10 @@ using Upline.Security.Detection.Scoring;
 using Upline.Security.Detection.Signatures;
 using Upline.Security.Detection.Yara;
 using Upline.Security.Platform.Windows;
+using Upline.Security.Contracts.Protection;
 using Upline.Security.Protection.Quarantine;
+using Upline.Security.Protection.Ransomware;
+using Upline.Security.Protection.Ransomware.Windows;
 using Upline.Security.Scanner.Core;
 using Upline.Security.Scanner.FileSystem;
 using Upline.Security.Scanner.Scheduler;
@@ -35,10 +38,10 @@ public static class ModuleRegistration
         // Modules réels.
         services.AddSingleton<ISecurityModule, PlatformWindowsModule>();
         services.AddUplineAntivirusEngine();
+        services.AddUplineRansomwareShield();
 
         // Modules déclarés, non implémentés à ce stade : ils se déclarent "Unavailable".
         services.AddSingleton<ISecurityModule, Protection.Realtime.RealtimeProtectionModule>();
-        services.AddSingleton<ISecurityModule, Protection.Ransomware.RansomwareShieldModule>();
         services.AddSingleton<ISecurityModule, Protection.Realtime.RemovableDriveProtectionModule>();
         services.AddSingleton<ISecurityModule, Platform.Events.PlatformEventsModule>();
         services.AddSingleton<ISecurityModule, Platform.AMSI.AmsiModule>();
@@ -118,6 +121,29 @@ public static class ModuleRegistration
         services.AddSingleton<IUpdateService>(sp => sp.GetRequiredService<UpdateService>());
         services.AddSingleton<ISecurityModule>(sp => sp.GetRequiredService<UpdateService>());
         services.AddSingleton<ISecurityModule, UpdateVerificationModule>();
+        return services;
+    }
+
+    /// <summary>
+    /// Bouclier anti-ransomware : surveillance noyau (ETW) des dossiers protégés, détection des
+    /// chiffrements massifs, blocage du processus responsable et quarantaine de son exécutable.
+    /// </summary>
+    public static IServiceCollection AddUplineRansomwareShield(this IServiceCollection services)
+    {
+        services.AddSingleton(sp =>
+        {
+            var paths = sp.GetRequiredService<UplinePaths>();
+            var options = sp.GetRequiredService<Configuration.AgentOptions>();
+            return new RansomwareEnvironment(
+                [paths.Root, AppContext.BaseDirectory],
+                "UplineSecurity-RansomwareShield-" + options.PipeName,
+                RansomwareDefaults.SuggestedFolders);
+        });
+        services.AddSingleton<IFileActivitySource>(sp => new EtwFileActivitySource(sp.GetRequiredService<RansomwareEnvironment>().SessionName));
+        services.AddSingleton<IProcessController, WindowsProcessController>();
+        services.AddSingleton<RansomwareShieldService>();
+        services.AddSingleton<IRansomwareShield>(sp => sp.GetRequiredService<RansomwareShieldService>());
+        services.AddSingleton<ISecurityModule>(sp => sp.GetRequiredService<RansomwareShieldService>());
         return services;
     }
 
