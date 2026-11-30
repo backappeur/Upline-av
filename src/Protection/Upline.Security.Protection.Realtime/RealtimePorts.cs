@@ -119,6 +119,9 @@ public sealed record ProcessStartEvent(int ProcessId, string ProcessName, string
 /// </summary>
 public interface IProcessStartSource : IDisposable
 {
+    /// <summary>La plateforme permet l'observation des exécutions : son absence rend alors la protection dégradée.</summary>
+    bool IsSupported { get; }
+
     bool IsRunning { get; }
 
     /// <summary>Démarre l'observation. Renvoie false (avec la raison) si elle est impossible sur ce poste.</summary>

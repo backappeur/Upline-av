@@ -61,7 +61,7 @@ public sealed class TestAgentHost : IAsyncDisposable
 
         // Les tests n'observent jamais les processus réels du poste : la source d'exécutions est
         // remplacée par une source pilotée par le test (aucun événement par défaut).
-        processStarts ??= new FakeProcessStartSource(available: false);
+        processStarts ??= new FakeProcessStartSource(available: false, supported: false);
         builder.Services.AddSingleton<Upline.Security.Protection.Realtime.IProcessStartSource>(processStarts);
 
         builder.Services.AddUplineAgentCore(options);
@@ -107,9 +107,11 @@ public sealed class TestAgentHost : IAsyncDisposable
 }
 
 /// <summary>Source de démarrages de processus pilotée par les tests (aucun processus réel n'est observé ni arrêté).</summary>
-public sealed class FakeProcessStartSource(bool available = true) : Upline.Security.Protection.Realtime.IProcessStartSource
+public sealed class FakeProcessStartSource(bool available = true, bool supported = true) : Upline.Security.Protection.Realtime.IProcessStartSource
 {
     private Action<Upline.Security.Protection.Realtime.ProcessStartEvent>? _callback;
+
+    public bool IsSupported => supported;
 
     public bool IsRunning { get; private set; }
 

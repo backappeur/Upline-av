@@ -9,6 +9,8 @@ namespace Upline.Security.Protection.Realtime;
 /// <summary>Plateformes sans observation des processus : la surveillance des exécutions est déclarée indisponible.</summary>
 public sealed class UnsupportedProcessStartSource : IProcessStartSource
 {
+    public bool IsSupported => false;
+
     public bool IsRunning => false;
 
     public bool TryStart(Action<ProcessStartEvent> onStart, out string message)
@@ -48,6 +50,8 @@ public sealed partial class WmiProcessStartSource : IProcessStartSource
     private readonly Lock _gate = new();
     private ManagementEventWatcher? _watcher;
     private Action<ProcessStartEvent>? _callback;
+
+    public bool IsSupported => true;
 
     public bool IsRunning { get; private set; }
 

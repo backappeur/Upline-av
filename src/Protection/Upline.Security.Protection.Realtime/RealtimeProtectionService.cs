@@ -266,7 +266,7 @@ public sealed partial class RealtimeProtectionService(
         _activeSince = clock.UtcNow;
         var active = roots.Count(r => r.IsActive);
         _state = active == 0 && !_executionActive ? RealtimeState.Faulted
-            : active == 0 || active < roots.Count || (!_executionActive && OperatingSystem.IsWindows()) ? RealtimeState.Degraded
+            : active == 0 || active < roots.Count || (!_executionActive && processes.IsSupported) ? RealtimeState.Degraded
             : RealtimeState.Active;
     }
 

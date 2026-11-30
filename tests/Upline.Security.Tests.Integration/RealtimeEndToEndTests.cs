@@ -186,6 +186,18 @@ public class RealtimeEndToEndTests
     }
 
     [Fact]
+    public async Task Execution_monitoring_failure_on_a_supported_platform_is_reported_as_degraded()
+    {
+        var processes = new FakeProcessStartSource(available: false, supported: true);
+        await using var agent = await TestAgentHost.StartAsync(realtimeRoots: [TestSamples.CreateTempDirectory()], processStarts: processes);
+        await using var client = await agent.ConnectAsync();
+
+        var status = await StatusAsync(client);
+        Assert.Equal(RealtimeState.Degraded, status.State);
+        Assert.False(status.ExecutionMonitoringActive);
+    }
+
+    [Fact]
     public async Task Clean_program_execution_is_never_stopped()
     {
         var outside = TestSamples.CreateTempDirectory();
