@@ -9,7 +9,7 @@ namespace Upline.Security.Scanner.Scheduler;
 
 /// <summary>
 /// Récurrence d'une analyse planifiée, stockée sous forme texte :
-/// « daily@HH:mm » ou « weekly:Mon@HH:mm » (heure locale du poste).
+/// « daily@HH:mm », « weekdays@HH:mm » (lundi à vendredi) ou « weekly:Mon@HH:mm » (heure locale du poste).
 /// </summary>
 public sealed record ScanRecurrence(ScheduleFrequency Frequency, DayOfWeek? Day, TimeOnly Time)
 {
@@ -28,6 +28,11 @@ public sealed record ScanRecurrence(ScheduleFrequency Frequency, DayOfWeek? Day,
             return new ScanRecurrence(ScheduleFrequency.Daily, null, time);
         }
 
+        if (kind == "weekdays")
+        {
+            return new ScanRecurrence(ScheduleFrequency.Weekdays, null, time);
+        }
+
         if (kind.StartsWith("weekly:", StringComparison.Ordinal) && Enum.TryParse<DayOfWeek>(Expand(kind[7..]), true, out var day))
         {
             return new ScanRecurrence(ScheduleFrequency.Weekly, day, time);
@@ -36,9 +41,16 @@ public sealed record ScanRecurrence(ScheduleFrequency Frequency, DayOfWeek? Day,
         throw new FormatException($"Récurrence invalide : {value}");
     }
 
-    public override string ToString() => Frequency == ScheduleFrequency.Daily
-        ? $"daily@{Time.ToString("HH:mm", CultureInfo.InvariantCulture)}"
-        : $"weekly:{Day!.Value.ToString()[..3]}@{Time.ToString("HH:mm", CultureInfo.InvariantCulture)}";
+    public override string ToString() => Frequency switch
+    {
+        ScheduleFrequency.Daily => $"daily@{Time.ToString("HH:mm", CultureInfo.InvariantCulture)}",
+        ScheduleFrequency.Weekdays => $"weekdays@{Time.ToString("HH:mm", CultureInfo.InvariantCulture)}",
+        _ => $"weekly:{Day!.Value.ToString()[..3]}@{Time.ToString("HH:mm", CultureInfo.InvariantCulture)}",
+    };
+
+    /// <summary>Construit une récurrence à partir des champs d'une requête déjà validée.</summary>
+    public static ScanRecurrence From(ScheduleFrequency frequency, DayOfWeek? day, string time) =>
+        new(frequency, frequency == ScheduleFrequency.Weekly ? day : null, TimeOnly.ParseExact(time.Trim(), "HH:mm", CultureInfo.InvariantCulture));
 
     /// <summary>Prochaine échéance strictement postérieure à <paramref name="afterUtc"/>, en UTC.</summary>
     public DateTime NextOccurrenceUtc(DateTime afterUtc, TimeZoneInfo zone)
@@ -48,7 +60,8 @@ public sealed record ScanRecurrence(ScheduleFrequency Frequency, DayOfWeek? Day,
         for (var offset = 0; offset <= 8; offset++)
         {
             var date = DateOnly.FromDateTime(local).AddDays(offset);
-            if (Frequency == ScheduleFrequency.Weekly && date.DayOfWeek != Day)
+            if ((Frequency == ScheduleFrequency.Weekly && date.DayOfWeek != Day) ||
+                (Frequency == ScheduleFrequency.Weekdays && date.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday))
             {
                 continue;
             }
@@ -82,6 +95,9 @@ public interface IScheduleStore
     Task<IReadOnlyList<ScheduleEntry>> ListAsync(CancellationToken cancellationToken);
 
     Task SaveAsync(ScheduleEntry entry, CancellationToken cancellationToken);
+
+    /// <summary>Supprime une planification ; faux si elle n'existe pas.</summary>
+    Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken);
 }
 
 /// <summary>
@@ -99,12 +115,13 @@ public sealed partial class ScanScheduler(
     private static readonly TimeSpan Tick = TimeSpan.FromSeconds(30);
 
     private readonly CancellationTokenSource _stop = new();
+    private readonly SemaphoreSlim _gate = new(1, 1);
     private Task? _loop;
     private string _lastMessage = "Démarrage.";
 
     public string ModuleId => Id;
 
-    public string Version => "2.0.0";
+    public string Version => "2.2.0";
 
     public ModuleCategory Category => ModuleCategory.Scanning;
 
@@ -148,29 +165,104 @@ public sealed partial class ScanScheduler(
     public async Task<ScheduledScanDto> UpdateAsync(ScheduledScanUpdateRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        var errors = request.Validate();
-        if (errors.Count > 0)
-        {
-            throw new UplineValidationException(string.Join(" ", errors));
-        }
+        ThrowIfInvalid(request.Validate());
 
-        var entries = await store.ListAsync(cancellationToken).ConfigureAwait(false);
-        var entry = entries.FirstOrDefault(e => e.Id == request.Id) ?? throw new UplineValidationException("Planification introuvable.");
-        var recurrence = new ScanRecurrence(request.Frequency, request.Frequency == ScheduleFrequency.Weekly ? request.Day : null, TimeOnly.ParseExact(request.Time, "HH:mm", CultureInfo.InvariantCulture));
-        var updated = entry with
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
         {
-            ScanType = request.ScanType,
-            Recurrence = recurrence.ToString(),
-            IsEnabled = request.IsEnabled,
-            NextRunAt = request.IsEnabled ? recurrence.NextOccurrenceUtc(clock.UtcNow, Zone) : null,
-            Name = request.ScanType == ScanType.Full ? "Analyse complète planifiée" : "Analyse rapide planifiée",
-        };
-        await store.SaveAsync(updated, cancellationToken).ConfigureAwait(false);
-        return ToDto(updated);
+            var entries = await store.ListAsync(cancellationToken).ConfigureAwait(false);
+            var entry = entries.FirstOrDefault(e => e.Id == request.Id) ?? throw new UplineValidationException("Planification introuvable.");
+            var recurrence = ScanRecurrence.From(request.Frequency, request.Day, request.Time);
+            var others = entries.Where(e => e.Id != entry.Id).ToList();
+            EnsureNotDuplicate(others, request.ScanType, recurrence);
+            var updated = entry with
+            {
+                ScanType = request.ScanType,
+                Recurrence = recurrence.ToString(),
+                IsEnabled = request.IsEnabled,
+                NextRunAt = request.IsEnabled ? recurrence.NextOccurrenceUtc(clock.UtcNow, Zone) : null,
+                Name = entry.ScanType == request.ScanType ? entry.Name : UniqueName(others, request.ScanType),
+            };
+            await store.SaveAsync(updated, cancellationToken).ConfigureAwait(false);
+            return ToDto(updated);
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
+    /// <summary>Ajoute une analyse planifiée (rapide ou complète, à heure fixe).</summary>
+    public async Task<ScheduledScanDto> CreateAsync(ScheduledScanCreateRequest request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        ThrowIfInvalid(request.Validate());
+
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            var entries = await store.ListAsync(cancellationToken).ConfigureAwait(false);
+            if (entries.Count >= ScheduledScanCreateRequest.MaxSchedules)
+            {
+                throw new UplineValidationException($"Nombre maximal d'analyses planifiées atteint ({ScheduledScanCreateRequest.MaxSchedules}).");
+            }
+
+            var recurrence = ScanRecurrence.From(request.Frequency, request.Day, request.Time);
+            EnsureNotDuplicate(entries, request.ScanType, recurrence);
+            var entry = new ScheduleEntry(
+                Guid.CreateVersion7(),
+                UniqueName(entries, request.ScanType),
+                request.ScanType,
+                recurrence.ToString(),
+                request.IsEnabled,
+                request.IsEnabled ? recurrence.NextOccurrenceUtc(clock.UtcNow, Zone) : null,
+                null);
+            await store.SaveAsync(entry, cancellationToken).ConfigureAwait(false);
+            LogChanged(logger, "créée", entry.Name, entry.Recurrence);
+            return ToDto(entry);
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
+    /// <summary>Supprime une analyse planifiée. Une analyse déjà lancée n'est pas interrompue.</summary>
+    public async Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken)
+    {
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            var deleted = await store.DeleteAsync(id, cancellationToken).ConfigureAwait(false);
+            if (deleted)
+            {
+                LogChanged(logger, "supprimée", id.ToString(), string.Empty);
+            }
+
+            return deleted;
+        }
+        finally
+        {
+            _gate.Release();
+        }
     }
 
     /// <summary>Exécute une passe du planificateur (appelée périodiquement ; exposée pour les tests).</summary>
     public async Task RunDueAsync(CancellationToken cancellationToken)
+    {
+        // Sérialisé avec les modifications : une planification supprimée n'est jamais réenregistrée.
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await RunDueCoreAsync(cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
+    private async Task RunDueCoreAsync(CancellationToken cancellationToken)
     {
         var now = clock.UtcNow;
         foreach (var entry in await store.ListAsync(cancellationToken).ConfigureAwait(false))
@@ -199,7 +291,11 @@ public sealed partial class ScanScheduler(
         }
     }
 
-    public void Dispose() => _stop.Dispose();
+    public void Dispose()
+    {
+        _stop.Dispose();
+        _gate.Dispose();
+    }
 
     private async Task LoopAsync(CancellationToken cancellationToken)
     {
@@ -238,6 +334,43 @@ public sealed partial class ScanScheduler(
         await store.SaveAsync(new ScheduleEntry(Guid.CreateVersion7(), "Analyse rapide planifiée", ScanType.Quick, recurrence.ToString(), true, recurrence.NextOccurrenceUtc(clock.UtcNow, Zone), null), cancellationToken).ConfigureAwait(false);
     }
 
+    private static void ThrowIfInvalid(IReadOnlyList<string> errors)
+    {
+        if (errors.Count > 0)
+        {
+            throw new UplineValidationException(string.Join(" ", errors));
+        }
+    }
+
+    private static void EnsureNotDuplicate(IEnumerable<ScheduleEntry> entries, ScanType scanType, ScanRecurrence recurrence)
+    {
+        var text = recurrence.ToString();
+        if (entries.Any(e => e.ScanType == scanType && string.Equals(e.Recurrence, text, StringComparison.Ordinal)))
+        {
+            throw new UplineValidationException("Une analyse identique est déjà planifiée à ce moment.");
+        }
+    }
+
+    /// <summary>Nom unique (la table impose l'unicité) : « Analyse rapide planifiée », puis « … (2) », « … (3) ».</summary>
+    private static string UniqueName(IEnumerable<ScheduleEntry> others, ScanType scanType)
+    {
+        var baseName = scanType == ScanType.Full ? "Analyse complète planifiée" : "Analyse rapide planifiée";
+        var taken = others.Select(e => e.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (!taken.Contains(baseName))
+        {
+            return baseName;
+        }
+
+        for (var i = 2; ; i++)
+        {
+            var candidate = $"{baseName} ({i})";
+            if (!taken.Contains(candidate))
+            {
+                return candidate;
+            }
+        }
+    }
+
     private static ScheduledScanDto ToDto(ScheduleEntry entry)
     {
         var recurrence = ScanRecurrence.Parse(entry.Recurrence);
@@ -249,6 +382,9 @@ public sealed partial class ScanScheduler(
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Analyse planifiée {Name} reportée : {Reason}")]
     private static partial void LogPostponed(ILogger logger, string name, string reason);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Analyse planifiée {Action} : {Name} {Recurrence}")]
+    private static partial void LogChanged(ILogger logger, string action, string name, string recurrence);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Erreur du planificateur")]
     private static partial void LogTickFailed(ILogger logger, Exception exception);

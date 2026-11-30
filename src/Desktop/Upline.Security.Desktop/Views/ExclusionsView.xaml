@@ -1,0 +1,190 @@
+<UserControl x:Class="Upline.Security.Desktop.Views.ExclusionsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:infra="clr-namespace:Upline.Security.Desktop.Infrastructure">
+    <Grid>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="36,0,36,28">
+        <StackPanel Style="{StaticResource PageRoot}">
+            <Grid Margin="0,0,0,20">
+                <StackPanel Margin="0,0,140,0">
+                    <TextBlock Text="{infra:Tr Nav_Exclusions}" Style="{StaticResource PageTitle}" />
+                    <TextBlock Text="{infra:Tr Exclusions_Subtitle}" Style="{StaticResource PageSubtitle}" TextWrapping="Wrap" />
+                </StackPanel>
+                <Button Style="{StaticResource SecondaryButton}" Command="{Binding RefreshCommand}" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="13" Margin="0,0,8,0" />
+                        <TextBlock Text="{infra:Tr Common_Refresh}" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+            <ContentControl Content="{Binding ErrorMessage}" ContentTemplate="{StaticResource ErrorBannerTemplate}"
+                            Visibility="{Binding ErrorMessage, Converter={StaticResource NullToCollapsed}}" Margin="0,0,0,16" />
+            <Border Style="{StaticResource WarningBanner}" Margin="0,0,0,16">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Text="&#xE7BA;" Style="{StaticResource Icon}" Foreground="{StaticResource OrangeBrush}" VerticalAlignment="Top" Margin="0,2,12,0" />
+                    <StackPanel>
+                        <TextBlock Text="{infra:Tr Exclusions_RiskTitle}" FontWeight="SemiBold" Foreground="#92400E" />
+                        <TextBlock Text="{infra:Tr Exclusions_RiskBody}" Foreground="#92400E" FontSize="12.5" TextWrapping="Wrap" Margin="0,3,0,0" />
+                        <TextBlock Text="{infra:Tr Exclusions_AdminNotice}" Foreground="#92400E" FontSize="12.5" TextWrapping="Wrap" Margin="0,6,0,0" FontWeight="SemiBold"
+                                   Visibility="{Binding IsAdministrator, Converter={StaticResource InverseBoolToVisibility}}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- Synthèse -->
+            <UniformGrid Columns="4" Margin="-8,0,-8,16">
+                <Border Style="{StaticResource Card}" Margin="8,0" infra:Animations.RiseIn="0">
+                    <StackPanel>
+                        <TextBlock Text="{Binding TotalCount}" Style="{StaticResource Metric}" />
+                        <TextBlock Text="{infra:Tr Exclusions_Total}" Style="{StaticResource Caption}" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Margin="8,0" infra:Animations.RiseIn="30">
+                    <StackPanel>
+                        <TextBlock Text="{Binding FolderCount}" Style="{StaticResource Metric}" />
+                        <TextBlock Text="{infra:Tr Exclusions_Paths}" Style="{StaticResource Caption}" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Margin="8,0" infra:Animations.RiseIn="60">
+                    <StackPanel>
+                        <TextBlock Text="{Binding ExtensionCount}" Style="{StaticResource Metric}" />
+                        <TextBlock Text="{infra:Tr Exclusions_Extensions}" Style="{StaticResource Caption}" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Margin="8,0" infra:Animations.RiseIn="90">
+                    <StackPanel>
+                        <TextBlock Text="{Binding HashCount}" Style="{StaticResource Metric}" />
+                        <TextBlock Text="{infra:Tr Exclusions_Hashes}" Style="{StaticResource Caption}" />
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <!-- Ajout -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,16" infra:Animations.RiseIn="100" IsEnabled="{Binding IsAdministrator}">
+                <StackPanel>
+                    <TextBlock Text="{infra:Tr Exclusions_AddTitle}" Style="{StaticResource CardTitle}" />
+                    <TextBlock Text="{infra:Tr Exclusions_AddDesc}" Style="{StaticResource Caption}" Margin="0,4,0,0" TextWrapping="Wrap" />
+                    <Grid Margin="0,16,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,16,8">
+                            <TextBlock Text="{infra:Tr Exclusions_Kind}" Style="{StaticResource Caption}" Margin="0,0,0,4" />
+                            <ComboBox Style="{StaticResource FilterBox}" ItemsSource="{Binding Kinds}" SelectedItem="{Binding SelectedKind}" MinWidth="170">
+                                <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Margin="0,0,12,8">
+                            <TextBlock Text="{Binding ValueHint}" Style="{StaticResource Caption}" Margin="0,0,0,4" />
+                            <TextBox Style="{StaticResource FieldBox}" Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                        <Button Grid.Column="2" Style="{StaticResource SecondaryButton}" Command="{Binding BrowseCommand}" VerticalAlignment="Bottom" Margin="0,0,0,8"
+                                Visibility="{Binding CanBrowse, Converter={StaticResource BoolToVisibility}}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE838;" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,8,0" />
+                                <TextBlock Text="{infra:Tr Exclusions_Browse}" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,16,8">
+                            <TextBlock Text="{infra:Tr Exclusions_Scope}" Style="{StaticResource Caption}" Margin="0,0,0,4" />
+                            <ComboBox Style="{StaticResource FilterBox}" ItemsSource="{Binding Scopes}" SelectedItem="{Binding SelectedScope}" MinWidth="170">
+                                <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}" /></DataTemplate></ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Margin="0,0,12,8">
+                            <TextBlock Text="{infra:Tr Exclusions_Reason}" Style="{StaticResource Caption}" Margin="0,0,0,4" />
+                            <TextBox Style="{StaticResource FieldBox}" Text="{Binding Reason, UpdateSourceTrigger=PropertyChanged}" MaxLength="200" />
+                        </StackPanel>
+                        <Button Grid.Column="2" Style="{StaticResource PrimaryButton}" Command="{Binding AddCommand}" VerticalAlignment="Bottom" Margin="0,0,0,8">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE710;" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,8,0" />
+                                <TextBlock Text="{infra:Tr Exclusions_Add}" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                    <TextBlock Text="{Binding Message}" FontSize="12.5" Margin="0,6,0,0" TextWrapping="Wrap" Foreground="{Binding MessageTone, Converter={StaticResource ToneToBrush}}"
+                               Visibility="{Binding Message, Converter={StaticResource NullToCollapsed}}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Liste -->
+            <Border Style="{StaticResource Card}" infra:Animations.RiseIn="140">
+                <StackPanel>
+                    <TextBlock Text="{infra:Tr Exclusions_ListTitle}" Style="{StaticResource CardTitle}" />
+                    <StackPanel HorizontalAlignment="Center" Margin="0,30,0,34" Visibility="{Binding TotalCount, Converter={StaticResource ZeroToVisible}}">
+                        <Border Width="64" Height="64" CornerRadius="32" Background="{StaticResource TealSoftBrush}" HorizontalAlignment="Center">
+                            <TextBlock Text="&#xE73E;" Style="{StaticResource Icon}" FontSize="25" Foreground="{StaticResource TealBrush}" />
+                        </Border>
+                        <TextBlock Text="{infra:Tr Exclusions_EmptyTitle}" Style="{StaticResource CardTitle}" HorizontalAlignment="Center" Margin="0,14,0,0" />
+                        <TextBlock Text="{infra:Tr Exclusions_EmptyCaption}" Style="{StaticResource Caption}" HorizontalAlignment="Center" TextAlignment="Center" MaxWidth="440" Margin="0,6,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <ItemsControl ItemsSource="{Binding Items}" Margin="0,10,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="{StaticResource Gray200Brush}" BorderThickness="0,1,0,0" Padding="0,12">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Width="40" Height="40" CornerRadius="12" VerticalAlignment="Top" Margin="0,0,14,0" Background="{StaticResource OrangeSoftBrush}">
+                                            <TextBlock Text="{Binding Glyph}" Style="{StaticResource Icon}" FontSize="17" Foreground="{StaticResource OrangeBrush}" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1" Margin="0,0,12,0">
+                                            <TextBlock Text="{Binding Value}" FontWeight="SemiBold" Foreground="{StaticResource Gray900Brush}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Value}" />
+                                            <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                                                <Border Style="{StaticResource Badge}" Background="{StaticResource PrimarySoftBrush}">
+                                                    <TextBlock Text="{Binding KindText}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource PrimaryBrush}" />
+                                                </Border>
+                                                <Border Style="{StaticResource Badge}" Margin="6,0,0,0" Background="{StaticResource Gray100Brush}">
+                                                    <TextBlock Text="{Binding ScopeText}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Gray700Brush}" />
+                                                </Border>
+                                                <Border Style="{StaticResource Badge}" Margin="6,0,0,0" Background="{StaticResource Gray100Brush}"
+                                                        Visibility="{Binding Dto.IsEnabled, Converter={StaticResource InverseBoolToVisibility}}">
+                                                    <TextBlock Text="{infra:Tr Exclusions_Disabled}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Gray500Brush}" />
+                                                </Border>
+                                            </StackPanel>
+                                            <TextBlock Text="{Binding DetailsText}" Style="{StaticResource Caption}" Margin="0,5,0,0" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center"
+                                                    IsEnabled="{Binding DataContext.IsAdministrator, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                                            <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding IsEnabled}" VerticalAlignment="Center" Margin="0,0,12,0"
+                                                      ToolTip="{infra:Tr Exclusions_Enabled}"
+                                                      Command="{Binding DataContext.ToggleCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                            <Button Style="{StaticResource RowButton}" Foreground="{StaticResource RedBrush}"
+                                                    Command="{Binding DataContext.RemoveCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="&#xE74D;" Style="{StaticResource Icon}" FontSize="11" Margin="0,0,6,0" />
+                                                    <TextBlock Text="{infra:Tr Common_Delete}" />
+                                                </StackPanel>
+                                            </Button>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource InfoBanner}" Margin="0,16,0,0" infra:Animations.RiseIn="180">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Text="&#xE946;" Style="{StaticResource Icon}" Foreground="{StaticResource PrimaryBrush}" VerticalAlignment="Top" Margin="0,2,12,0" />
+                    <TextBlock Text="{infra:Tr Exclusions_Notice}" Foreground="#075985" FontSize="12.5" TextWrapping="Wrap" />
+                </DockPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+    <ContentControl Content="{Binding Confirmation}" ContentTemplate="{StaticResource ConfirmationTemplate}"
+                    Visibility="{Binding Confirmation, Converter={StaticResource NullToCollapsed}}" />
+    </Grid>
+</UserControl>

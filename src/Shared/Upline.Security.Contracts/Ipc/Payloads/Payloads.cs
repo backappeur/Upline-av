@@ -193,6 +193,9 @@ public enum ScheduleFrequency
 {
     Daily = 0,
     Weekly = 1,
+
+    /// <summary>Du lundi au vendredi.</summary>
+    Weekdays = 2,
 }
 
 /// <summary>Analyse planifiée (heure locale du poste).</summary>
@@ -210,25 +213,42 @@ public sealed record ScheduledScanDto(
 /// <summary>Modification d'une planification (administrateur). <c>Time</c> au format HH:mm.</summary>
 public sealed record ScheduledScanUpdateRequest(Guid Id, ScheduleFrequency Frequency, DayOfWeek? Day, string Time, bool IsEnabled, ScanType ScanType = ScanType.Quick)
 {
-    public IReadOnlyList<string> Validate()
+    public IReadOnlyList<string> Validate() => ScheduleValidation.Validate(Frequency, Day, Time, ScanType);
+}
+
+/// <summary>Création d'une analyse planifiée (administrateur). <c>Time</c> au format HH:mm, heure locale du poste.</summary>
+public sealed record ScheduledScanCreateRequest(ScheduleFrequency Frequency, DayOfWeek? Day, string Time, ScanType ScanType = ScanType.Quick, bool IsEnabled = true)
+{
+    /// <summary>Nombre maximal d'analyses planifiées sur un poste.</summary>
+    public const int MaxSchedules = 10;
+
+    public IReadOnlyList<string> Validate() => ScheduleValidation.Validate(Frequency, Day, Time, ScanType);
+}
+
+/// <summary>Identifiant d'une analyse planifiée (schedule.delete).</summary>
+public sealed record ScheduleIdRequest(Guid Id);
+
+public static class ScheduleValidation
+{
+    public static IReadOnlyList<string> Validate(ScheduleFrequency frequency, DayOfWeek? day, string? time, ScanType scanType)
     {
         var errors = new List<string>();
-        if (!Enum.IsDefined(Frequency))
+        if (!Enum.IsDefined(frequency))
         {
             errors.Add("Fréquence inconnue.");
         }
 
-        if (Frequency == ScheduleFrequency.Weekly && (Day is null || !Enum.IsDefined(Day.Value)))
+        if (frequency == ScheduleFrequency.Weekly && (day is null || !Enum.IsDefined(day.Value)))
         {
             errors.Add("Le jour est requis pour une planification hebdomadaire.");
         }
 
-        if (!TimeOnly.TryParseExact(Time, "HH:mm", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out _))
+        if (!TimeOnly.TryParseExact(time?.Trim(), "HH:mm", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out _))
         {
             errors.Add("Heure invalide (format HH:mm attendu).");
         }
 
-        if (ScanType is not (ScanType.Quick or ScanType.Full))
+        if (scanType is not (ScanType.Quick or ScanType.Full))
         {
             errors.Add("Seules les analyses rapide et complète peuvent être planifiées.");
         }
@@ -245,3 +265,52 @@ public sealed record ThreatEventNotification(Guid ScanId, Guid ThreatId, string 
 
 /// <summary>Notification de fin d'analyse.</summary>
 public sealed record ScanCompletedNotification(ScanProgress Progress, DetectionStatus Verdict, long DurationMs, string? Notes);
+
+// ---------------------------------------------------------------- exclusions.*
+
+/// <summary>Exclusion configurée sur le poste.</summary>
+public sealed record ExclusionDto(
+    Guid Id,
+    ExclusionKind Kind,
+    ExclusionScope Scope,
+    string Value,
+    string? Reason,
+    bool IsEnabled,
+    DateTime CreatedAt,
+    string CreatedBy);
+
+/// <summary>Ajout d'une exclusion (administrateur). La valeur est validée et normalisée par le service.</summary>
+public sealed record ExclusionAddRequest(ExclusionKind Kind, string Value, ExclusionScope Scope = ExclusionScope.All, string? Reason = null)
+{
+    public IReadOnlyList<string> Validate()
+    {
+        var errors = new List<string>();
+        if (Kind is not (ExclusionKind.Path or ExclusionKind.Extension or ExclusionKind.Sha256))
+        {
+            errors.Add("Type d'exclusion non pris en charge (dossier ou fichier, extension, empreinte SHA-256).");
+        }
+
+        if (!Enum.IsDefined(Scope))
+        {
+            errors.Add("Portée inconnue.");
+        }
+
+        if (string.IsNullOrWhiteSpace(Value))
+        {
+            errors.Add("Valeur requise.");
+        }
+
+        if (Reason is { Length: > ExclusionRules.MaxReasonLength })
+        {
+            errors.Add($"Motif trop long ({ExclusionRules.MaxReasonLength} caractères au plus).");
+        }
+
+        return errors;
+    }
+}
+
+/// <summary>Activation ou désactivation d'une exclusion (administrateur).</summary>
+public sealed record ExclusionUpdateRequest(Guid Id, bool IsEnabled);
+
+/// <summary>Identifiant d'une exclusion (exclusions.remove).</summary>
+public sealed record ExclusionIdRequest(Guid Id);

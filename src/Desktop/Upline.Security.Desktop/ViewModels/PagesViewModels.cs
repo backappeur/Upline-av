@@ -174,10 +174,7 @@ public sealed partial class SettingsViewModel : PageViewModel
     {
         _preferences = preferences;
         SelectedLanguage = Languages.First(l => l.Code == preferences.Language);
-        Schedule = new ScheduleEditor(connection);
     }
-
-    public ScheduleEditor Schedule { get; }
 
     public IReadOnlyList<LanguageOption> Languages { get; } = [new("fr", "Français"), new("en", "English")];
 
@@ -211,7 +208,6 @@ public sealed partial class SettingsViewModel : PageViewModel
             ConnectionInfo.Add(new InfoLine(L["Settings_User"], report.Client.UserName));
             ConnectionInfo.Add(new InfoLine(L["Settings_Privileges"], report.Client.IsAdministrator ? L["Settings_PrivilegesAdmin"] : L["Settings_PrivilegesStandard"]));
             ConnectionInfo.Add(new InfoLine(L["Settings_Protocol"], report.ProtocolVersion.ToString(CultureInfo.InvariantCulture)));
-            await Schedule.LoadAsync(cancellationToken);
         }
     }
 }

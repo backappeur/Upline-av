@@ -145,6 +145,8 @@ public sealed partial class ShellViewModel : ObservableObject
             new("dashboard", "Nav_Dashboard", "", null, () => new DashboardViewModel(_connection, Navigate, StartQuickScanAsync)),
             new("protection", "Nav_Protection", "", null, () => new ProtectionViewModel(_connection)),
             new("scan", "Nav_Scan", "", null, () => _scanPage ??= new ScanViewModel(_connection, Navigate, _dialogs)),
+            new("schedule", "Nav_Schedule", "", null, () => new ScheduleViewModel(_connection)),
+            new("exclusions", "Nav_Exclusions", "", null, () => new ExclusionsViewModel(_connection, _dialogs)),
             new("threats", "Nav_Threats", "", null, () => new ThreatCenterViewModel(_connection)),
             new("quarantine", "Nav_Quarantine", "", null, () => new QuarantineViewModel(_connection)),
             new("ransomware", "Nav_Ransomware", "", "V4.0", () => new PlannedFeatureViewModel(_connection, "Nav_Ransomware", "Ransomware_Description", "V4.0",

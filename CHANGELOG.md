@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## [Non publié] — Planification et exclusions
+
+### Ajouté
+- Plusieurs analyses planifiées (10 au plus) : rapide ou complète, tous les jours, du lundi au vendredi ou un jour de la semaine, à heure fixe (heure locale du poste). Ajout, modification, activation/désactivation et suppression ; doublons refusés ; l'analyse manquée poste éteint est lancée au démarrage suivant (jusqu'à 7 jours).
+- Exclusions par dossier, fichier, extension ou empreinte SHA-256, de portée « toutes les protections » ou « analyses uniquement », avec motif. Validées par le service (racines de lecteur, dossiers système et extensions exécutables refusés), journalisées (catégorie Sécurité) et respectées par toutes les analyses, y compris planifiées.
+- `IExclusionProvider` / `ExclusionSet` / `ExclusionRules` dans `Upline.Security.Contracts.Scanning` : source unique des exclusions, prête pour la protection en temps réel (portée `Realtime`).
+- Opérations IPC `schedule.create`, `schedule.delete`, `exclusions.list`, `exclusions.add`, `exclusions.update`, `exclusions.remove`.
+- Pages « Planification » et « Exclusions » (FR/EN) ; la carte de planification quitte la page Paramètres.
+
 ## [2.1.0-signed-updates] — 2026-11-29
 
 ### Ajouté

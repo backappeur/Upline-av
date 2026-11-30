@@ -16,6 +16,8 @@
     <DataTemplate DataType="{x:Type vm:ScanViewModel}"><views:ScanView /></DataTemplate>
     <DataTemplate DataType="{x:Type vm:ReportsViewModel}"><views:ReportsView /></DataTemplate>
     <DataTemplate DataType="{x:Type vm:UpdatesViewModel}"><views:UpdatesView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ScheduleViewModel}"><views:ScheduleView /></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ExclusionsViewModel}"><views:ExclusionsView /></DataTemplate>
 
     <!-- Pastille colorée par teinte (verdict, statut, action) -->
     <DataTemplate x:Key="ConfirmationTemplate" DataType="{x:Type vm:ConfirmationRequest}">

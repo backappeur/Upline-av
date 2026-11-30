@@ -28,6 +28,7 @@
 | `scans.list` | Lecture | `PageRequest` | `PagedResult<ScanHistoryItemDto>` | ✅ V2.0 |
 | `scans.report` | Lecture | `ScanIdRequest` | `ScanReportDto` (500 fichiers notables max) | ✅ V2.0 |
 | `schedule.get` | Lecture | — | `ScheduledScanDto[]` | ✅ V2.0 |
+| `exclusions.list` | Lecture | — | `ExclusionDto[]` | ✅ Planification & exclusions |
 | `scan.start` | Opération | `ScanRequest` | `ScanProgress` (une analyse à la fois) | ✅ V2.0 |
 | `scan.cancel` | Opération | `ScanIdRequest` | — | ✅ V2.0 |
 | `updates.get` | Lecture | — | `UpdateOverviewDto` (versions, réglages, offres, historique) | ✅ V2.1 |
@@ -35,9 +36,20 @@
 | `quarantine.restore` | Administration | `QuarantineItemRequest(ItemId, Force)` | `QuarantineOperationResult` (`RequiresConfirmation` si toujours détecté) | ✅ V2.0 |
 | `quarantine.delete` | Administration | `QuarantineItemRequest` | `QuarantineOperationResult` | ✅ V2.0 |
 | `schedule.update` | Administration | `ScheduledScanUpdateRequest` | `ScheduledScanDto` | ✅ V2.0 |
+| `schedule.create` | Administration | `ScheduledScanCreateRequest(Frequency, Day, Time, ScanType)` — quotidienne, du lundi au vendredi ou hebdomadaire, 10 au plus, doublons refusés | `ScheduledScanDto` | ✅ Planification & exclusions |
+| `schedule.delete` | Administration | `ScheduleIdRequest` | — | ✅ Planification & exclusions |
+| `exclusions.add` | Administration | `ExclusionAddRequest(Kind, Value, Scope, Reason)` — chemin, extension ou SHA-256, validé et normalisé par le service, journalisé | `ExclusionDto` | ✅ Planification & exclusions |
+| `exclusions.update` | Administration | `ExclusionUpdateRequest(Id, IsEnabled)` | `ExclusionDto` | ✅ Planification & exclusions |
+| `exclusions.remove` | Administration | `ExclusionIdRequest` | — | ✅ Planification & exclusions |
 | `protection.update` | Administration | `ProtectionUpdateRequest` | — | ⏳ V3.0/V4.0 |
 | `updates.apply` | Administration | `UpdateApplyRequest` | `UpdateResult` (+ détail de chaque étape du pipeline) | ✅ V2.1 |
 | `updates.configure` | Administration | `UpdateSettingsDto(Source, Automatic, CheckIntervalHours)` | `UpdateSettingsDto` | ✅ V2.1 |
+
+### Exclusions : règles et API pour les modules
+
+`ExclusionRules` (dans `Upline.Security.Contracts.Scanning`) refuse : chemins relatifs, réseau ou de périphérique, racine d'un lecteur, dossiers système (Windows, System32, Program Files, ProgramData, profils, dossiers de démarrage) et leurs parents, extensions de code exécutable ou de script (`.exe`, `.dll`, `.ps1`, `.js`, `.lnk`, macros Office…), empreintes qui ne sont pas des SHA-256. 500 exclusions au plus.
+
+Les modules consomment les exclusions via `IExclusionProvider.GetAsync(scope)`, qui renvoie un `ExclusionSet` immuable (`IsPathExcluded`, `IsHashExcluded`) mis en cache et invalidé à chaque modification (événement `Changed`). L'analyse utilise la portée `Scan` ; la protection en temps réel utilisera `Realtime`. Les exclusions de portée `All` s'appliquent aux deux.
 
 Il n'existe **aucune** opération d'exécution de commande, de script ou de PowerShell. Le dispatcher refuse au démarrage tout gestionnaire dont le nom n'est pas dans `OperationCatalog`.
 

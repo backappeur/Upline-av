@@ -9,25 +9,23 @@ using Upline.Security.Scanner.Scheduler;
 
 namespace Upline.Security.Agent.Core.Adapters;
 
-/// <summary>Réglages d'analyse lus en base (ScanSettings, Exclusions, AppSettings).</summary>
-public sealed class ScanSettingsProvider(IDbContextFactory<UplineDbContext> factory, Configuration.ConfigurationService configuration) : IScanSettingsProvider
+/// <summary>Réglages d'analyse lus en base (ScanSettings, AppSettings) et exclusions actives de portée « Analyses ».</summary>
+public sealed class ScanSettingsProvider(IDbContextFactory<UplineDbContext> factory, Configuration.ConfigurationService configuration, IExclusionProvider exclusionProvider) : IScanSettingsProvider
 {
     public async Task<ScanSettingsSnapshot> GetAsync(ScanType scanType, CancellationToken cancellationToken)
     {
         await using var db = await factory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
         var setting = await db.ScanSettings.AsNoTracking().FirstOrDefaultAsync(s => s.ScanType == scanType, cancellationToken).ConfigureAwait(false);
-        var exclusions = await db.Exclusions.AsNoTracking()
-            .Where(e => e.IsEnabled && (e.Scope == ExclusionScope.All || e.Scope == ExclusionScope.Scan))
-            .ToListAsync(cancellationToken).ConfigureAwait(false);
+        var exclusions = await exclusionProvider.GetAsync(ExclusionScope.Scan, cancellationToken).ConfigureAwait(false);
         var autoQuarantine = await configuration.GetBoolAsync(Configuration.SettingKeys.ScanAutoQuarantine, cancellationToken).ConfigureAwait(false);
 
         return new ScanSettingsSnapshot(
             setting?.MaxFileSizeBytes is > 0 ? setting.MaxFileSizeBytes : ScanSettingsSnapshot.DefaultMaxFileSizeBytes,
             setting?.MaxCpuPercent is >= 10 and <= 100 ? setting.MaxCpuPercent : 50,
             autoQuarantine,
-            exclusions.Where(e => e.Kind == ExclusionKind.Path).Select(e => e.Value).ToList(),
-            exclusions.Where(e => e.Kind == ExclusionKind.Extension).Select(e => e.Value).ToList(),
-            exclusions.Where(e => e.Kind == ExclusionKind.Sha256).Select(e => e.Value.ToLowerInvariant()).ToHashSet(StringComparer.Ordinal));
+            exclusions.Paths,
+            exclusions.Extensions.ToList(),
+            exclusions.Hashes.ToHashSet(StringComparer.Ordinal));
     }
 }
 
@@ -129,5 +127,11 @@ public sealed class ScheduleStore(IDbContextFactory<UplineDbContext> factory, Co
         task.NextRunAt = entry.NextRunAt;
         task.LastRunAt = entry.LastRunAt;
         await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken)
+    {
+        await using var db = await factory.CreateDbContextAsync(cancellationToken).ConfigureAwait(false);
+        return await db.ScheduledTasks.Where(t => t.Id == id && t.TaskType == ScheduledTaskType.Scan).ExecuteDeleteAsync(cancellationToken).ConfigureAwait(false) > 0;
     }
 }

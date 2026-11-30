@@ -4,9 +4,7 @@ public enum ScanTrigger { Manual = 0, Scheduled = 1, Realtime = 2 }
 
 public enum ScanTargetKind { File = 0, Directory = 1, Drive = 2 }
 
-public enum ExclusionKind { Path = 0, Extension = 1, Process = 2, Sha256 = 3 }
-
-public enum ExclusionScope { All = 0, Scan = 1, Realtime = 2 }
+// ExclusionKind et ExclusionScope : voir Upline.Security.Contracts.Scanning (partagés avec les modules).
 
 public enum ScheduledTaskType { Scan = 0, Update = 1 }
 
