@@ -27,7 +27,7 @@ public sealed partial class ProtectionViewModel(AgentConnection connection) : Pa
 
     public override void OnNotification(LocalNotification notification)
     {
-        if (notification.EventType is NotificationTypes.ProtectionStateChanged or NotificationTypes.EngineHealthChanged)
+        if (notification.EventType is NotificationTypes.ProtectionStateChanged or NotificationTypes.EngineHealthChanged or NotificationTypes.LicenseChanged)
         {
             _ = RefreshAsync();
         }
@@ -54,14 +54,17 @@ public sealed partial class ProtectionViewModel(AgentConnection connection) : Pa
                 Contracts.Protection.ProtectionComponent.Amsi => "",
                 _ => "",
             };
-            var statusText = c.IsEnabled ? L["Protection_StatusOn"] : L["Protection_StatusOff"];
-            var detail = c.PlannedRelease is not null && !c.IsEnabled ? L.Format("Module_PlannedFor", c.PlannedRelease) : c.Message;
+            var notLicensed = c.Status == Contracts.Modules.ModuleStatus.NotLicensed;
+            var statusText = c.IsEnabled ? L["Protection_StatusOn"] : notLicensed ? L["ModuleStatus_NotLicensed"] : L["Protection_StatusOff"];
+            var detail = c.PlannedRelease is not null && !c.IsEnabled ? L.Format("Module_PlannedFor", c.PlannedRelease)
+                : notLicensed ? ModuleItem.NotLicensedText(c.ModuleId)
+                : c.Message;
             Components.Add(new ProtectionComponentItem(
                 glyph,
                 L["Component_" + c.Component],
                 L["ComponentDesc_" + c.Component],
                 statusText,
-                c.IsEnabled ? Tone.Success : Tone.Neutral,
+                c.IsEnabled ? Tone.Success : notLicensed ? Tone.Warning : Tone.Neutral,
                 detail,
                 c.PlannedRelease));
         }
@@ -228,7 +231,8 @@ public sealed partial class AboutViewModel(AgentConnection connection) : PageVie
         Details.Clear();
         Details.Add(new InfoLine(L["About_Product"], ProductInfo.ProductName));
         Details.Add(new InfoLine(L["About_PublisherLabel"], ProductInfo.Publisher));
-        Details.Add(new InfoLine(L["About_Edition"], ProductInfo.Edition));
+        var editionLine = new InfoLine(L["About_Edition"], "—");
+        Details.Add(editionLine);
         Details.Add(new InfoLine(L["About_Release"], ProductInfo.ReleaseName));
         Details.Add(new InfoLine(L["About_DesktopVersion"], typeof(AboutViewModel).Assembly.GetName().Version?.ToString(3) ?? "—"));
         string agent;
@@ -236,6 +240,7 @@ public sealed partial class AboutViewModel(AgentConnection connection) : PageVie
         {
             var report = await Connection.SendAsync<HealthReport>(Operations.HealthGet, null, cancellationToken);
             agent = report.AgentVersion;
+            Details[Details.IndexOf(editionLine)] = editionLine with { Value = report.License is { } lic ? $"{report.Edition} · {L["LicenseState_" + lic.State]}" : report.Edition };
         }
         else
         {

@@ -26,7 +26,8 @@ public sealed record HealthReport(
     IReadOnlyList<ActivityLogEntryDto> RecentActivity,
     ClientSession Client,
     DetectionContentDto? DetectionContent = null,
-    ScanProgress? ActiveScan = null);
+    ScanProgress? ActiveScan = null,
+    Licensing.LicenseStatusDto? License = null);
 
 public sealed record DatabaseHealth(bool IsAvailable, string? SchemaVersion, int PendingMigrations, string Message);
 
@@ -147,6 +148,8 @@ public sealed record EngineHealthChangedEvent(string ModuleId, ModuleStatus Prev
 public sealed record AgentLifecycleEvent(string AgentVersion, string Reason);
 
 public sealed record ServiceErrorEvent(string ErrorCode, string Message);
+
+public sealed record LicenseChangedEvent(Licensing.LicenseState State, Licensing.LicenseEdition EffectiveEdition, string Message);
 
 // ---------------------------------------------------------------- V2.0 : rapports, planification
 

@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using Upline.Security.Common;
 using Upline.Security.Contracts.Ipc;
+using Upline.Security.Contracts.Licensing;
 
 namespace Upline.Security.Agent.Communication.Server;
 
@@ -13,12 +14,14 @@ public sealed partial class RequestDispatcher
     private readonly Dictionary<string, IRequestHandler> _handlers;
     private readonly IRequestAuditor _auditor;
     private readonly ILogger<RequestDispatcher> _logger;
+    private readonly ILicenseService? _license;
 
-    public RequestDispatcher(IEnumerable<IRequestHandler> handlers, IRequestAuditor auditor, ILogger<RequestDispatcher> logger)
+    public RequestDispatcher(IEnumerable<IRequestHandler> handlers, IRequestAuditor auditor, ILogger<RequestDispatcher> logger, IEnumerable<ILicenseService>? licenses = null)
     {
         ArgumentNullException.ThrowIfNull(handlers);
         _auditor = auditor;
         _logger = logger;
+        _license = licenses?.FirstOrDefault();
         _handlers = new Dictionary<string, IRequestHandler>(StringComparer.Ordinal);
         foreach (var handler in handlers)
         {
@@ -73,6 +76,16 @@ public sealed partial class RequestDispatcher
             return Fail(request, ErrorCodes.AccessDenied, descriptor.Permission == OperationAccessLevel.Administer
                 ? "Cette action nécessite un compte administrateur (interface lancée en mode élevé)."
                 : "Client non authentifié.");
+        }
+
+        // Contrôle de licence : une action sur une fonctionnalité non incluse dans l'édition est refusée.
+        if (_license is not null && EditionCatalog.OperationFeatures.TryGetValue(request.Operation, out var feature) && !_license.IsEnabled(feature))
+        {
+            var status = _license.GetStatus();
+            var denied = HandlerResult.Fail(ErrorCodes.LicenseRequired,
+                $"« {EditionCatalog.DescribeFr(feature)} » nécessite l'édition {EditionCatalog.NameOf(EditionCatalog.MinimumEditionFor(feature))} ou supérieure (édition actuelle : {EditionCatalog.NameOf(status.EffectiveEdition)}).");
+            await _auditor.AuditAsync(context, request, client, allowed: false, denied, cancellationToken).ConfigureAwait(false);
+            return new LocalResponse { RequestId = request.RequestId, Success = false, ErrorCode = denied.ErrorCode, Message = denied.Message };
         }
 
         HandlerResult result;

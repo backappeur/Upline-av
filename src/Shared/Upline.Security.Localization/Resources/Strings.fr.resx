@@ -403,4 +403,107 @@
   <data name="Window_Close" xml:space="preserve"><value>Fermer</value></data>
   <data name="Window_Maximize" xml:space="preserve"><value>Agrandir</value></data>
   <data name="Window_Minimize" xml:space="preserve"><value>Réduire</value></data>
+  <data name="ModuleStatus_NotLicensed" xml:space="preserve"><value>Non inclus</value></data>
+  <data name="Module_licensing.core" xml:space="preserve"><value>Licence et éditions</value></data>
+  <data name="Module_NotLicensed" xml:space="preserve"><value>Non inclus dans votre édition · {0} ou supérieure</value></data>
+  <data name="Event_LicenseChanged" xml:space="preserve"><value>Licence</value></data>
+  <data name="LicenseState_Unlicensed" xml:space="preserve"><value>Sans licence</value></data>
+  <data name="LicenseState_Trial" xml:space="preserve"><value>Essai</value></data>
+  <data name="LicenseState_TrialExpired" xml:space="preserve"><value>Essai terminé</value></data>
+  <data name="LicenseState_Active" xml:space="preserve"><value>Active</value></data>
+  <data name="LicenseState_ExpiringSoon" xml:space="preserve"><value>Expire bientôt</value></data>
+  <data name="LicenseState_GracePeriod" xml:space="preserve"><value>Période de grâce</value></data>
+  <data name="LicenseState_Expired" xml:space="preserve"><value>Expirée</value></data>
+  <data name="LicenseState_Invalid" xml:space="preserve"><value>Non valide</value></data>
+  <data name="LicenseProblem_None" xml:space="preserve"><value></value></data>
+  <data name="LicenseProblem_Malformed" xml:space="preserve"><value>Clé de licence illisible : vérifiez qu'elle a été copiée en entier.</value></data>
+  <data name="LicenseProblem_UnsupportedFormat" xml:space="preserve"><value>Format de clé non pris en charge par cette version.</value></data>
+  <data name="LicenseProblem_UnknownKey" xml:space="preserve"><value>Clé émise par un éditeur inconnu : seules les licences d'UPLINE DIGITAL sont acceptées.</value></data>
+  <data name="LicenseProblem_InvalidSignature" xml:space="preserve"><value>Signature invalide : la clé a été modifiée ou n'est pas authentique.</value></data>
+  <data name="LicenseProblem_InvalidClaims" xml:space="preserve"><value>Le contenu de la licence est incohérent.</value></data>
+  <data name="LicenseProblem_NotYetValid" xml:space="preserve"><value>Cette licence n'est pas encore valable (date de début future).</value></data>
+  <data name="LicenseProblem_Expired" xml:space="preserve"><value>Cette licence est expirée et sa période de grâce est terminée.</value></data>
+  <data name="LicenseProblem_WrongMachine" xml:space="preserve"><value>Cette licence est attribuée à un autre poste (identifiant de poste différent).</value></data>
+  <data name="LicenseProblem_EditionNotAllowedOnServer" xml:space="preserve"><value>Cette édition ne couvre pas Windows Server : éditions SERVER ou ENTERPRISE requises.</value></data>
+  <data name="Feature_OnDemandScan" xml:space="preserve"><value>Analyse à la demande</value></data>
+  <data name="FeatureDesc_OnDemandScan" xml:space="preserve"><value>Rapide, complète, personnalisée, fichier et support amovible.</value></data>
+  <data name="Feature_Quarantine" xml:space="preserve"><value>Quarantaine chiffrée</value></data>
+  <data name="FeatureDesc_Quarantine" xml:space="preserve"><value>Isolement AES-256-GCM, restauration contrôlée.</value></data>
+  <data name="Feature_SignatureUpdates" xml:space="preserve"><value>Mises à jour signées</value></data>
+  <data name="FeatureDesc_SignatureUpdates" xml:space="preserve"><value>Signatures et règles YARA vérifiées, jamais coupées.</value></data>
+  <data name="Feature_ScheduledScans" xml:space="preserve"><value>Analyses planifiées</value></data>
+  <data name="FeatureDesc_ScheduledScans" xml:space="preserve"><value>Analyses automatiques quotidiennes ou hebdomadaires.</value></data>
+  <data name="Feature_RealtimeProtection" xml:space="preserve"><value>Protection en temps réel</value></data>
+  <data name="FeatureDesc_RealtimeProtection" xml:space="preserve"><value>Analyse à la création, à la modification et à l'exécution.</value></data>
+  <data name="Feature_RansomwareShield" xml:space="preserve"><value>Anti-ransomware</value></data>
+  <data name="FeatureDesc_RansomwareShield" xml:space="preserve"><value>Détection des chiffrements massifs et arrêt du processus.</value></data>
+  <data name="Feature_RemovableDrives" xml:space="preserve"><value>Supports amovibles automatiques</value></data>
+  <data name="FeatureDesc_RemovableDrives" xml:space="preserve"><value>Analyse automatique à la connexion d'une clé USB.</value></data>
+  <data name="Feature_ServerOperatingSystem" xml:space="preserve"><value>Windows Server</value></data>
+  <data name="FeatureDesc_ServerOperatingSystem" xml:space="preserve"><value>Utilisation sur Windows Server 2016 à 2025.</value></data>
+  <data name="Feature_CentralManagement" xml:space="preserve"><value>Gestion centralisée</value></data>
+  <data name="FeatureDesc_CentralManagement" xml:space="preserve"><value>Console d'administration, politiques et parc de postes.</value></data>
+  <data name="Feature_OnPremiseConsole" xml:space="preserve"><value>Console sur site</value></data>
+  <data name="FeatureDesc_OnPremiseConsole" xml:space="preserve"><value>Serveur de gestion hébergé chez le client.</value></data>
+  <data name="EditionTagline_Free" xml:space="preserve"><value>Essentiel gratuit</value></data>
+  <data name="EditionTagline_Home" xml:space="preserve"><value>Particuliers</value></data>
+  <data name="EditionTagline_Business" xml:space="preserve"><value>Entreprises</value></data>
+  <data name="EditionTagline_Server" xml:space="preserve"><value>Serveurs</value></data>
+  <data name="EditionTagline_Enterprise" xml:space="preserve"><value>Grands comptes</value></data>
+  <data name="License_Subtitle" xml:space="preserve"><value>Édition sous licence, activation hors ligne par clé signée, essai gratuit et comparatif des éditions.</value></data>
+  <data name="License_EditionLabel" xml:space="preserve"><value>ÉDITION SOUS LICENCE</value></data>
+  <data name="License_PeriodLabel" xml:space="preserve"><value>VALIDITÉ</value></data>
+  <data name="License_DetailsTitle" xml:space="preserve"><value>Détails de la licence</value></data>
+  <data name="License_Customer" xml:space="preserve"><value>Titulaire</value></data>
+  <data name="License_Number" xml:space="preserve"><value>N° de licence</value></data>
+  <data name="License_Seats" xml:space="preserve"><value>Postes couverts</value></data>
+  <data name="License_SeatsValue" xml:space="preserve"><value>{0} poste(s)</value></data>
+  <data name="License_Validity" xml:space="preserve"><value>Validité</value></data>
+  <data name="License_MachineIdTitle" xml:space="preserve"><value>Identifiant de ce poste</value></data>
+  <data name="License_Copy" xml:space="preserve"><value>Copier</value></data>
+  <data name="License_MachineBound" xml:space="preserve"><value>La licence est liée à ce poste.</value></data>
+  <data name="License_MachineNotBound" xml:space="preserve"><value>Communiquez cet identifiant à UPLINE DIGITAL pour obtenir une licence liée à ce poste. Il est dérivé du matériel et ne révèle aucune donnée personnelle.</value></data>
+  <data name="License_MachineIdCopied" xml:space="preserve"><value>Identifiant du poste copié dans le presse-papiers.</value></data>
+  <data name="License_ActivateTitle" xml:space="preserve"><value>Activer une licence</value></data>
+  <data name="License_ActivateCaption" xml:space="preserve"><value>Collez la clé reçue d'UPLINE DIGITAL (elle commence par UPL1.) ou importez le fichier .lic. La vérification est faite hors ligne par le service : aucune donnée n'est envoyée.</value></data>
+  <data name="License_Activate" xml:space="preserve"><value>Activer</value></data>
+  <data name="License_ImportFile" xml:space="preserve"><value>Importer un fichier…</value></data>
+  <data name="License_ImportTitle" xml:space="preserve"><value>Choisir un fichier de licence (.lic)</value></data>
+  <data name="License_FileTooLarge" xml:space="preserve"><value>Ce fichier est trop volumineux pour être une licence.</value></data>
+  <data name="License_FileUnreadable" xml:space="preserve"><value>Fichier illisible : {0}</value></data>
+  <data name="License_KeyEmpty" xml:space="preserve"><value>Collez d'abord une clé de licence.</value></data>
+  <data name="License_TrialTitle" xml:space="preserve"><value>Essai gratuit de 30 jours</value></data>
+  <data name="License_TrialCaption" xml:space="preserve"><value>Toutes les fonctions de l'édition BUSINESS (SERVER sur Windows Server), une seule fois par poste, sans engagement.</value></data>
+  <data name="License_StartTrial" xml:space="preserve"><value>Démarrer l'essai</value></data>
+  <data name="License_Remove" xml:space="preserve"><value>Retirer la licence de ce poste</value></data>
+  <data name="License_RemoveConfirm" xml:space="preserve"><value>Retirer la licence ? Le poste repassera en édition FREE (analyse à la demande, quarantaine et mises à jour restent actives).</value></data>
+  <data name="License_RemoveYes" xml:space="preserve"><value>Retirer</value></data>
+  <data name="License_AdminRequired" xml:space="preserve"><value>L'activation, l'essai et le retrait nécessitent l'interface lancée en administrateur.</value></data>
+  <data name="License_CompareTitle" xml:space="preserve"><value>Comparer les éditions</value></data>
+  <data name="License_CompareCaption" xml:space="preserve"><value>Votre édition est mise en évidence. Les fonctions marquées d'une version arriveront avec celle-ci : elles ne sont jamais présentées comme actives avant.</value></data>
+  <data name="License_CompareFootnote" xml:space="preserve"><value>Les mises à jour de sécurité et l'analyse à la demande restent disponibles dans toutes les éditions, même après l'expiration d'une licence. Après l'échéance, une période de grâce de 14 jours conserve les fonctions de l'édition.</value></data>
+  <data name="License_PlannedFor" xml:space="preserve"><value>Prévu pour {0}</value></data>
+  <data name="License_Activated" xml:space="preserve"><value>Licence activée : édition {0} pour {1}, valable jusqu'au {2}.</value></data>
+  <data name="License_TrialStarted" xml:space="preserve"><value>Essai {0} démarré, jusqu'au {1}.</value></data>
+  <data name="License_Removed" xml:space="preserve"><value>Licence retirée : le poste est en édition FREE.</value></data>
+  <data name="License_CurrentKept" xml:space="preserve"><value>La licence actuelle est conservée.</value></data>
+  <data name="License_SummaryActive" xml:space="preserve"><value>Licence {0} active jusqu'au {1}. Toutes les fonctions de l'édition sont activées.</value></data>
+  <data name="License_SummaryExpiringSoon" xml:space="preserve"><value>La licence {0} expire dans {1} jour(s). Pensez à la renouveler.</value></data>
+  <data name="License_SummaryGrace" xml:space="preserve"><value>Licence expirée le {0}. Période de grâce : encore {1} jour(s) avant le retour à l'édition FREE.</value></data>
+  <data name="License_SummaryTrial" xml:space="preserve"><value>Essai {0} en cours : {1} jour(s) restant(s). Activez une licence pour continuer ensuite.</value></data>
+  <data name="License_SummaryTrialExpired" xml:space="preserve"><value>L'essai est terminé. Le poste reste protégé par l'édition FREE ; activez une licence pour retrouver toutes les fonctions.</value></data>
+  <data name="License_SummaryExpired" xml:space="preserve"><value>Licence expirée le {0}. Le poste est revenu à l'édition FREE.</value></data>
+  <data name="License_SummaryInvalid" xml:space="preserve"><value>La licence installée ne peut pas être utilisée sur ce poste : édition FREE appliquée.</value></data>
+  <data name="License_SummaryUnlicensed" xml:space="preserve"><value>Aucune licence : analyse à la demande, quarantaine et mises à jour sont incluses. Démarrez l'essai ou activez une clé pour le reste.</value></data>
+  <data name="License_TrialUntil" xml:space="preserve"><value>Essai jusqu'au {0}</value></data>
+  <data name="License_ValidUntil" xml:space="preserve"><value>Valable jusqu'au {0}</value></data>
+  <data name="License_GraceUntil" xml:space="preserve"><value>Grâce jusqu'au {0}</value></data>
+  <data name="License_DaysLeft" xml:space="preserve"><value>{0} jour(s) restant(s)</value></data>
+  <data name="Dashboard_LicenseTitle" xml:space="preserve"><value>Édition {0}</value></data>
+  <data name="Dashboard_LicenseTrial" xml:space="preserve"><value>Essai gratuit : {0} jour(s) restant(s).</value></data>
+  <data name="Dashboard_LicenseActive" xml:space="preserve"><value>Licence valable jusqu'au {0}.</value></data>
+  <data name="Dashboard_LicenseExpiring" xml:space="preserve"><value>Renouvellement nécessaire : {0} jour(s) restant(s).</value></data>
+  <data name="Dashboard_LicenseFree" xml:space="preserve"><value>Analyse à la demande, quarantaine et mises à jour incluses. Planification et protections permanentes : édition HOME et plus.</value></data>
+  <data name="Dashboard_ManageLicense" xml:space="preserve"><value>Gérer la licence</value></data>
+  <data name="Schedule_LicenseRequired" xml:space="preserve"><value>Les analyses planifiées sont incluses à partir de l'édition HOME. Démarrez l'essai gratuit ou activez une licence dans la page Licence.</value></data>
 </root>

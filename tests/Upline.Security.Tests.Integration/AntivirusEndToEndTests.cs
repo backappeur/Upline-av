@@ -1,3 +1,4 @@
+using Upline.Security.Contracts.Licensing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Upline.Security.Agent.Communication.Client;
@@ -236,6 +237,7 @@ public class AntivirusEndToEndTests
         var folder = CreateSampleFolder(out _, out _, out _);
         await RunScanAsync(agent, admin, new ScanRequest(ScanType.Custom, [folder]));
         var item = Assert.Single(await admin.SendAsync<List<QuarantineItem>>(Operations.QuarantineList, null, CancellationToken.None));
+        Assert.True((await admin.SendAsync<LicenseActionResult>(Operations.LicenseTrial, null, CancellationToken.None)).Succeeded);
         var schedule = Assert.Single(await admin.SendAsync<List<ScheduledScanDto>>(Operations.ScheduleGet, null, CancellationToken.None));
 
         agent.Identity!.Identity = TestAgentHost.StandardUser;
@@ -259,6 +261,8 @@ public class AntivirusEndToEndTests
         await using var agent = await TestAgentHost.StartAsync(identity: TestAgentHost.Administrator);
         await using var client = await agent.ConnectAsync();
 
+        // Les analyses planifiées sont incluses à partir de l'édition HOME (ici : essai BUSINESS).
+        Assert.True((await client.SendAsync<LicenseActionResult>(Operations.LicenseTrial, null, CancellationToken.None)).Succeeded);
         var schedule = Assert.Single(await client.SendAsync<List<ScheduledScanDto>>(Operations.ScheduleGet, null, CancellationToken.None));
         Assert.Equal(ScanType.Quick, schedule.ScanType);
         Assert.Equal(ScheduleFrequency.Weekly, schedule.Frequency);

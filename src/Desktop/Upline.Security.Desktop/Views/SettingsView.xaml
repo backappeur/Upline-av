@@ -30,6 +30,13 @@
                     </ComboBox>
                 </Grid>
             </Border>
+            <Border Style="{StaticResource WarningBanner}" Margin="0,16,0,0" infra:Animations.RiseIn="40" DataContext="{Binding Schedule}"
+                    Visibility="{Binding IsLicenseRequired, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel>
+                    <TextBlock Text="{infra:Tr Schedule_Title}" FontWeight="SemiBold" Foreground="{StaticResource Gray900Brush}" />
+                    <TextBlock Text="{infra:Tr Schedule_LicenseRequired}" Style="{StaticResource Caption}" Margin="0,4,0,0" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
             <Border Style="{StaticResource Card}" Margin="0,16,0,0" infra:Animations.RiseIn="40" DataContext="{Binding Schedule}"
                     Visibility="{Binding IsAvailable, Converter={StaticResource BoolToVisibility}}">
                 <StackPanel>

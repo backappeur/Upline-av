@@ -14,6 +14,7 @@ public sealed record ModuleItem(string ModuleId, string Name, string CategoryTex
         var name = l.Get(nameKey);
         var detail = dto.Status == ModuleStatus.Unavailable && dto.PlannedRelease is not null
             ? l.Format("Module_PlannedFor", dto.PlannedRelease)
+            : dto.Status == ModuleStatus.NotLicensed ? NotLicensedText(dto.ModuleId)
             : dto.Message;
         return new ModuleItem(
             dto.ModuleId,
@@ -24,6 +25,12 @@ public sealed record ModuleItem(string ModuleId, string Name, string CategoryTex
             detail,
             dto.PlannedRelease);
     }
+
+    /// <summary>« Non inclus dans votre édition · HOME ou supérieure » (traduit).</summary>
+    public static string NotLicensedText(string moduleId) =>
+        Contracts.Licensing.EditionCatalog.ModuleFeatures.TryGetValue(moduleId, out var feature)
+            ? LocalizationManager.Instance.Format("Module_NotLicensed", Contracts.Licensing.EditionCatalog.NameOf(Contracts.Licensing.EditionCatalog.MinimumEditionFor(feature)))
+            : LocalizationManager.Instance.Format("Module_NotLicensed", "HOME");
 }
 
 public sealed record ActivityItem(string Time, string Title, string Message, string CategoryText, Tone Tone)

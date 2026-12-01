@@ -12,7 +12,7 @@ namespace Upline.Security.Desktop.Infrastructure;
 /// Outil de documentation : parcourt les pages de l'interface réelle, connectée au service,
 /// et enregistre une capture PNG de chacune. N'est actif qu'avec --capture-screenshots.
 /// </summary>
-public sealed class ScreenshotCapture(Window window, ShellViewModel shell, AgentConnection connection, string outputDirectory, string? demoScanDirectory = null, string? demoUpdateDirectory = null)
+public sealed class ScreenshotCapture(Window window, ShellViewModel shell, AgentConnection connection, string outputDirectory, string? demoScanDirectory = null, string? demoUpdateDirectory = null, string? demoLicenseFile = null)
 {
     private static readonly string[] Pages =
     [
@@ -41,6 +41,11 @@ public sealed class ScreenshotCapture(Window window, ShellViewModel shell, Agent
                 await CaptureAsync(page, $"{index++:00}-{page}-fr.png", log);
             }
 
+            if (demoLicenseFile is not null)
+            {
+                index = await CaptureDemoLicenseAsync(index, log);
+            }
+
             if (demoUpdateDirectory is not null)
             {
                 index = await CaptureDemoUpdateAsync(index, log);
@@ -52,7 +57,7 @@ public sealed class ScreenshotCapture(Window window, ShellViewModel shell, Agent
             }
 
             LocalizationManager.Instance.SetCulture(CultureInfo.GetCultureInfo("en-US"));
-            foreach (var page in new[] { "dashboard", "scan", "threats", "reports", "updates" })
+            foreach (var page in new[] { "dashboard", "scan", "threats", "reports", "updates", "license" })
             {
                 await CaptureAsync(page, $"{index++:00}-{page}-en.png", log);
             }
@@ -107,6 +112,69 @@ public sealed class ScreenshotCapture(Window window, ShellViewModel shell, Agent
             await Task.Delay(900);
             await SnapAsync($"{index++:00}-quarantine-confirm-fr.png", log);
             q.CancelConfirmationCommand.Execute(null);
+        }
+
+        return index;
+    }
+
+    /// <summary>
+    /// Démonstration réelle des licences : comparatif des éditions, clé falsifiée refusée par le
+    /// service, essai gratuit, puis activation de la licence de démonstration signée (samples/licenses).
+    /// </summary>
+    private async Task<int> CaptureDemoLicenseAsync(int index, List<string> log)
+    {
+        await CaptureAsync("license", $"{index++:00}-license-free-fr.png", log);
+        if (shell.CurrentPage is not LicenseViewModel license)
+        {
+            log.Add("license page not available");
+            return index;
+        }
+
+        if (FindScrollViewer(window) is { } scroller)
+        {
+            scroller.ScrollToEnd();
+            await Task.Delay(900);
+            await SnapAsync($"{index++:00}-license-editions-fr.png", log);
+            scroller.ScrollToHome();
+        }
+
+        await CaptureAsync("settings", $"{index++:00}-settings-free-fr.png", log);
+        await CaptureAsync("protection", $"{index++:00}-protection-free-fr.png", log);
+
+        // Clé falsifiée : un caractère du contenu signé est modifié, le service la refuse.
+        shell.Navigate("license");
+        await Task.Delay(1500);
+        license = (LicenseViewModel)shell.CurrentPage!;
+        var key = string.Join('\n', (await File.ReadAllLinesAsync(demoLicenseFile!)).Where(l => !l.StartsWith('#') && l.Trim().Length > 0)).Trim();
+        // Un caractère de la signature est modifié : la clé reste lisible mais n'est plus authentique.
+        var at = key.Length - 20;
+        var forged = key[..at] + (key[at] == 'A' ? 'B' : 'A') + key[(at + 1)..];
+        license.KeyInput = forged;
+        await license.ActivateAsync();
+        log.Add($"license forged: {license.ActionMessage}");
+        await Task.Delay(900);
+        await SnapAsync($"{index++:00}-license-refused-fr.png", log);
+
+        await license.StartTrialAsync();
+        log.Add($"license trial: {license.ActionMessage}");
+        await Task.Delay(1200);
+        await SnapAsync($"{index++:00}-license-trial-fr.png", log);
+        await CaptureAsync("dashboard", $"{index++:00}-dashboard-trial-fr.png", log);
+
+        shell.Navigate("license");
+        await Task.Delay(1500);
+        license = (LicenseViewModel)shell.CurrentPage!;
+        license.KeyInput = await File.ReadAllTextAsync(demoLicenseFile!);
+        await Task.Delay(400);
+        await SnapAsync($"{index++:00}-license-key-entered-fr.png", log);
+        await license.ActivateAsync();
+        log.Add($"license activate: {license.ActionMessage} state={license.StateText} edition={license.EditionName}");
+        await Task.Delay(1200);
+        await SnapAsync($"{index++:00}-license-active-fr.png", log);
+
+        foreach (var page in new[] { "dashboard", "settings", "about" })
+        {
+            await CaptureAsync(page, $"{index++:00}-{page}-licensed-fr.png", log);
         }
 
         return index;

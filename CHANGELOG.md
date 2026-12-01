@@ -1,5 +1,19 @@
 # Journal des modifications
 
+## [Non publié] — Licences et éditions
+
+### Ajouté
+- Éditions FREE, HOME, BUSINESS, SERVER et ENTERPRISE (catalogue unique `EditionCatalog`) : analyse à la demande, quarantaine et mises à jour incluses partout ; planification à partir de HOME ; Windows Server avec SERVER/ENTERPRISE ; fonctions des versions suivantes marquées de leur version.
+- Clé de licence `UPL1.<contenu>.<signature>` signée ECDSA P-256 (clé d'émission `upline-lic-dev-2026`, distincte de celle des contenus), vérifiée hors ligne ; liaison facultative au poste (identifiant SHA-256 du MachineGuid).
+- Service `licensing.core` : essai de 30 jours (une fois par poste), échéance, avertissement à 30 jours, période de grâce de 14 jours, retour d'horloge neutralisé, licence altérée détectée au démarrage.
+- Contrôle : modules soumis à licence non démarrés (`ModuleStatus.NotLicensed`) et démarrés/arrêtés à chaud au changement de licence ; opérations refusées avec `LICENSE_REQUIRED`.
+- Opérations IPC `license.get`, `license.activate`, `license.trial`, `license.deactivate` ; notification `LicenseChanged` ; licence dans `health.get`.
+- Interface : page Licence (édition, état, validité, détails, identifiant du poste, activation par clé ou fichier .lic, essai, retrait confirmé, comparatif des éditions), bandeau Licence du tableau de bord, édition dans la barre latérale et À propos, planification « édition HOME requise » dans Paramètres, composants non inclus dans Protection.
+- Outil `Upline.Security.LicenseIssuer` (`issue`, `inspect`) et licence de démonstration `samples/licenses/demo-enterprise.lic`.
+
+### Modifié
+- Le planificateur d'analyses peut être arrêté puis redémarré (changement de licence).
+
 ## [2.1.0-signed-updates] — 2026-11-29
 
 ### Ajouté

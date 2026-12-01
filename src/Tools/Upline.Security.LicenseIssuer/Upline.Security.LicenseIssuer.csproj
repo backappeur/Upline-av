@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Upline.Security.LicenseIssuer</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Licensing/Upline.Security.Licensing/Upline.Security.Licensing.csproj" />
+  </ItemGroup>
+</Project>

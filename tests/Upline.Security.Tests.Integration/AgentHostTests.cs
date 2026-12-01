@@ -1,3 +1,4 @@
+using Upline.Security.Contracts.Licensing;
 using Microsoft.EntityFrameworkCore;
 using Upline.Security.Agent.Communication.Client;
 using Upline.Security.Contracts.Ipc;
@@ -56,11 +57,19 @@ public class AgentHostTests
         Assert.Equal(ModuleStatus.Healthy, byId["agent.communication"].Status);
 
         // V2.0 : moteurs et scanner à la demande réellement opérationnels.
-        foreach (var id in new[] { "detection.core", "detection.sha256", "detection.signatures", "detection.heuristics", "detection.scoring", "scanner.core", "scanner.filesystem", "scanner.scheduler", "protection.quarantine", "updates.core", "updates.verification" })
+        foreach (var id in new[] { "detection.core", "detection.sha256", "detection.signatures", "detection.heuristics", "detection.scoring", "scanner.core", "scanner.filesystem", "protection.quarantine", "updates.core", "updates.verification", "licensing.core" })
         {
             Assert.True(byId[id].Status == ModuleStatus.Healthy, $"{id} : {byId[id].Message}");
             Assert.Null(byId[id].PlannedRelease);
         }
+
+        // Sans licence : édition FREE, la planification (HOME et plus) n'est pas démarrée et le dit.
+        Assert.Equal("FREE", report.Edition);
+        Assert.NotNull(report.License);
+        Assert.Equal(LicenseState.Unlicensed, report.License!.State);
+        Assert.True(report.License.TrialAvailable);
+        Assert.Equal(ModuleStatus.NotLicensed, byId["scanner.scheduler"].Status);
+        Assert.Contains("HOME", byId["scanner.scheduler"].Message, StringComparison.Ordinal);
 
         // YARA : opérationnel seulement là où libyara est livrée (Windows x64), sinon indisponible et dit comme tel.
         Assert.Equal(OperatingSystem.IsWindows() ? ModuleStatus.Healthy : ModuleStatus.Unavailable, byId["detection.yara"].Status);

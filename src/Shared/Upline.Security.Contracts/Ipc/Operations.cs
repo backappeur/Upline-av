@@ -25,6 +25,10 @@ public static class Operations
     public const string ScheduleUpdate = "schedule.update";
     public const string UpdatesGet = "updates.get";
     public const string UpdatesConfigure = "updates.configure";
+    public const string LicenseGet = "license.get";
+    public const string LicenseActivate = "license.activate";
+    public const string LicenseDeactivate = "license.deactivate";
+    public const string LicenseTrial = "license.trial";
 }
 
 /// <summary>Niveau de privilège requis pour une opération.</summary>
@@ -66,6 +70,10 @@ public static class OperationCatalog
             new(Operations.ScheduleUpdate, OperationAccessLevel.Administer),
             new(Operations.UpdatesGet, OperationAccessLevel.Read),
             new(Operations.UpdatesConfigure, OperationAccessLevel.Administer),
+            new(Operations.LicenseGet, OperationAccessLevel.Read),
+            new(Operations.LicenseActivate, OperationAccessLevel.Administer),
+            new(Operations.LicenseDeactivate, OperationAccessLevel.Administer),
+            new(Operations.LicenseTrial, OperationAccessLevel.Administer),
         }.ToDictionary(d => d.Name, StringComparer.Ordinal);
 
     public static bool TryGet(string? operation, out OperationDescriptor descriptor)

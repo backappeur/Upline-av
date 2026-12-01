@@ -7,5 +7,7 @@
     <ProjectReference Include="../../src/Shared/Upline.Security.Localization/Upline.Security.Localization.csproj" />
     <ProjectReference Include="../../src/Shared/Upline.Security.Cryptography/Upline.Security.Cryptography.csproj" />
     <ProjectReference Include="../../src/Updates/Upline.Security.Updates.Verification/Upline.Security.Updates.Verification.csproj" />
+    <ProjectReference Include="../../src/Licensing/Upline.Security.Licensing/Upline.Security.Licensing.csproj" />
+    <Compile Include="../Upline.Security.Tests.Shared/TestLicenses.cs" Link="Shared/TestLicenses.cs" />
   </ItemGroup>
 </Project>

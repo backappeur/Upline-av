@@ -21,6 +21,8 @@ using Upline.Security.Scanner.Scheduler;
 using Upline.Security.Contracts.Updates;
 using Upline.Security.Updates.Core;
 using Upline.Security.Updates.Verification;
+using Upline.Security.Contracts.Licensing;
+using Upline.Security.Licensing;
 
 namespace Upline.Security.Agent.Service;
 
@@ -34,6 +36,7 @@ public static class ModuleRegistration
 
         // Modules réels.
         services.AddSingleton<ISecurityModule, PlatformWindowsModule>();
+        services.AddUplineLicensing();
         services.AddUplineAntivirusEngine();
 
         // Modules déclarés, non implémentés à ce stade : ils se déclarent "Unavailable".
@@ -118,6 +121,22 @@ public static class ModuleRegistration
         services.AddSingleton<IUpdateService>(sp => sp.GetRequiredService<UpdateService>());
         services.AddSingleton<ISecurityModule>(sp => sp.GetRequiredService<UpdateService>());
         services.AddSingleton<ISecurityModule, UpdateVerificationModule>();
+        return services;
+    }
+
+    /// <summary>
+    /// Licences et éditions : clé signée vérifiée hors ligne, essai, échéance et période de grâce.
+    /// Le superviseur des modules et le répartiteur IPC s'appuient sur <see cref="ILicenseService"/>
+    /// pour ne démarrer et n'autoriser que les fonctionnalités incluses dans l'édition.
+    /// </summary>
+    public static IServiceCollection AddUplineLicensing(this IServiceCollection services)
+    {
+        services.TryAddSingleton(TrustedLicenseKeys.Ring);
+        services.TryAddSingleton<IMachineIdentityProvider, MachineIdentityProvider>();
+        services.TryAddSingleton(sp => LicenseEnvironment.In(sp.GetRequiredService<Configuration.AgentOptions>().ResolvePaths().Config));
+        services.AddSingleton<LicenseService>();
+        services.AddSingleton<ILicenseService>(sp => sp.GetRequiredService<LicenseService>());
+        services.AddSingleton<ISecurityModule>(sp => sp.GetRequiredService<LicenseService>());
         return services;
     }
 
