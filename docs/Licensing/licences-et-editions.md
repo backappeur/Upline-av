@@ -95,8 +95,8 @@ dotnet run --project src/Tools/Upline.Security.LicenseIssuer -- issue `
 dotnet run --project src/Tools/Upline.Security.LicenseIssuer -- inspect acme.lic
 ```
 
-`samples/licenses/demo-business.lic` est une licence BUSINESS de démonstration (non liée à un poste, valable
-jusqu'au 2027-11-29) utilisée par la CI pour les captures. **À réémettre avant cette date.**
+`samples/licenses/demo-enterprise.lic` est une licence ENTERPRISE de démonstration (non liée à un poste, valable
+jusqu'au 2027-11-29) utilisée par la CI pour les captures (ENTERPRISE car le runner GitHub est un Windows Server). **À réémettre avant cette date.**
 
 ## Stockage sur le poste
 

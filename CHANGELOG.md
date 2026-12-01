@@ -9,7 +9,7 @@
 - Contrôle : modules soumis à licence non démarrés (`ModuleStatus.NotLicensed`) et démarrés/arrêtés à chaud au changement de licence ; opérations refusées avec `LICENSE_REQUIRED`.
 - Opérations IPC `license.get`, `license.activate`, `license.trial`, `license.deactivate` ; notification `LicenseChanged` ; licence dans `health.get`.
 - Interface : page Licence (édition, état, validité, détails, identifiant du poste, activation par clé ou fichier .lic, essai, retrait confirmé, comparatif des éditions), bandeau Licence du tableau de bord, édition dans la barre latérale et À propos, planification « édition HOME requise » dans Paramètres, composants non inclus dans Protection.
-- Outil `Upline.Security.LicenseIssuer` (`issue`, `inspect`) et licence de démonstration `samples/licenses/demo-business.lic`.
+- Outil `Upline.Security.LicenseIssuer` (`issue`, `inspect`) et licence de démonstration `samples/licenses/demo-enterprise.lic`.
 
 ### Modifié
 - Le planificateur d'analyses peut être arrêté puis redémarré (changement de licence).

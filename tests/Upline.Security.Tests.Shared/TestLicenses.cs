@@ -52,3 +52,10 @@ public sealed class ManualClock(DateTime utcNow) : Upline.Security.Common.IClock
 {
     public DateTime UtcNow { get; set; } = utcNow;
 }
+
+/// <summary>Plateforme imposée : les règles de licence diffèrent entre poste de travail et Windows Server (runner CI).</summary>
+public sealed class FixedPlatformInfoProvider(Upline.Security.Contracts.Platform.WindowsProductType type) : Upline.Security.Contracts.Platform.IPlatformInfoProvider
+{
+    public Upline.Security.Contracts.Platform.PlatformInfo GetPlatformInfo() =>
+        new("Test", "10.0", type == Upline.Security.Contracts.Platform.WindowsProductType.Server ? "Windows Server 2025" : "Windows 11 Pro", "24H2", "26100", type, "X64", "TEST", "10.0", true);
+}

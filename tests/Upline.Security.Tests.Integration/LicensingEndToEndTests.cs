@@ -22,6 +22,9 @@ public sealed class LicensingEndToEndTests : IDisposable
         {
             services.AddSingleton(_issuer.Ring);
             services.AddSingleton<IMachineIdentityProvider>(new FixedMachineIdentityProvider(TestLicenseIssuer.MachineId));
+
+            // Poste de travail, quel que soit le système qui exécute les tests (le runner CI est un Windows Server).
+            services.AddSingleton<Contracts.Platform.IPlatformInfoProvider>(new FixedPlatformInfoProvider(Contracts.Platform.WindowsProductType.Client));
         });
 
     private static async Task<ModuleStatus> SchedulerStatusAsync(Agent.Communication.Client.AgentPipeClient client)
@@ -128,6 +131,27 @@ public sealed class LicensingEndToEndTests : IDisposable
             Assert.False(status.TrialAvailable);
             Assert.Equal(ModuleStatus.Healthy, await SchedulerStatusAsync(client));
         }
+    }
+
+    [Fact]
+    public async Task On_windows_server_only_server_editions_apply_and_the_trial_is_server()
+    {
+        await using var agent = await TestAgentHost.StartAsync(identity: TestAgentHost.Administrator, configure: services =>
+        {
+            services.AddSingleton(_issuer.Ring);
+            services.AddSingleton<IMachineIdentityProvider>(new FixedMachineIdentityProvider(TestLicenseIssuer.MachineId));
+            services.AddSingleton<Contracts.Platform.IPlatformInfoProvider>(new FixedPlatformInfoProvider(Contracts.Platform.WindowsProductType.Server));
+        });
+        await using var client = await agent.ConnectAsync();
+
+        var business = await client.SendAsync<LicenseActionResult>(Operations.LicenseActivate, new LicenseActivateRequest(_issuer.Issue(LicenseEdition.Business)), CancellationToken.None);
+        Assert.Equal(LicenseProblem.EditionNotAllowedOnServer, business.Problem);
+
+        var trial = await client.SendAsync<LicenseActionResult>(Operations.LicenseTrial, null, CancellationToken.None);
+        Assert.Equal(LicenseEdition.Server, trial.Status.EffectiveEdition);
+
+        var server = await client.SendAsync<LicenseActionResult>(Operations.LicenseActivate, new LicenseActivateRequest(_issuer.Issue(LicenseEdition.Server)), CancellationToken.None);
+        Assert.True(server.Succeeded, server.Message);
     }
 
     [Fact]
