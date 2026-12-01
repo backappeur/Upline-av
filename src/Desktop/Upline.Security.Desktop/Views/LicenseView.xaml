@@ -32,15 +32,15 @@
                     <Border Width="86" Height="86" CornerRadius="43" Background="#1FFFFFFF" BorderBrush="#33FFFFFF" BorderThickness="1" Margin="0,0,26,0" VerticalAlignment="Center">
                         <TextBlock Text="&#xE8D7;" Style="{StaticResource Icon}" FontSize="36" Foreground="White" />
                     </Border>
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
                         <TextBlock Text="{infra:Tr License_EditionLabel}" FontSize="11.5" FontWeight="SemiBold" Foreground="#99E0F2FE" />
                         <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
                             <TextBlock Text="UPLINE SECURITY " FontFamily="{StaticResource DisplayFont}" FontSize="26" FontWeight="Light" Foreground="#CCFFFFFF" VerticalAlignment="Center" />
                             <TextBlock Text="{Binding EditionName}" FontFamily="{StaticResource DisplayFont}" FontSize="26" FontWeight="Bold" Foreground="White" VerticalAlignment="Center" />
-                            <Border Style="{StaticResource Badge}" Margin="14,0,0,0" Background="{Binding StateTone, Converter={StaticResource ToneToBrush}, ConverterParameter=soft}">
-                                <TextBlock Text="{Binding StateText}" FontSize="12" FontWeight="SemiBold" Foreground="{Binding StateTone, Converter={StaticResource ToneToBrush}}" />
-                            </Border>
                         </StackPanel>
+                        <Border Style="{StaticResource Badge}" Margin="0,8,0,0" Background="{Binding StateTone, Converter={StaticResource ToneToBrush}, ConverterParameter=soft}">
+                            <TextBlock Text="{Binding StateText}" FontSize="12" FontWeight="SemiBold" Foreground="{Binding StateTone, Converter={StaticResource ToneToBrush}}" />
+                        </Border>
                         <TextBlock Text="{Binding Summary}" FontSize="13.5" Foreground="#CCE2E8F0" Margin="0,8,24,0" TextWrapping="Wrap" MaxWidth="600" HorizontalAlignment="Left" />
                     </StackPanel>
                     <Border Grid.Column="2" Background="#1AFFFFFF" CornerRadius="14" Padding="20,16" Width="250" VerticalAlignment="Center" BorderBrush="#26FFFFFF" BorderThickness="1">
@@ -130,10 +130,16 @@
                             <StackPanel>
                                 <TextBlock Text="{infra:Tr License_MachineIdTitle}" Style="{StaticResource Caption}" />
                                 <Grid Margin="0,6,0,0">
-                                    <Border Background="{StaticResource Gray100Brush}" CornerRadius="8" Padding="12,8" Margin="0,0,96,0">
-                                        <TextBlock Text="{Binding MachineId}" FontFamily="Consolas" FontSize="14.5" Foreground="{StaticResource Gray900Brush}" />
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Background="{StaticResource Gray100Brush}" CornerRadius="8" Padding="10,8" Margin="0,0,10,0">
+                                        <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left">
+                                            <TextBlock Text="{Binding MachineId}" FontFamily="Consolas" FontSize="14" Foreground="{StaticResource Gray900Brush}" />
+                                        </Viewbox>
                                     </Border>
-                                    <Button Style="{StaticResource SecondaryButton}" Padding="12,7" HorizontalAlignment="Right" Command="{Binding CopyMachineIdCommand}">
+                                    <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Padding="12,7" VerticalAlignment="Center" Command="{Binding CopyMachineIdCommand}">
                                         <StackPanel Orientation="Horizontal">
                                             <TextBlock Text="&#xE8C8;" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,6,0" />
                                             <TextBlock Text="{infra:Tr License_Copy}" FontSize="12" />

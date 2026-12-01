@@ -146,7 +146,9 @@ public sealed class ScreenshotCapture(Window window, ShellViewModel shell, Agent
         await Task.Delay(1500);
         license = (LicenseViewModel)shell.CurrentPage!;
         var key = string.Join('\n', (await File.ReadAllLinesAsync(demoLicenseFile!)).Where(l => !l.StartsWith('#') && l.Trim().Length > 0)).Trim();
-        var forged = key[..40] + (key[40] == 'A' ? 'B' : 'A') + key[41..];
+        // Un caractère de la signature est modifié : la clé reste lisible mais n'est plus authentique.
+        var at = key.Length - 20;
+        var forged = key[..at] + (key[at] == 'A' ? 'B' : 'A') + key[(at + 1)..];
         license.KeyInput = forged;
         await license.ActivateAsync();
         log.Add($"license forged: {license.ActionMessage}");
