@@ -31,6 +31,7 @@
 | `scan.start` | Opération | `ScanRequest` | `ScanProgress` (une analyse à la fois) | ✅ V2.0 |
 | `scan.cancel` | Opération | `ScanIdRequest` | — | ✅ V2.0 |
 | `updates.get` | Lecture | — | `UpdateOverviewDto` (versions, réglages, offres, historique) | ✅ V2.1 |
+| `management.get` | Lecture | — | `ManagementStatusDto` (état de la liaison avec la console, poste, politique appliquée) | ✅ V5.0 |
 | `updates.check` | Opération | — | `UpdateCheckResult` (manifeste signé vérifié) | ✅ V2.1 |
 | `quarantine.restore` | Administration | `QuarantineItemRequest(ItemId, Force)` | `QuarantineOperationResult` (`RequiresConfirmation` si toujours détecté) | ✅ V2.0 |
 | `quarantine.delete` | Administration | `QuarantineItemRequest` | `QuarantineOperationResult` | ✅ V2.0 |
@@ -56,3 +57,11 @@ En V2.0 sont émises : `AgentStopped`, `EngineHealthChanged`, `ServiceError`, `S
 - `IDetectionEngine` : `EngineId`, `EngineVersion`, `IsRequired`, `GetHealthAsync`, `AnalyzeAsync(ScanContext, Stream)`.
 - `DetectionResult` : confiance bornée à [0;1], date UTC obligatoire, nom de menace obligatoire si `Detected`/`Suspicious`.
 - `IScanService`, `IQuarantineService`, `IUpdateService`, `IConfigurationService` : voir `src/Shared/Upline.Security.Contracts`.
+
+## Console d'administration (V5.0)
+
+Les postes inscrits à une console d'administration ne reçoivent **aucune** connexion entrante : l'agent appelle
+lui-même la console en HTTPS. Les politiques et commandes reçues sont traduites en opérations de la liste blanche
+ci-dessus et passent par le même `RequestDispatcher`, avec l'identité `console:<nom du serveur>` (niveau
+Administration), donc auditées localement. Le protocole complet est décrit dans
+[docs/Console/console.md](../Console/console.md#protocole-agent--console).

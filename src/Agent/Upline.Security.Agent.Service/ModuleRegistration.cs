@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Upline.Security.Cryptography;
 using Upline.Security.Agent.Core.Runtime;
+using Upline.Security.Agent.Management;
 using Upline.Security.Common;
 using Upline.Security.Contracts.Modules;
 using Upline.Security.Contracts.Platform;
@@ -43,6 +44,9 @@ public static class ModuleRegistration
         services.AddSingleton<ISecurityModule, Platform.Events.PlatformEventsModule>();
         services.AddSingleton<ISecurityModule, Platform.AMSI.AmsiModule>();
         services.AddSingleton<ISecurityModule, Platform.SecurityCenter.SecurityCenterModule>();
+
+        // Gestion centralisée (V5.0) : inactive tant qu'aucune console n'est configurée.
+        services.AddUplineManagement();
         return services;
     }
 

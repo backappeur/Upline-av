@@ -42,11 +42,12 @@ public sealed class TestAgentHost : IAsyncDisposable
 
     public FixedIdentityResolver? Identity { get; }
 
-    public static async Task<TestAgentHost> StartAsync(string? dataRoot = null, ClientIdentity? identity = null, string? pipeName = null, Action<IServiceCollection>? configure = null)
+    public static async Task<TestAgentHost> StartAsync(string? dataRoot = null, ClientIdentity? identity = null, string? pipeName = null, Action<IServiceCollection>? configure = null, Action<AgentOptions>? configureOptions = null)
     {
         dataRoot ??= Path.Combine(Path.GetTempPath(), "upline-tests", Guid.NewGuid().ToString("N"));
         pipeName ??= "upline-test-" + Guid.NewGuid().ToString("N")[..12];
         var options = new AgentOptions { DataRoot = dataRoot, PipeName = pipeName, MaxPipeConnections = 4, HardenDataDirectories = false };
+        configureOptions?.Invoke(options);
 
         var builder = Microsoft.Extensions.Hosting.Host.CreateApplicationBuilder();
         builder.Logging.ClearProviders();
