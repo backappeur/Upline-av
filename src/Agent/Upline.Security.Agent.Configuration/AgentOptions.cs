@@ -18,6 +18,9 @@ public sealed class AgentOptions
     /// <summary>Applique les ACL restrictives aux répertoires de données (Windows).</summary>
     public bool HardenDataDirectories { get; set; } = true;
 
+    /// <summary>Gestion centralisée par la console d'administration (section "Upline:Agent:Management"). Désactivée par défaut.</summary>
+    public ManagementOptions Management { get; set; } = new();
+
     public UplinePaths ResolvePaths() =>
         new(string.IsNullOrWhiteSpace(DataRoot) ? UplinePaths.DefaultRoot() : DataRoot);
 
@@ -38,6 +41,8 @@ public sealed class AgentOptions
         {
             errors.Add("DataRoot doit être un chemin absolu.");
         }
+
+        errors.AddRange(Management.Validate());
 
         return errors;
     }

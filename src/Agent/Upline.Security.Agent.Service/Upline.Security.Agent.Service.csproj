@@ -11,6 +11,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Upline.Security.Agent.Core/Upline.Security.Agent.Core.csproj" />
+    <ProjectReference Include="../Upline.Security.Agent.Management/Upline.Security.Agent.Management.csproj" />
     <ProjectReference Include="../../Detection/Upline.Security.Detection.Core/Upline.Security.Detection.Core.csproj" />
     <ProjectReference Include="../../Detection/Upline.Security.Detection.Signatures/Upline.Security.Detection.Signatures.csproj" />
     <ProjectReference Include="../../Detection/Upline.Security.Detection.Yara/Upline.Security.Detection.Yara.csproj" />
