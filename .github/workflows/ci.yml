@@ -77,12 +77,12 @@ jobs:
           [IO.File]::WriteAllText((Join-Path $demo 'chargeur.ps1'), $cradle)
           'UPLINE SECURITY - fichier sain.' | Set-Content (Join-Path $demo 'lisez-moi.txt')
           Get-ChildItem $demo | Format-Table Name, Length
-          $p = Start-Process -FilePath ./artifacts/Desktop/Upline.Security.Desktop.exe -ArgumentList @('--capture-screenshots', $out, '--lang', 'fr', '--demo-update', (Resolve-Path 'samples/update-feed').Path, '--demo-scan', $demo) -PassThru
-          if (-not $p.WaitForExit(300000)) { $p.Kill(); throw 'Capture timeout' }
+          $p = Start-Process -FilePath ./artifacts/Desktop/Upline.Security.Desktop.exe -ArgumentList @('--capture-screenshots', $out, '--lang', 'fr', '--demo-license', (Resolve-Path 'samples/licenses/demo-business.lic').Path, '--demo-update', (Resolve-Path 'samples/update-feed').Path, '--demo-scan', $demo) -PassThru
+          if (-not $p.WaitForExit(420000)) { $p.Kill(); throw 'Capture timeout' }
           Get-Content (Join-Path $out 'capture.log')
           $count = (Get-ChildItem $out -Filter *.png).Count
           "$count screenshots"
-          if ($count -lt 28) { throw 'Missing screenshots' }
+          if ($count -lt 40) { throw 'Missing screenshots' }
 
       - name: Restart service (stop / start)
         shell: pwsh

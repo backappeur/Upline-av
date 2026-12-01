@@ -20,7 +20,8 @@ public sealed class HealthGetHandler(
     IActivityLogRepository activity,
     IEnumerable<Detection.Contracts.IDetectionContentProvider> content,
     IEnumerable<Contracts.Scanning.IScanService> scanners,
-    IClock clock) : IRequestHandler
+    IClock clock,
+    IEnumerable<Contracts.Licensing.ILicenseService> licenses) : IRequestHandler
 {
     public string Operation => Operations.HealthGet;
 
@@ -47,10 +48,11 @@ public sealed class HealthGetHandler(
         var detection = info is null ? null : new DetectionContentDto(info.SignaturesVersion, info.SignatureCount, info.SignaturesPublishedAt, info.YaraRulesVersion, info.YaraRuleCount);
         signatures ??= info?.SignaturesVersion;
 
+        var license = licenses.FirstOrDefault()?.GetStatus();
         var report = new HealthReport(
             AgentVersion: ProductInfo.Version.ToString(3),
             ReleaseName: ProductInfo.ReleaseName,
-            Edition: ProductInfo.Edition,
+            Edition: license is null ? ProductInfo.Edition : Contracts.Licensing.EditionCatalog.NameOf(license.EffectiveEdition),
             ProtocolVersion: PipeProtocol.CurrentVersion,
             StartedAt: runtime.StartedAt,
             CheckedAt: clock.UtcNow,
@@ -64,7 +66,8 @@ public sealed class HealthGetHandler(
             RecentActivity: recent,
             Client: new ClientSession(context.Client.UserName, context.Client.IsAdministrator, context.Client.IsVerified),
             DetectionContent: detection,
-            ActiveScan: scanners.FirstOrDefault()?.Current);
+            ActiveScan: scanners.FirstOrDefault()?.Current,
+            License: license);
 
         return HandlerResult.Ok(report);
     }

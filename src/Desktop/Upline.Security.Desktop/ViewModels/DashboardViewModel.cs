@@ -69,6 +69,21 @@ public sealed partial class DashboardViewModel(AgentConnection connection, Actio
     [ObservableProperty]
     public partial bool IsScanRunning { get; set; }
 
+    [ObservableProperty]
+    public partial string LicenseTitle { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string LicenseDetail { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string LicenseStateText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial Tone LicenseTone { get; set; } = Tone.Neutral;
+
+    [ObservableProperty]
+    public partial bool HasLicenseInfo { get; set; }
+
     [RelayCommand]
     private Task QuickScanAsync() => startQuickScan();
 
@@ -81,9 +96,12 @@ public sealed partial class DashboardViewModel(AgentConnection connection, Actio
     [RelayCommand]
     private void OpenProtection() => navigate("protection");
 
+    [RelayCommand]
+    private void OpenLicense() => navigate("license");
+
     public override void OnNotification(LocalNotification notification)
     {
-        if (notification.EventType is NotificationTypes.EngineHealthChanged or NotificationTypes.ProtectionStateChanged or NotificationTypes.ScanStarted or NotificationTypes.ScanCompleted)
+        if (notification.EventType is NotificationTypes.EngineHealthChanged or NotificationTypes.ProtectionStateChanged or NotificationTypes.ScanStarted or NotificationTypes.ScanCompleted or NotificationTypes.LicenseChanged)
         {
             _ = RefreshAsync();
         }
@@ -161,6 +179,21 @@ public sealed partial class DashboardViewModel(AgentConnection connection, Actio
         SystemInfo.Add(new InfoLine(L["System_Runtime"], p.RuntimeVersion));
         SystemInfo.Add(new InfoLine(L["System_Database"], r.Database.IsAvailable ? L.Format("System_DatabaseOk", r.Database.SchemaVersion ?? "—") : r.Database.Message));
         SystemInfo.Add(new InfoLine(L["System_Agent"], $"{r.AgentVersion} · {r.ReleaseName} · {r.Edition}"));
+
+        HasLicenseInfo = r.License is not null;
+        if (r.License is { } lic)
+        {
+            LicenseTitle = L.Format("Dashboard_LicenseTitle", r.Edition);
+            LicenseStateText = L["LicenseState_" + lic.State];
+            LicenseTone = LicenseViewModel.ToneOf(lic.State);
+            LicenseDetail = lic.State switch
+            {
+                Contracts.Licensing.LicenseState.Trial => L.Format("Dashboard_LicenseTrial", lic.DaysRemaining ?? 0),
+                Contracts.Licensing.LicenseState.Active => L.Format("Dashboard_LicenseActive", lic.ExpiresAt?.ToLocalTime().ToString("d", culture) ?? "—"),
+                Contracts.Licensing.LicenseState.ExpiringSoon or Contracts.Licensing.LicenseState.GracePeriod => L.Format("Dashboard_LicenseExpiring", lic.DaysRemaining ?? 0),
+                _ => L["Dashboard_LicenseFree"],
+            };
+        }
 
         CheckedAtText = L.Format("Dashboard_CheckedAt", r.CheckedAt.ToLocalTime().ToString("T", culture));
         SessionText = r.Client.IsAdministrator

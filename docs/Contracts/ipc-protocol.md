@@ -38,16 +38,23 @@
 | `protection.update` | Administration | `ProtectionUpdateRequest` | — | ⏳ V3.0/V4.0 |
 | `updates.apply` | Administration | `UpdateApplyRequest` | `UpdateResult` (+ détail de chaque étape du pipeline) | ✅ V2.1 |
 | `updates.configure` | Administration | `UpdateSettingsDto(Source, Automatic, CheckIntervalHours)` | `UpdateSettingsDto` | ✅ V2.1 |
+| `license.get` | Lecture | — | `LicenseStatusDto` (état, édition effective, fonctions, échéance, identifiant du poste) | ✅ Licences |
+| `license.activate` | Administration | `LicenseActivateRequest(Key)` | `LicenseActionResult` (`Problem` si refusée, licence actuelle conservée) | ✅ Licences |
+| `license.trial` | Administration | — | `LicenseActionResult` (une fois par poste) | ✅ Licences |
+| `license.deactivate` | Administration | — | `LicenseActionResult` | ✅ Licences |
+
+Contrôle de licence : `schedule.update`, `realtime.configure` et `ransomware.configure` sont refusées avec
+`LICENSE_REQUIRED` si l'édition du poste n'inclut pas la fonction (voir [Licences et éditions](../Licensing/licences-et-editions.md)).
 
 Il n'existe **aucune** opération d'exécution de commande, de script ou de PowerShell. Le dispatcher refuse au démarrage tout gestionnaire dont le nom n'est pas dans `OperationCatalog`.
 
 ## Codes d'erreur
 
-`UNSUPPORTED_PROTOCOL_VERSION`, `INVALID_REQUEST`, `UNKNOWN_OPERATION`, `INVALID_PAYLOAD`, `ACCESS_DENIED`, `NOT_FOUND`, `FEATURE_NOT_AVAILABLE`, `BUSY`, `INTERNAL_ERROR` (sans détail technique ; voir les journaux du service).
+`UNSUPPORTED_PROTOCOL_VERSION`, `INVALID_REQUEST`, `UNKNOWN_OPERATION`, `INVALID_PAYLOAD`, `ACCESS_DENIED`, `NOT_FOUND`, `FEATURE_NOT_AVAILABLE`, `LICENSE_REQUIRED`, `BUSY`, `INTERNAL_ERROR` (sans détail technique ; voir les journaux du service).
 
 ## Notifications
 
-`AgentStarted`, `AgentStopped`, `ProtectionStateChanged`, `ScanStarted`, `ScanProgressChanged`, `ScanCompleted`, `ThreatDetected`, `ThreatQuarantined`, `QuarantineRestored`, `UpdateAvailable`, `UpdateCompleted`, `EngineHealthChanged`, `ServiceError`.
+`AgentStarted`, `AgentStopped`, `ProtectionStateChanged`, `ScanStarted`, `ScanProgressChanged`, `ScanCompleted`, `ThreatDetected`, `ThreatQuarantined`, `QuarantineRestored`, `UpdateAvailable`, `UpdateCompleted`, `EngineHealthChanged`, `ServiceError`, `LicenseChanged` (`LicenseChangedEvent`).
 En V2.0 sont émises : `AgentStopped`, `EngineHealthChanged`, `ServiceError`, `ScanStarted`, `ScanProgressChanged` (toutes les 500 ms), `ScanCompleted` (`ScanCompletedNotification`), `ThreatDetected` et `ThreatQuarantined` (`ThreatEventNotification`), `QuarantineRestored` (`QuarantineOperationResult`), et depuis la V2.1 `UpdateAvailable` (`UpdateInfo[]`) et `UpdateCompleted` (`UpdateCompletedEvent`). `AgentStarted` est journalisé, aucun client n'étant connecté au démarrage.
 
 ## Contrats C# principaux

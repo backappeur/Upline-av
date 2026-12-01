@@ -98,7 +98,8 @@ public sealed partial class ScanScheduler(
     public const string Actor = "Planificateur";
     private static readonly TimeSpan Tick = TimeSpan.FromSeconds(30);
 
-    private readonly CancellationTokenSource _stop = new();
+    // Recréé à chaque démarrage : le module peut être arrêté puis redémarré (changement de licence).
+    private CancellationTokenSource _stop = new();
     private Task? _loop;
     private string _lastMessage = "Démarrage.";
 
@@ -113,7 +114,14 @@ public sealed partial class ScanScheduler(
     public async Task InitializeAsync(CancellationToken cancellationToken)
     {
         await EnsureDefaultsAsync(cancellationToken).ConfigureAwait(false);
-        _loop = Task.Run(() => LoopAsync(_stop.Token), CancellationToken.None);
+        if (_stop.IsCancellationRequested)
+        {
+            _stop.Dispose();
+            _stop = new CancellationTokenSource();
+        }
+
+        var token = _stop.Token;
+        _loop = Task.Run(() => LoopAsync(token), CancellationToken.None);
     }
 
     public async Task ShutdownAsync(CancellationToken cancellationToken)

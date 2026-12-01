@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Upline.Security.Licensing</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Shared/Upline.Security.Common/Upline.Security.Common.csproj" />
+    <ProjectReference Include="../../Shared/Upline.Security.Contracts/Upline.Security.Contracts.csproj" />
+    <ProjectReference Include="../../Shared/Upline.Security.Cryptography/Upline.Security.Cryptography.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+</Project>

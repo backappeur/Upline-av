@@ -23,9 +23,18 @@ public sealed partial class ShellViewModel : ObservableObject
         NavItems = BuildNavigation();
 
         _connection.PropertyChanged += OnConnectionChanged;
-        _connection.Connected += (_, _) => _ = CurrentPage?.RefreshAsync();
+        _connection.Connected += (_, _) =>
+        {
+            _ = CurrentPage?.RefreshAsync();
+            _ = RefreshEditionAsync();
+        };
         _connection.NotificationReceived += (_, n) =>
         {
+            if (n.EventType == NotificationTypes.LicenseChanged)
+            {
+                _ = RefreshEditionAsync();
+            }
+
             CurrentPage?.OnNotification(n);
 
             // La page d'analyse est conservée : elle suit la progression même lorsqu'elle n'est pas affichée.
@@ -44,7 +53,21 @@ public sealed partial class ShellViewModel : ObservableObject
 
     public string ProductName => ProductInfo.ProductName;
 
-    public string VersionText => $"v{ProductInfo.Version.ToString(3)} · {ProductInfo.Edition}";
+    [ObservableProperty]
+    public partial string VersionText { get; set; } = $"v{ProductInfo.Version.ToString(3)}";
+
+    /// <summary>Édition réellement sous licence, lue auprès du service.</summary>
+    private async Task RefreshEditionAsync()
+    {
+        try
+        {
+            var license = await _connection.SendAsync<Contracts.Licensing.LicenseStatusDto>(Operations.LicenseGet);
+            VersionText = $"v{ProductInfo.Version.ToString(3)} · {Contracts.Licensing.EditionCatalog.NameOf(license.EffectiveEdition)}";
+        }
+        catch (Exception ex) when (ex is Agent.Communication.Client.AgentRequestException or System.IO.IOException or TimeoutException or OperationCanceledException)
+        {
+        }
+    }
 
     [ObservableProperty]
     public partial NavItem? SelectedItem { get; set; }
@@ -154,10 +177,7 @@ public sealed partial class ShellViewModel : ObservableObject
             new("history", "Nav_History", "", null, () => new ActivityHistoryViewModel(_connection)),
             new("reports", "Nav_Reports", "", null, () => new ReportsViewModel(_connection, _dialogs)),
             new("updates", "Nav_Updates", "", null, () => new UpdatesViewModel(_connection, _dialogs)),
-            new("license", "Nav_License", "", "V7.0", () => new PlannedFeatureViewModel(_connection, "Nav_License", "License_Description", "V7.0",
-            [
-                F("", "License_Activation"), F("", "License_Subscription"), F("", "License_Editions"),
-            ])),
+            new("license", "Nav_License", "\uE8D7", null, () => new LicenseViewModel(_connection, _dialogs)),
             new("settings", "Nav_Settings", "", null, () => new SettingsViewModel(_connection, _preferences)),
             new("about", "Nav_About", "", null, () => new AboutViewModel(_connection)),
         ];

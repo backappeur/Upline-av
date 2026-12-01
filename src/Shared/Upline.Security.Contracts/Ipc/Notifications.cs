@@ -15,11 +15,12 @@ public static class NotificationTypes
     public const string UpdateCompleted = "UpdateCompleted";
     public const string EngineHealthChanged = "EngineHealthChanged";
     public const string ServiceError = "ServiceError";
+    public const string LicenseChanged = "LicenseChanged";
 
     public static IReadOnlyList<string> All { get; } =
     [
         AgentStarted, AgentStopped, ProtectionStateChanged, ScanStarted, ScanProgressChanged,
         ScanCompleted, ThreatDetected, ThreatQuarantined, QuarantineRestored, UpdateAvailable,
-        UpdateCompleted, EngineHealthChanged, ServiceError,
+        UpdateCompleted, EngineHealthChanged, ServiceError, LicenseChanged,
     ];
 }

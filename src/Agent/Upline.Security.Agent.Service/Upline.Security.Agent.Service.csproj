@@ -28,6 +28,7 @@
     <ProjectReference Include="../../Platform/Upline.Security.Platform.SecurityCenter/Upline.Security.Platform.SecurityCenter.csproj" />
     <ProjectReference Include="../../Updates/Upline.Security.Updates.Core/Upline.Security.Updates.Core.csproj" />
     <ProjectReference Include="../../Updates/Upline.Security.Updates.Verification/Upline.Security.Updates.Verification.csproj" />
+    <ProjectReference Include="../../Licensing/Upline.Security.Licensing/Upline.Security.Licensing.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.Hosting" />

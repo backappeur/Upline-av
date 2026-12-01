@@ -403,4 +403,107 @@
   <data name="Window_Close" xml:space="preserve"><value>Close</value></data>
   <data name="Window_Maximize" xml:space="preserve"><value>Maximize</value></data>
   <data name="Window_Minimize" xml:space="preserve"><value>Minimize</value></data>
+  <data name="ModuleStatus_NotLicensed" xml:space="preserve"><value>Not included</value></data>
+  <data name="Module_licensing.core" xml:space="preserve"><value>License and editions</value></data>
+  <data name="Module_NotLicensed" xml:space="preserve"><value>Not included in your edition · {0} or higher</value></data>
+  <data name="Event_LicenseChanged" xml:space="preserve"><value>License</value></data>
+  <data name="LicenseState_Unlicensed" xml:space="preserve"><value>Unlicensed</value></data>
+  <data name="LicenseState_Trial" xml:space="preserve"><value>Trial</value></data>
+  <data name="LicenseState_TrialExpired" xml:space="preserve"><value>Trial ended</value></data>
+  <data name="LicenseState_Active" xml:space="preserve"><value>Active</value></data>
+  <data name="LicenseState_ExpiringSoon" xml:space="preserve"><value>Expiring soon</value></data>
+  <data name="LicenseState_GracePeriod" xml:space="preserve"><value>Grace period</value></data>
+  <data name="LicenseState_Expired" xml:space="preserve"><value>Expired</value></data>
+  <data name="LicenseState_Invalid" xml:space="preserve"><value>Invalid</value></data>
+  <data name="LicenseProblem_None" xml:space="preserve"><value></value></data>
+  <data name="LicenseProblem_Malformed" xml:space="preserve"><value>Unreadable license key: make sure it was copied in full.</value></data>
+  <data name="LicenseProblem_UnsupportedFormat" xml:space="preserve"><value>Key format not supported by this version.</value></data>
+  <data name="LicenseProblem_UnknownKey" xml:space="preserve"><value>Key issued by an unknown publisher: only UPLINE DIGITAL licenses are accepted.</value></data>
+  <data name="LicenseProblem_InvalidSignature" xml:space="preserve"><value>Invalid signature: the key was modified or is not genuine.</value></data>
+  <data name="LicenseProblem_InvalidClaims" xml:space="preserve"><value>The license content is inconsistent.</value></data>
+  <data name="LicenseProblem_NotYetValid" xml:space="preserve"><value>This license is not valid yet (future start date).</value></data>
+  <data name="LicenseProblem_Expired" xml:space="preserve"><value>This license has expired and its grace period is over.</value></data>
+  <data name="LicenseProblem_WrongMachine" xml:space="preserve"><value>This license is assigned to another device (different device ID).</value></data>
+  <data name="LicenseProblem_EditionNotAllowedOnServer" xml:space="preserve"><value>This edition does not cover Windows Server: SERVER or ENTERPRISE edition required.</value></data>
+  <data name="Feature_OnDemandScan" xml:space="preserve"><value>On-demand scan</value></data>
+  <data name="FeatureDesc_OnDemandScan" xml:space="preserve"><value>Quick, full, custom, file and removable drive.</value></data>
+  <data name="Feature_Quarantine" xml:space="preserve"><value>Encrypted quarantine</value></data>
+  <data name="FeatureDesc_Quarantine" xml:space="preserve"><value>AES-256-GCM isolation, controlled restore.</value></data>
+  <data name="Feature_SignatureUpdates" xml:space="preserve"><value>Signed updates</value></data>
+  <data name="FeatureDesc_SignatureUpdates" xml:space="preserve"><value>Verified signatures and YARA rules, never cut off.</value></data>
+  <data name="Feature_ScheduledScans" xml:space="preserve"><value>Scheduled scans</value></data>
+  <data name="FeatureDesc_ScheduledScans" xml:space="preserve"><value>Automatic daily or weekly scans.</value></data>
+  <data name="Feature_RealtimeProtection" xml:space="preserve"><value>Real-time protection</value></data>
+  <data name="FeatureDesc_RealtimeProtection" xml:space="preserve"><value>Scan on create, modify and execute.</value></data>
+  <data name="Feature_RansomwareShield" xml:space="preserve"><value>Anti-ransomware</value></data>
+  <data name="FeatureDesc_RansomwareShield" xml:space="preserve"><value>Mass-encryption detection and process termination.</value></data>
+  <data name="Feature_RemovableDrives" xml:space="preserve"><value>Automatic removable drives</value></data>
+  <data name="FeatureDesc_RemovableDrives" xml:space="preserve"><value>Automatic scan when a USB drive is plugged in.</value></data>
+  <data name="Feature_ServerOperatingSystem" xml:space="preserve"><value>Windows Server</value></data>
+  <data name="FeatureDesc_ServerOperatingSystem" xml:space="preserve"><value>Use on Windows Server 2016 to 2025.</value></data>
+  <data name="Feature_CentralManagement" xml:space="preserve"><value>Central management</value></data>
+  <data name="FeatureDesc_CentralManagement" xml:space="preserve"><value>Admin console, policies and device fleet.</value></data>
+  <data name="Feature_OnPremiseConsole" xml:space="preserve"><value>On-premises console</value></data>
+  <data name="FeatureDesc_OnPremiseConsole" xml:space="preserve"><value>Management server hosted by the customer.</value></data>
+  <data name="EditionTagline_Free" xml:space="preserve"><value>Free essentials</value></data>
+  <data name="EditionTagline_Home" xml:space="preserve"><value>Home users</value></data>
+  <data name="EditionTagline_Business" xml:space="preserve"><value>Businesses</value></data>
+  <data name="EditionTagline_Server" xml:space="preserve"><value>Servers</value></data>
+  <data name="EditionTagline_Enterprise" xml:space="preserve"><value>Large organizations</value></data>
+  <data name="License_Subtitle" xml:space="preserve"><value>Licensed edition, offline activation with a signed key, free trial and edition comparison.</value></data>
+  <data name="License_EditionLabel" xml:space="preserve"><value>LICENSED EDITION</value></data>
+  <data name="License_PeriodLabel" xml:space="preserve"><value>VALIDITY</value></data>
+  <data name="License_DetailsTitle" xml:space="preserve"><value>License details</value></data>
+  <data name="License_Customer" xml:space="preserve"><value>Licensee</value></data>
+  <data name="License_Number" xml:space="preserve"><value>License number</value></data>
+  <data name="License_Seats" xml:space="preserve"><value>Seats</value></data>
+  <data name="License_SeatsValue" xml:space="preserve"><value>{0} device(s)</value></data>
+  <data name="License_Validity" xml:space="preserve"><value>Validity</value></data>
+  <data name="License_MachineIdTitle" xml:space="preserve"><value>This device's ID</value></data>
+  <data name="License_Copy" xml:space="preserve"><value>Copy</value></data>
+  <data name="License_MachineBound" xml:space="preserve"><value>The license is bound to this device.</value></data>
+  <data name="License_MachineNotBound" xml:space="preserve"><value>Give this ID to UPLINE DIGITAL to get a license bound to this device. It is derived from the hardware and reveals no personal data.</value></data>
+  <data name="License_MachineIdCopied" xml:space="preserve"><value>Device ID copied to the clipboard.</value></data>
+  <data name="License_ActivateTitle" xml:space="preserve"><value>Activate a license</value></data>
+  <data name="License_ActivateCaption" xml:space="preserve"><value>Paste the key received from UPLINE DIGITAL (it starts with UPL1.) or import the .lic file. The service verifies it offline: no data is sent.</value></data>
+  <data name="License_Activate" xml:space="preserve"><value>Activate</value></data>
+  <data name="License_ImportFile" xml:space="preserve"><value>Import a file…</value></data>
+  <data name="License_ImportTitle" xml:space="preserve"><value>Choose a license file (.lic)</value></data>
+  <data name="License_FileTooLarge" xml:space="preserve"><value>This file is too large to be a license.</value></data>
+  <data name="License_FileUnreadable" xml:space="preserve"><value>Unreadable file: {0}</value></data>
+  <data name="License_KeyEmpty" xml:space="preserve"><value>Paste a license key first.</value></data>
+  <data name="License_TrialTitle" xml:space="preserve"><value>30-day free trial</value></data>
+  <data name="License_TrialCaption" xml:space="preserve"><value>All BUSINESS edition features (SERVER on Windows Server), once per device, no commitment.</value></data>
+  <data name="License_StartTrial" xml:space="preserve"><value>Start trial</value></data>
+  <data name="License_Remove" xml:space="preserve"><value>Remove the license from this device</value></data>
+  <data name="License_RemoveConfirm" xml:space="preserve"><value>Remove the license? The device will return to the FREE edition (on-demand scan, quarantine and updates stay active).</value></data>
+  <data name="License_RemoveYes" xml:space="preserve"><value>Remove</value></data>
+  <data name="License_AdminRequired" xml:space="preserve"><value>Activation, trial and removal require the interface to run as administrator.</value></data>
+  <data name="License_CompareTitle" xml:space="preserve"><value>Compare editions</value></data>
+  <data name="License_CompareCaption" xml:space="preserve"><value>Your edition is highlighted. Features marked with a version arrive with it: they are never shown as active before.</value></data>
+  <data name="License_CompareFootnote" xml:space="preserve"><value>Security updates and on-demand scanning remain available in every edition, even after a license expires. After expiry, a 14-day grace period keeps the edition's features.</value></data>
+  <data name="License_PlannedFor" xml:space="preserve"><value>Planned for {0}</value></data>
+  <data name="License_Activated" xml:space="preserve"><value>License activated: {0} edition for {1}, valid until {2}.</value></data>
+  <data name="License_TrialStarted" xml:space="preserve"><value>{0} trial started, until {1}.</value></data>
+  <data name="License_Removed" xml:space="preserve"><value>License removed: the device is on the FREE edition.</value></data>
+  <data name="License_CurrentKept" xml:space="preserve"><value>The current license is kept.</value></data>
+  <data name="License_SummaryActive" xml:space="preserve"><value>{0} license active until {1}. All edition features are enabled.</value></data>
+  <data name="License_SummaryExpiringSoon" xml:space="preserve"><value>The {0} license expires in {1} day(s). Remember to renew it.</value></data>
+  <data name="License_SummaryGrace" xml:space="preserve"><value>License expired on {0}. Grace period: {1} day(s) left before returning to the FREE edition.</value></data>
+  <data name="License_SummaryTrial" xml:space="preserve"><value>{0} trial in progress: {1} day(s) left. Activate a license to continue afterwards.</value></data>
+  <data name="License_SummaryTrialExpired" xml:space="preserve"><value>The trial has ended. The device stays protected by the FREE edition; activate a license to get all features back.</value></data>
+  <data name="License_SummaryExpired" xml:space="preserve"><value>License expired on {0}. The device is back on the FREE edition.</value></data>
+  <data name="License_SummaryInvalid" xml:space="preserve"><value>The installed license cannot be used on this device: FREE edition applied.</value></data>
+  <data name="License_SummaryUnlicensed" xml:space="preserve"><value>No license: on-demand scanning, quarantine and updates are included. Start the trial or activate a key for the rest.</value></data>
+  <data name="License_TrialUntil" xml:space="preserve"><value>Trial until {0}</value></data>
+  <data name="License_ValidUntil" xml:space="preserve"><value>Valid until {0}</value></data>
+  <data name="License_GraceUntil" xml:space="preserve"><value>Grace until {0}</value></data>
+  <data name="License_DaysLeft" xml:space="preserve"><value>{0} day(s) left</value></data>
+  <data name="Dashboard_LicenseTitle" xml:space="preserve"><value>{0} edition</value></data>
+  <data name="Dashboard_LicenseTrial" xml:space="preserve"><value>Free trial: {0} day(s) left.</value></data>
+  <data name="Dashboard_LicenseActive" xml:space="preserve"><value>License valid until {0}.</value></data>
+  <data name="Dashboard_LicenseExpiring" xml:space="preserve"><value>Renewal needed: {0} day(s) left.</value></data>
+  <data name="Dashboard_LicenseFree" xml:space="preserve"><value>On-demand scan, quarantine and updates included. Scheduling and permanent protection: HOME edition and above.</value></data>
+  <data name="Dashboard_ManageLicense" xml:space="preserve"><value>Manage license</value></data>
+  <data name="Schedule_LicenseRequired" xml:space="preserve"><value>Scheduled scans are included from the HOME edition. Start the free trial or activate a license on the License page.</value></data>
 </root>

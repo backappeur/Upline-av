@@ -71,6 +71,10 @@ public static class AgentServiceCollectionExtensions
         services.AddSingleton<IRequestHandler, ScansReportHandler>();
         services.AddSingleton<IRequestHandler, ScheduleGetHandler>();
         services.AddSingleton<IRequestHandler, ScheduleUpdateHandler>();
+        services.AddSingleton<IRequestHandler, LicenseGetHandler>();
+        services.AddSingleton<IRequestHandler, LicenseActivateHandler>();
+        services.AddSingleton<IRequestHandler, LicenseDeactivateHandler>();
+        services.AddSingleton<IRequestHandler, LicenseTrialHandler>();
 
         // Adaptateurs de persistance et de diffusion utilisés par le scanner, la quarantaine et le planificateur.
         services.AddSingleton<IScanStore, ScanStore>();

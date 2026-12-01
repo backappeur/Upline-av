@@ -1,0 +1,315 @@
+<UserControl x:Class="Upline.Security.Desktop.Views.LicenseView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:infra="clr-namespace:Upline.Security.Desktop.Infrastructure">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="36,0,36,28">
+        <StackPanel Style="{StaticResource PageRoot}">
+            <!-- En-tête -->
+            <Grid Margin="0,0,0,20">
+                <StackPanel Margin="0,0,160,0">
+                    <TextBlock Text="{infra:Tr Nav_License}" Style="{StaticResource PageTitle}" />
+                    <TextBlock Text="{infra:Tr License_Subtitle}" Style="{StaticResource PageSubtitle}" TextWrapping="Wrap" />
+                </StackPanel>
+                <Button Style="{StaticResource SecondaryButton}" Command="{Binding RefreshCommand}" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE72C;" Style="{StaticResource Icon}" FontSize="13" Margin="0,0,8,0" />
+                        <TextBlock Text="{infra:Tr Common_Refresh}" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+
+            <ContentControl Content="{Binding ErrorMessage}" ContentTemplate="{StaticResource ErrorBannerTemplate}"
+                            Visibility="{Binding ErrorMessage, Converter={StaticResource NullToCollapsed}}" Margin="0,0,0,16" />
+
+            <!-- Héros : édition et état -->
+            <Border CornerRadius="18" Background="{StaticResource HeroNeutralBrush}" Padding="30,26" infra:Animations.RiseIn="0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Border Width="86" Height="86" CornerRadius="43" Background="#1FFFFFFF" BorderBrush="#33FFFFFF" BorderThickness="1" Margin="0,0,26,0" VerticalAlignment="Center">
+                        <TextBlock Text="&#xE8D7;" Style="{StaticResource Icon}" FontSize="36" Foreground="White" />
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="{infra:Tr License_EditionLabel}" FontSize="11.5" FontWeight="SemiBold" Foreground="#99E0F2FE" />
+                        <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                            <TextBlock Text="UPLINE SECURITY " FontFamily="{StaticResource DisplayFont}" FontSize="26" FontWeight="Light" Foreground="#CCFFFFFF" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding EditionName}" FontFamily="{StaticResource DisplayFont}" FontSize="26" FontWeight="Bold" Foreground="White" VerticalAlignment="Center" />
+                            <Border Style="{StaticResource Badge}" Margin="14,0,0,0" Background="{Binding StateTone, Converter={StaticResource ToneToBrush}, ConverterParameter=soft}">
+                                <TextBlock Text="{Binding StateText}" FontSize="12" FontWeight="SemiBold" Foreground="{Binding StateTone, Converter={StaticResource ToneToBrush}}" />
+                            </Border>
+                        </StackPanel>
+                        <TextBlock Text="{Binding Summary}" FontSize="13.5" Foreground="#CCE2E8F0" Margin="0,8,24,0" TextWrapping="Wrap" MaxWidth="600" HorizontalAlignment="Left" />
+                    </StackPanel>
+                    <Border Grid.Column="2" Background="#1AFFFFFF" CornerRadius="14" Padding="20,16" Width="250" VerticalAlignment="Center" BorderBrush="#26FFFFFF" BorderThickness="1">
+                        <StackPanel>
+                            <TextBlock Text="{infra:Tr License_PeriodLabel}" FontSize="11.5" FontWeight="SemiBold" Foreground="#99E0F2FE" />
+                            <TextBlock Text="{Binding ValidityText}" FontSize="15" FontWeight="SemiBold" Foreground="White" Margin="0,8,0,0" TextWrapping="Wrap" />
+                            <StackPanel Visibility="{Binding HasPeriod, Converter={StaticResource BoolToVisibility}}">
+                                <Grid Height="6" Margin="0,12,0,0">
+                                    <Border CornerRadius="3" Background="#26FFFFFF" />
+                                    <Border CornerRadius="3" RenderTransformOrigin="0,0.5">
+                                        <Border.Background>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                <GradientStop Color="#FF0EA5EA" Offset="0" />
+                                                <GradientStop Color="#FF14B8A6" Offset="1" />
+                                            </LinearGradientBrush>
+                                        </Border.Background>
+                                        <Border.RenderTransform>
+                                            <ScaleTransform ScaleX="{Binding RemainingRatio}" />
+                                        </Border.RenderTransform>
+                                    </Border>
+                                </Grid>
+                                <TextBlock Text="{Binding DaysText}" FontSize="12" Foreground="#B3E2E8F0" Margin="0,8,0,0" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- Problème de la licence installée -->
+            <Border Style="{StaticResource WarningBanner}" Margin="0,16,0,0" Visibility="{Binding ProblemText, Converter={StaticResource NullToCollapsed}}" infra:Animations.RiseIn="0">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE7BA;" Style="{StaticResource Icon}" FontSize="15" Foreground="{StaticResource OrangeBrush}" VerticalAlignment="Top" Margin="0,1,10,0" />
+                    <TextBlock Text="{Binding ProblemText}" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="#92400E" MaxWidth="900" />
+                </StackPanel>
+            </Border>
+
+            <!-- Résultat de la dernière action -->
+            <Border Margin="0,16,0,0" Padding="14,10" CornerRadius="10" Background="{Binding ActionTone, Converter={StaticResource ToneToBrush}, ConverterParameter=soft}"
+                    Visibility="{Binding ActionMessage, Converter={StaticResource NullToCollapsed}}" infra:Animations.RiseIn="0">
+                <TextBlock Text="{Binding ActionMessage}" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="{Binding ActionTone, Converter={StaticResource ToneToBrush}}" />
+            </Border>
+
+            <Grid Margin="0,18,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="1.25*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Détails de la licence -->
+                <Border Style="{StaticResource Card}" VerticalAlignment="Stretch" infra:Animations.RiseIn="80">
+                    <StackPanel>
+                        <TextBlock Text="{infra:Tr License_DetailsTitle}" Style="{StaticResource CardTitle}" Margin="0,0,0,8" />
+                        <Grid Margin="0,7">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="130" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{infra:Tr License_Customer}" Style="{StaticResource Caption}" />
+                            <TextBlock Grid.Column="1" Text="{Binding CustomerText}" Style="{StaticResource Body}" Foreground="{StaticResource Gray900Brush}" TextWrapping="Wrap" />
+                        </Grid>
+                        <Grid Margin="0,7">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="130" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{infra:Tr License_Number}" Style="{StaticResource Caption}" />
+                            <TextBlock Grid.Column="1" Text="{Binding LicenseIdText}" Style="{StaticResource Body}" FontFamily="Consolas" Foreground="{StaticResource Gray900Brush}" />
+                        </Grid>
+                        <Grid Margin="0,7">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="130" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{infra:Tr License_Seats}" Style="{StaticResource Caption}" />
+                            <TextBlock Grid.Column="1" Text="{Binding SeatsText}" Style="{StaticResource Body}" Foreground="{StaticResource Gray900Brush}" TextWrapping="Wrap" />
+                        </Grid>
+                        <Grid Margin="0,7">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="130" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{infra:Tr License_Validity}" Style="{StaticResource Caption}" />
+                            <TextBlock Grid.Column="1" Text="{Binding ValidityText}" Style="{StaticResource Body}" Foreground="{StaticResource Gray900Brush}" TextWrapping="Wrap" />
+                        </Grid>
+                        <Border BorderBrush="{StaticResource Gray200Brush}" BorderThickness="0,1,0,0" Margin="0,10,0,0" Padding="0,14,0,0">
+                            <StackPanel>
+                                <TextBlock Text="{infra:Tr License_MachineIdTitle}" Style="{StaticResource Caption}" />
+                                <Grid Margin="0,6,0,0">
+                                    <Border Background="{StaticResource Gray100Brush}" CornerRadius="8" Padding="12,8" Margin="0,0,96,0">
+                                        <TextBlock Text="{Binding MachineId}" FontFamily="Consolas" FontSize="14.5" Foreground="{StaticResource Gray900Brush}" />
+                                    </Border>
+                                    <Button Style="{StaticResource SecondaryButton}" Padding="12,7" HorizontalAlignment="Right" Command="{Binding CopyMachineIdCommand}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="&#xE8C8;" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,6,0" />
+                                            <TextBlock Text="{infra:Tr License_Copy}" FontSize="12" />
+                                        </StackPanel>
+                                    </Button>
+                                </Grid>
+                                <TextBlock Text="{Binding MachineBindingText}" Style="{StaticResource Caption}" Margin="0,8,0,0" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- Activation -->
+                <Border Grid.Column="2" Style="{StaticResource Card}" infra:Animations.RiseIn="140">
+                    <StackPanel>
+                        <TextBlock Text="{infra:Tr License_ActivateTitle}" Style="{StaticResource CardTitle}" />
+                        <TextBlock Text="{infra:Tr License_ActivateCaption}" Style="{StaticResource Caption}" Margin="0,4,0,12" TextWrapping="Wrap" />
+                        <TextBox Style="{StaticResource FieldBox}" Text="{Binding KeyInput, UpdateSourceTrigger=PropertyChanged}" Height="92"
+                                 AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="12" />
+                        <WrapPanel Margin="0,12,0,0">
+                            <Button Style="{StaticResource PrimaryButton}" Command="{Binding ActivateCommand}" IsEnabled="{Binding IsIdle}" Margin="0,0,10,6">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE8FB;" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,8,0" />
+                                    <TextBlock Text="{infra:Tr License_Activate}" />
+                                </StackPanel>
+                            </Button>
+                            <Button Style="{StaticResource SecondaryButton}" Command="{Binding ImportFileCommand}" IsEnabled="{Binding IsIdle}" Margin="0,0,10,6">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE8E5;" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,8,0" />
+                                    <TextBlock Text="{infra:Tr License_ImportFile}" />
+                                </StackPanel>
+                            </Button>
+                        </WrapPanel>
+
+                        <!-- Essai gratuit -->
+                        <Border Style="{StaticResource InfoBanner}" Margin="0,10,0,0" Visibility="{Binding TrialAvailable, Converter={StaticResource BoolToVisibility}}">
+                            <Grid>
+                                <StackPanel Margin="0,0,170,0">
+                                    <TextBlock Text="{infra:Tr License_TrialTitle}" FontWeight="SemiBold" Foreground="{StaticResource Gray900Brush}" />
+                                    <TextBlock Text="{infra:Tr License_TrialCaption}" Style="{StaticResource Caption}" Margin="0,3,0,0" TextWrapping="Wrap" />
+                                </StackPanel>
+                                <Button Style="{StaticResource PrimaryButton}" Command="{Binding StartTrialCommand}" IsEnabled="{Binding IsIdle}" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="&#xE768;" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,8,0" />
+                                        <TextBlock Text="{infra:Tr License_StartTrial}" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </Border>
+
+                        <!-- Retrait de la licence -->
+                        <StackPanel Margin="0,12,0,0" Visibility="{Binding HasLicense, Converter={StaticResource BoolToVisibility}}">
+                            <Button Style="{StaticResource SecondaryButton}" Command="{Binding AskRemovalCommand}" HorizontalAlignment="Left" IsEnabled="{Binding IsIdle}"
+                                    Visibility="{Binding IsConfirmingRemoval, Converter={StaticResource InverseBoolToVisibility}}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE74D;" Style="{StaticResource Icon}" FontSize="12" Margin="0,0,8,0" />
+                                    <TextBlock Text="{infra:Tr License_Remove}" />
+                                </StackPanel>
+                            </Button>
+                            <Border Style="{StaticResource WarningBanner}" Visibility="{Binding IsConfirmingRemoval, Converter={StaticResource BoolToVisibility}}">
+                                <StackPanel>
+                                    <TextBlock Text="{infra:Tr License_RemoveConfirm}" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="#92400E" />
+                                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                        <Button Style="{StaticResource DangerButton}" Command="{Binding ConfirmRemovalCommand}" Margin="0,0,10,0">
+                                            <TextBlock Text="{infra:Tr License_RemoveYes}" />
+                                        </Button>
+                                        <Button Style="{StaticResource SecondaryButton}" Command="{Binding CancelRemovalCommand}">
+                                            <TextBlock Text="{infra:Tr Common_Cancel}" />
+                                        </Button>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <TextBlock Text="{infra:Tr License_AdminRequired}" Style="{StaticResource Caption}" Margin="0,10,0,0" TextWrapping="Wrap"
+                                   Visibility="{Binding IsAdministrator, Converter={StaticResource InverseBoolToVisibility}}" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Comparatif des éditions -->
+            <Border Style="{StaticResource Card}" Margin="0,18,0,0" infra:Animations.RiseIn="200">
+                <StackPanel>
+                    <TextBlock Text="{infra:Tr License_CompareTitle}" Style="{StaticResource CardTitle}" />
+                    <TextBlock Text="{infra:Tr License_CompareCaption}" Style="{StaticResource Caption}" Margin="0,4,0,14" TextWrapping="Wrap" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="560" />
+                        </Grid.ColumnDefinitions>
+                        <ItemsControl Grid.Column="1" ItemsSource="{Binding Editions}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="5" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Margin="3,0" CornerRadius="10,10,0,0" Padding="6,10">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Background" Value="Transparent" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                                        <Setter Property="Background" Value="{StaticResource PrimarySoftBrush}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <StackPanel HorizontalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="13" Foreground="{StaticResource Gray900Brush}" HorizontalAlignment="Center" />
+                                            <TextBlock Text="{Binding Tagline}" Style="{StaticResource Caption}" FontSize="11" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding Matrix}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="{StaticResource Gray200Brush}" BorderThickness="0,1,0,0">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="560" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Margin="0,10,12,10" VerticalAlignment="Center">
+                                            <TextBlock FontWeight="SemiBold" Foreground="{StaticResource Gray900Brush}" TextWrapping="Wrap">
+                                                <Run Text="{Binding Name, Mode=OneWay}" />
+                                            </TextBlock>
+                                            <TextBlock Text="{Binding Description}" Style="{StaticResource Caption}" Margin="0,2,0,0" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <ItemsControl Grid.Column="1" ItemsSource="{Binding Cells}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <UniformGrid Columns="5" />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border Margin="3,0">
+                                                        <Border.Style>
+                                                            <Style TargetType="Border">
+                                                                <Setter Property="Background" Value="Transparent" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                                                        <Setter Property="Background" Value="{StaticResource PrimarySoftBrush}" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Border.Style>
+                                                        <Grid VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                            <Border Width="24" Height="24" CornerRadius="12" Background="{StaticResource TealSoftBrush}"
+                                                                    Visibility="{Binding IsAvailable, Converter={StaticResource BoolToVisibility}}">
+                                                                <TextBlock Text="&#xE73E;" Style="{StaticResource Icon}" FontSize="11" Foreground="{StaticResource TealBrush}" />
+                                                            </Border>
+                                                            <Border Style="{StaticResource Badge}" Background="{StaticResource Gray100Brush}" Padding="7,2"
+                                                                    Visibility="{Binding IsPlanned, Converter={StaticResource BoolToVisibility}}">
+                                                                <TextBlock Text="{Binding PlannedRelease}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Gray500Brush}" />
+                                                            </Border>
+                                                            <TextBlock Text="—" Foreground="{StaticResource Gray300Brush}" FontSize="14"
+                                                                       Visibility="{Binding Included, Converter={StaticResource InverseBoolToVisibility}}" />
+                                                        </Grid>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="{infra:Tr License_CompareFootnote}" Style="{StaticResource Caption}" Margin="0,12,0,0" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

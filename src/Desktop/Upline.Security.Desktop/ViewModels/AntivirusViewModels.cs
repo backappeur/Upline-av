@@ -690,6 +690,10 @@ public sealed partial class ScheduleEditor : ObservableObject
     [ObservableProperty]
     public partial bool IsAvailable { get; set; }
 
+    /// <summary>Planification non incluse dans l'édition du poste (FREE).</summary>
+    [ObservableProperty]
+    public partial bool IsLicenseRequired { get; set; }
+
     [ObservableProperty]
     public partial bool IsEnabled { get; set; }
 
@@ -722,8 +726,10 @@ public sealed partial class ScheduleEditor : ObservableObject
 
     public async Task LoadAsync(CancellationToken cancellationToken)
     {
+        var license = await _connection.SendAsync<Contracts.Licensing.LicenseStatusDto>(Operations.LicenseGet, null, cancellationToken);
+        IsLicenseRequired = !license.Allows(Contracts.Licensing.LicenseFeature.ScheduledScans);
         var list = await _connection.SendAsync<List<ScheduledScanDto>>(Operations.ScheduleGet, null, cancellationToken);
-        if (list.FirstOrDefault() is { } s)
+        if (!IsLicenseRequired && list.FirstOrDefault() is { } s)
         {
             Apply(s);
             IsAvailable = true;
@@ -752,7 +758,12 @@ public sealed partial class ScheduleEditor : ObservableObject
         catch (AgentRequestException ex)
         {
             MessageTone = Tone.Danger;
-            Message = ex.ErrorCode == ErrorCodes.AccessDenied ? l["Schedule_AdminRequired"] : ex.Message;
+            Message = ex.ErrorCode switch
+            {
+                ErrorCodes.AccessDenied => l["Schedule_AdminRequired"],
+                ErrorCodes.LicenseRequired => l["Schedule_LicenseRequired"],
+                _ => ex.Message,
+            };
         }
         catch (Exception ex) when (ex is IOException or TimeoutException)
         {

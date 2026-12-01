@@ -111,8 +111,35 @@
                 </Grid>
             </Border>
 
+            <!-- Licence -->
+            <Border Style="{StaticResource Card}" Margin="0,18,0,0" Padding="20,14" infra:Animations.RiseIn="40"
+                    Visibility="{Binding HasLicenseInfo, Converter={StaticResource BoolToVisibility}}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Border Width="38" Height="38" CornerRadius="10" Background="{Binding LicenseTone, Converter={StaticResource ToneToBrush}, ConverterParameter=soft}">
+                        <TextBlock Text="&#xE8D7;" Style="{StaticResource Icon}" Foreground="{Binding LicenseTone, Converter={StaticResource ToneToBrush}}" />
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="14,0,12,0" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding LicenseTitle}" FontWeight="SemiBold" Foreground="{StaticResource Gray900Brush}" VerticalAlignment="Center" />
+                            <Border Style="{StaticResource Badge}" Margin="10,0,0,0" Background="{Binding LicenseTone, Converter={StaticResource ToneToBrush}, ConverterParameter=soft}">
+                                <TextBlock Text="{Binding LicenseStateText}" FontSize="11.5" FontWeight="SemiBold" Foreground="{Binding LicenseTone, Converter={StaticResource ToneToBrush}}" />
+                            </Border>
+                        </StackPanel>
+                        <TextBlock Text="{Binding LicenseDetail}" Style="{StaticResource Caption}" Margin="0,3,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Style="{StaticResource SecondaryButton}" Command="{Binding OpenLicenseCommand}" VerticalAlignment="Center">
+                        <TextBlock Text="{infra:Tr Dashboard_ManageLicense}" />
+                    </Button>
+                </Grid>
+            </Border>
+
             <!-- Indicateurs -->
-            <UniformGrid Columns="4" Margin="-8,18,-8,0">
+            <UniformGrid Columns="4" Margin="-8,8,-8,0">
                 <Border Style="{StaticResource Card}" Margin="8" infra:Animations.RiseIn="80">
                     <StackPanel>
                         <Border Width="38" Height="38" CornerRadius="10" Background="{StaticResource PrimarySoftBrush}" HorizontalAlignment="Left">
