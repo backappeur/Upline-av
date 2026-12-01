@@ -29,11 +29,31 @@ public sealed partial class ManagementWorker(
     private static readonly TimeSpan RejectedRetry = TimeSpan.FromHours(1);
     private static readonly TimeSpan FollowUpDelay = TimeSpan.FromSeconds(3);
 
+    private readonly SemaphoreSlim _wake = new(0, 1);
     private PolicyApplicationReport? _lastPolicy;
     private int _failures;
 
-    /// <summary>Déclenché après chaque échange réussi (tests).</summary>
+    /// <summary>Déclenché après chaque échange réussi.</summary>
     public event EventHandler? Exchanged;
+
+    /// <summary>Avance le prochain échange (sans attendre la fin de l'intervalle).</summary>
+    public void ExchangeNow()
+    {
+        try
+        {
+            _wake.Release();
+        }
+        catch (SemaphoreFullException)
+        {
+            // Un réveil est déjà en attente.
+        }
+    }
+
+    public override void Dispose()
+    {
+        _wake.Dispose();
+        base.Dispose();
+    }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -78,7 +98,7 @@ public sealed partial class ManagementWorker(
 
             try
             {
-                await Task.Delay(delay, stoppingToken).ConfigureAwait(false);
+                await _wake.WaitAsync(delay, stoppingToken).ConfigureAwait(false);
             }
             catch (OperationCanceledException)
             {

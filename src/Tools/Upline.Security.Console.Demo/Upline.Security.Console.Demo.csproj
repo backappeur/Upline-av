@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Outil de démonstration et de captures : console réelle + agents UPLINE SECURITY réels (moteur complet)
+       hébergés dans le même processus, chacun avec son propre dossier de données. Aucune donnée inventée. -->
+  <PropertyGroup>
+    <RootNamespace>Upline.Security.Console.Demo</RootNamespace>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <NoWarn>$(NoWarn);CA2007;CA1303;CA2000;CA1031;CA1849</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Agent/Upline.Security.Agent.Service/Upline.Security.Agent.Service.csproj" />
+    <ProjectReference Include="../../Console/Upline.Security.Console.Server/Upline.Security.Console.Server.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../../tests/Upline.Security.Tests.Shared/TestAgentHost.cs" Link="Shared/TestAgentHost.cs" />
+    <Compile Include="../../../tests/Upline.Security.Tests.Shared/TestSamples.cs" Link="Shared/TestSamples.cs" />
+  </ItemGroup>
+</Project>

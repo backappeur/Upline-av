@@ -81,6 +81,22 @@ public sealed class ConsoleDbContext(DbContextOptions<ConsoleDbContext> options)
         });
 
         modelBuilder.Entity<AuditEntry>(e => e.HasIndex(a => a.At));
+
+        // SQLite ne conserve pas le type de date : toutes les dates relues sont marquées UTC
+        // (sinon l'interface les interpréterait comme des heures locales).
+        var utc = new Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter<DateTime, DateTime>(v => v, v => DateTime.SpecifyKind(v, DateTimeKind.Utc));
+        var utcNullable = new Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter<DateTime?, DateTime?>(v => v, v => v.HasValue ? DateTime.SpecifyKind(v.Value, DateTimeKind.Utc) : v);
+        foreach (var property in modelBuilder.Model.GetEntityTypes().SelectMany(t => t.GetProperties()))
+        {
+            if (property.ClrType == typeof(DateTime))
+            {
+                property.SetValueConverter(utc);
+            }
+            else if (property.ClrType == typeof(DateTime?))
+            {
+                property.SetValueConverter(utcNullable);
+            }
+        }
     }
 }
 

@@ -23,6 +23,7 @@
 | Interface WPF (FR/EN) | ✅ V2.0 | Pages Analyse, Menaces, Quarantaine, Rapports et planification fonctionnelles, animations. |
 | Tests | ✅ 254 tests | Dont mises à jour signées (paquet altéré, empreinte, compatibilité, clé inconnue, manifeste expiré, retour arrière), analyses de bout en bout avec le fichier de test EICAR (reconstitué à l'exécution, aucun malware réel). |
 | Mises à jour authentifiées | ✅ V2.1 | Base de signatures et règles YARA depuis un dossier (hors ligne) ou un serveur HTTPS : manifeste signé avec expiration, signature et SHA-256 de chaque paquet, compatibilité et refus des retours en arrière, installation contrôlée, autocontrôle EICAR en mémoire, retour arrière automatique, historique, mode automatique. Mises à jour de l'agent et des moteurs : listées, jamais installées (installateur signé à venir). Voir [docs/Updates](docs/Updates/update-feed.md). |
+| Console d'administration | ✅ V5.0 | Serveur HTTPS + interface web (FR/EN) : état du parc, postes, menaces, quarantaine, versions, politiques par groupe avec révisions, commandes à distance (liste fermée), jetons d'inscription, comptes Administrateur / Lecture seule, audit. Connexions toujours initiées par l'agent. Voir [docs/Console](docs/Console/console.md). |
 | Protection temps réel | ⏳ V3.0 | |
 | Anti-ransomware, AMSI, Security Center, analyse auto. des supports USB | ⏳ V4.0 | |
 
@@ -61,6 +62,8 @@ src/
   Platform/    Windows / Events / AMSI / SecurityCenter
   Data/        Data.Models / Data.Local (EF Core + migrations) / Data.Repositories
   Updates/     Updates.Core / Updates.Verification
+  Console/     Console.Server (API, base, interface web d'administration)
+  Tools/       PackageSigner, Console.Demo
   Shared/      Common / Contracts / Cryptography / Localization
 tests/         7 projets de tests (xUnit v3)
 installer/     Scripts d'installation / désinstallation (service et interface)
@@ -74,6 +77,7 @@ docs/          Architecture, base de données, contrats, sécurité, installatio
 - [Base de données](docs/Database/schema.md)
 - [Protocole Named Pipe et contrats](docs/Contracts/ipc-protocol.md)
 - [Modèle de sécurité](docs/Security/security-model.md)
+- [Console d'administration](docs/Console/console.md)
 - [Installation et désinstallation](docs/Installation/installation.md)
 - [Compatibilité](docs/Compatibility/compatibility.md)
 - [Guide utilisateur](docs/UserGuide/guide-utilisateur.md)

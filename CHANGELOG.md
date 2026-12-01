@@ -1,5 +1,20 @@
 # Journal des modifications
 
+## [5.0.0-console] — 2026-12-01
+
+### Ajouté
+- Console d'administration `Upline.Security.Console` : serveur HTTPS ASP.NET Core (service Windows ou console), base SQLite avec migration `V5ConsoleInitial`, interface web FR/EN sans dépendance externe.
+- Tableau de bord du parc, liste et détail des postes (menaces, quarantaine, commandes, configuration appliquée), vue des menaces et des commandes, état calculé (protégé, à surveiller, menace, hors ligne, révoqué) avec raisons explicites.
+- Politiques par groupe (analyse planifiée, mises à jour) avec révisions et résultat d'application par réglage ; groupes ; jetons d'inscription à usage limité ; comptes Administrateur / Lecture seule ; journal d'audit.
+- Commandes à distance en liste fermée : analyses rapide et complète, annulation, recherche et installation des mises à jour, restauration (jamais forcée) et suppression en quarantaine.
+- Module de gestion de l'agent (`Upline.Security.Agent.Management`) : inscription par jeton, secret de 256 bits protégé par DPAPI, rapports périodiques, épinglage de certificat facultatif, exécution des politiques et commandes via le dispatcher local (audit `console:<nom>`) ; opération IPC `management.get`.
+- Sécurité : PBKDF2-SHA256, verrouillage des comptes, cookie SameSite=Strict, protection CSRF, CSP stricte, limitation de débit, dossier de données restreint.
+- Tests de bout en bout `Upline.Security.Tests.Console` et outil de démonstration `Upline.Security.Console.Demo`.
+
+### Limitations connues
+- Contrôle par licence (`CentralManagement`) branché après la fusion du module Licences et éditions.
+- Pas de déploiement à distance de l'agent ; une seule console par poste.
+
 ## [2.1.0-signed-updates] — 2026-11-29
 
 ### Ajouté

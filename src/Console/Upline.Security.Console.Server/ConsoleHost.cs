@@ -12,13 +12,14 @@ namespace Upline.Security.Console.Server;
 public static class ConsoleHost
 {
     /// <summary>Construit l'application (réutilisé par les tests et l'outil de démonstration).</summary>
-    public static WebApplication Build(string[] args, Action<WebApplicationBuilder>? configure = null)
+    /// <param name="webRoot">Dossier de l'interface web ; par défaut « wwwroot » à côté de l'exécutable.</param>
+    public static WebApplication Build(string[] args, Action<WebApplicationBuilder>? configure = null, string? webRoot = null)
     {
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions
         {
             Args = args,
             ContentRootPath = AppContext.BaseDirectory,
-            WebRootPath = Path.Combine(AppContext.BaseDirectory, "wwwroot"),
+            WebRootPath = webRoot ?? Path.Combine(AppContext.BaseDirectory, "wwwroot"),
         });
         configure?.Invoke(builder);
         builder.Host.UseWindowsService(o => o.ServiceName = "UplineSecurityConsole");
